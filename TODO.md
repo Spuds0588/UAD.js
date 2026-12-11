@@ -108,8 +108,11 @@ where the doc puts them.
 
 ### 5.4 Anonymized real-world testbed
 
-- [ ] Local anonymizer script; output stays in gitignored `fixtures/private/`.
-- [ ] Workflow documented in `AGENTS.md` and `README.md`.
+- [x] 2026-12-11 — `scripts/anonymize.mjs`; output stays in gitignored
+  `fixtures/private/`.
+- [x] 2026-12-11 — Workflow documented in `AGENTS.md` and `README.md`.
+- [x] 2026-12-11 — Test runs the script on a synthetic file and re-parses the
+  result.
 
 ### 5.5 Release and verification
 

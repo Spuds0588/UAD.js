@@ -3,6 +3,19 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 5.4: anonymized testbed
+
+`scripts/anonymize.mjs` reads a UAD XML file and writes a synthetic copy. It
+replaces names, addresses, parcel IDs, license IDs and file IDs with
+deterministic values. The default output is `fixtures/private/anonymized/`,
+which is gitignored. A test runs the script on the synthetic 3.6 fixture and
+re-parses the result, so the workflow cannot rot.
+
+Insight: the script uses the library's own `parseXml`/`buildXml`, so it walks
+the same node tree the adapters use. No second XML parser is needed.
+
+Tests: 34 pass. Build clean.
+
 ## 2026-12-11 — Phase 5.3: the 1004 carries what it can hold
 
 The 2.6 parser and composer now map the 0.2.0 fields a Form 1004 can hold:

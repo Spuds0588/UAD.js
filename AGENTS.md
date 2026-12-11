@@ -104,6 +104,10 @@ counts, `report.message`). Field-by-field detail only behind
 - **ZERO real appraisal data / PII.** Every file in `fixtures/` and `test/`
   is 100% synthetic. Real vendor files stay under gitignored
   `fixtures/private/`.
+- **Anonymize before you test.** Run `node scripts/anonymize.mjs <file>` to
+  write a synthetic copy under `fixtures/private/anonymized/`. The script
+  replaces names, addresses, parcel IDs, license IDs and file IDs. Never commit
+  the result.
 - When in doubt, do not commit the file.
 
 ## 7. Limited-memory development environment

@@ -251,6 +251,19 @@ Known gaps:
 No compliance validation is performed. `uad.js` reports structural
 differences; it never rejects a valid appraisal edit with GSE business rules.
 
+## Private test files
+
+Real vendor files stay out of the repo. Put them in `fixtures/private/`
+(gitignored) and run:
+
+```bash
+node scripts/anonymize.mjs fixtures/private/vendor.xml
+```
+
+The script writes a synthetic copy to `fixtures/private/anonymized/` and
+replaces names, addresses, parcel IDs, license IDs and file IDs. The copy still
+parses and converts, so it is safe to use for local checks. Do not commit it.
+
 ## Project files
 
 - `AGENTS.md` — engineering rules, including the limited-memory dev-environment
