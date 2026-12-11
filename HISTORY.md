@@ -20,8 +20,14 @@ verified. Dates are ISO.
 ### Verified
 
 - `npm test`: 23 tests, 23 pass, 0 fail.
-- `npm run build`: `dist/uad.js` 100.85 kB (25.47 kB gzip),
-  `dist/uad.umd.cjs` 78.82 kB, `dist/uad.iife.js` 78.64 kB.
+- `npm run build`: `dist/uad.js` 101.54 kB (25.74 kB gzip),
+  `dist/uad.umd.cjs` 79.34 kB, `dist/uad.iife.js` 79.16 kB.
+- **Production (GitHub Pages):** `https://spuds0588.github.io/UAD.js/` returns
+  200, `dist/uad.iife.js` returns 200 (79,169 bytes), and the live page
+  converted the bundled 3.6 sample to 2.6 in the browser:
+  `Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 1 spilled to addendum`,
+  with `Structure Type: ADU` present in the Additional Features comment.
+  Pages status reported `built` after the push.
 
 ### Insights (keep these; they cost real time)
 
@@ -80,5 +86,6 @@ verified. Dates are ISO.
 
 ### Next
 
-- Verify the GitHub Pages build after the push.
 - Phase 5 field expansion (multi-unit, condo, manufactured home).
+- Add a vendor-sourced, anonymized 2.6 file under `fixtures/private/` to
+  confirm the `_ZoningComplianceType` and comparable-address attribute names.

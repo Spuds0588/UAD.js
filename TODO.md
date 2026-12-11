@@ -48,7 +48,8 @@ Phase 5 and 6 are explicitly post-v1.
 - [x] 2026-12-11 — README rewritten for the v1.0 public surface.
 - [x] 2026-12-11 — `index.html` landing page with live parse/convert demo.
 - [x] 2026-12-11 — `robots.txt`, `sitemap.xml`, canonical + Open Graph tags.
-- [ ] Verify the Pages build serves the page and `dist/uad.iife.js`.
+- [x] 2026-12-11 — Verified the Pages build serves the page and `dist/uad.iife.js`,
+  and that the live page converts 3.6 -> 2.6 with addendum spillover.
 
 ## Phase 5 — Field expansion (post-v1)
 
