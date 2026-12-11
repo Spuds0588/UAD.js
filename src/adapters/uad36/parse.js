@@ -424,6 +424,21 @@ export function parseUad36(xml, options = {}) {
     }
   }
 
+  // ---- other relationship arcs -------------------------------------------
+  // Keep signatory, defect and similar arcs that the model does not name.
+  if (relationshipsNode) {
+    for (const relationship of getChildren(relationshipsNode, 'RELATIONSHIP')) {
+      const arcrole = attrOf(relationship, 'xlink:arcrole') || '';
+      if (arcrole.endsWith('DATA_SOURCE_IsDataSourceFor_PROPERTY')) continue;
+      data.relationships.push({
+        arcrole,
+        from: attrOf(relationship, 'xlink:from') || '',
+        to: attrOf(relationship, 'xlink:to') || ''
+      });
+      consumed.add(relationship);
+    }
+  }
+
   // ---- approaches and reconciliation --------------------------------------
   const reportNode = getChild(analysis, 'VALUATION_REPORT');
   const approaches = getChild(reportNode, 'APPROACH_TO_VALUE');

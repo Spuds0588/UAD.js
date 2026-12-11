@@ -93,6 +93,7 @@ export function uad36Defaults() {
       finalComments: ''
     },
     addenda: [],
+    relationships: [],
     unmappedFields: []
   };
 }

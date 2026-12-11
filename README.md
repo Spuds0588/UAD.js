@@ -191,6 +191,7 @@ self.onmessage = (event) => {
     incomeApproachValue, asIsCondition, finalComments
   },
   addenda: [{ title, text }],
+  relationships: [{ arcrole, from, to }],
   unmappedFields: [{ path, label, value, format }]
 }
 ```
@@ -251,8 +252,8 @@ Known gaps:
   UAD 3.6 delivers documents as separate files. The payload stays in
   `attachments[]` and `report.notes` says so.
 - The 3.6 composer writes data-source `RELATIONSHIPS` arcs for comparable
-  `dataSource` / `verificationSource`; other relationship arcs (signatory,
-  defect) are not carried.
+  `dataSource` / `verificationSource`, and carries other relationship arcs
+  (signatory, defect) in `relationships[]`.
 
 - 2.6 comparable rows are treated as fully mapped; grid columns the v1 slice
   does not name are not carried. This is stated in `report.notes`.

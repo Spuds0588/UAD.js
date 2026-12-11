@@ -248,6 +248,8 @@ export function composeUad36(data, options = {}) {
   });
 
   // Comparable data sources: write the DATA_SOURCE entries and the arcs.
+  const responsePath = UAD36_ANALYSIS_PATH.replace(/\/VALUATION_ANALYSIS$/, '');
+  let relationshipIndex = 0;
   const sourcedComparables = comparables.filter(
     (comparable) => comparable?.dataSource || comparable?.verificationSource
   );
@@ -257,10 +259,8 @@ export function composeUad36(data, options = {}) {
       dataSources = makeElement('DATA_SOURCES');
       analysis.children.unshift(dataSources);
     }
-    const responsePath = UAD36_ANALYSIS_PATH.replace(/\/VALUATION_ANALYSIS$/, '');
     const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
     let sourceIndex = 0;
-    let relationshipIndex = 0;
     const addSource = (comparable, index, type, suffix) => {
       if (!type) return;
       const label = `DATA_SOURCE_Comp${index + 1}_${suffix}`;
@@ -279,6 +279,19 @@ export function composeUad36(data, options = {}) {
       addSource(comparable, index, comparable?.dataSource, 'DataSource');
       addSource(comparable, index, comparable?.verificationSource, 'Verification');
     });
+  }
+
+  // Other relationship arcs (signatory, defect) are kept as-is.
+  const extraRelationships = Array.isArray(data?.relationships) ? data.relationships : [];
+  if (extraRelationships.length > 0) {
+    const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
+    for (const relationship of extraRelationships) {
+      const element = ensure(relationships, `RELATIONSHIP[${relationshipIndex}]`);
+      element.attrs['xlink:arcrole'] = relationship.arcrole;
+      element.attrs['xlink:from'] = relationship.from;
+      element.attrs['xlink:to'] = relationship.to;
+      relationshipIndex += 1;
+    }
   }
 
   // Parties.

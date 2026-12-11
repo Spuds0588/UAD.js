@@ -155,6 +155,13 @@ where the doc puts them.
 - [x] 2026-12-11 — Synthetic `uad36-comparable-sources.xml` and a round-trip
   test; 45 tests green.
 
+## Phase 11 — Carry 3.6 relationship arcs
+
+- [x] 2026-12-11 — Parse non-data-source `RELATIONSHIPS/RELATIONSHIP` arcs into
+  `data.relationships` and write them back on 3.6 compose.
+- [x] 2026-12-11 — Synthetic `uad36-relationships.xml` and a round-trip test;
+  46 tests green.
+
 ## Pending items (not done)
 
 These are known and tracked. They do not block v1.0.0.
@@ -173,5 +180,3 @@ These are known and tracked. They do not block v1.0.0.
 - [ ] A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output (UAD
   3.6 delivers documents as separate files). The payload stays in
   `attachments[]` and `report.notes` records it.
-- [ ] The 3.6 composer emits data-source `RELATIONSHIPS` arcs; other
-  relationship arcs (signatory, defect) are not carried.

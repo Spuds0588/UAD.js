@@ -107,6 +107,26 @@ test('3.6 comparable data sources come from DATA_SOURCE relationships', () => {
   assert.equal(again.data.salesComparison.comparables[1].dataSource, 'MLS');
 });
 
+test('3.6 relationship arcs outside data sources survive a round trip', () => {
+  const parsed = parseUad(readFixture('uad36-relationships.xml'), QUIET);
+  assert.equal(parsed.data.relationships.length, 2);
+  assert.equal(
+    parsed.data.relationships[0].arcrole,
+    'urn:fdc:mismo.org:2009:residential/SIGNATORY_IsAssociatedWith_ROLE'
+  );
+  assert.equal(parsed.data.relationships[0].from, 'SIGNATORY_Appraiser');
+  assert.equal(parsed.data.relationships[1].to, 'IMPROVEMENT_SubjectDwelling');
+
+  const { xml } = composeUad(parsed.data, { target: '3.6', ...QUIET });
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.data.relationships.length, 2);
+  assert.equal(again.data.relationships[0].from, 'SIGNATORY_Appraiser');
+  assert.equal(
+    again.data.relationships[1].arcrole,
+    'urn:fdc:mismo.org:2009:residential/DEFECT_ContainsDefectOf_IMPROVEMENT'
+  );
+});
+
 test('a namespace-prefixed 3.6 root parses like the default namespace', () => {
   const plainXml = readFixture('uad36-urar-basic.xml');
   const prefixedXml = readFixture('uad36-urar-prefixed.xml');

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.mismo.org/residential/2009/schemas" MISMOReferenceModelIdentifier="3.6.0366">
+	<DOCUMENT_SETS>
+		<DOCUMENT_SET>
+			<DOCUMENTS>
+				<DOCUMENT>
+					<DEAL_SETS>
+						<DEAL_SET>
+							<DEALS>
+								<DEAL>
+									<SERVICES>
+										<SERVICE>
+											<VALUATION>
+												<VALUATION_RESPONSE>
+													<VALUATION_ANALYSES>
+														<VALUATION_ANALYSIS>
+															<PROPERTIES>
+																<PROPERTY ValuationUseType="SubjectProperty">
+																	<ADDRESS>
+																		<AddressLineText>123 Synthetic Way</AddressLineText>
+																		<CityName>Exampleville</CityName>
+																		<StateCode>VA</StateCode>
+																		<PostalCode>22000</PostalCode>
+																	</ADDRESS>
+																</PROPERTY>
+															</PROPERTIES>
+															<VALUATION_REPORT>
+																<VALUATION_RECONCILIATION>
+																	<VALUATION_RECONCILIATION_SUMMARY>
+																		<VALUATION_RECONCILIATION_SUMMARY_DETAIL>
+																			<OpinionOfValueAmount>491000</OpinionOfValueAmount>
+																		</VALUATION_RECONCILIATION_SUMMARY_DETAIL>
+																	</VALUATION_RECONCILIATION_SUMMARY>
+																</VALUATION_RECONCILIATION>
+															</VALUATION_REPORT>
+														</VALUATION_ANALYSIS>
+													</VALUATION_ANALYSES>
+													<RELATIONSHIPS>
+														<RELATIONSHIP xlink:arcrole="urn:fdc:mismo.org:2009:residential/SIGNATORY_IsAssociatedWith_ROLE" xlink:from="SIGNATORY_Appraiser" xlink:to="ROLE_Appraiser"/>
+														<RELATIONSHIP xlink:arcrole="urn:fdc:mismo.org:2009:residential/DEFECT_ContainsDefectOf_IMPROVEMENT" xlink:from="DEFECT_RoofDefect" xlink:to="IMPROVEMENT_SubjectDwelling"/>
+													</RELATIONSHIPS>
+												</VALUATION_RESPONSE>
+											</VALUATION>
+										</SERVICE>
+									</SERVICES>
+								</DEAL>
+							</DEALS>
+						</DEAL_SET>
+					</DEAL_SETS>
+				</DOCUMENT>
+			</DOCUMENTS>
+		</DOCUMENT_SET>
+	</DOCUMENT_SETS>
+</MESSAGE>
