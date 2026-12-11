@@ -66,6 +66,9 @@ test('parses a UAD 3.6 URAR into the canonical record', () => {
   assert.equal(data.improvements.structures[0].defects[0].severity, 'Structural');
 
   assert.equal(data.salesComparison.comparables.length, 2);
+  assert.equal(data.salesComparison.comparables[0].saleType, '');
+  assert.equal(data.salesComparison.comparables[0].view, '');
+  assert.equal(data.salesComparison.comparables[0].garageSpaces, null);
   assert.equal(data.salesComparison.comparables[0].salePrice, 472500);
   assert.equal(data.salesComparison.comparables[0].saleDate, '2026-01-15');
   assert.equal(data.salesComparison.comparables[0].netAdjustment, 9500);

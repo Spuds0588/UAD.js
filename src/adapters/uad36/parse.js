@@ -18,7 +18,7 @@ import {
   stripBase64,
   textOf
 } from '../../xml/codec.js';
-import { createUad36Record } from '../../model/uad36.js';
+import { createComparable, createUad36Record } from '../../model/uad36.js';
 import { createReport } from '../../model/report.js';
 import { createLogger } from '../../utils/logger.js';
 
@@ -267,7 +267,7 @@ export function parseUad36(xml, options = {}) {
   // ---- comparables --------------------------------------------------------
   comps.forEach((property, index) => {
     consumed.add(property);
-    data.salesComparison.comparables.push({
+    data.salesComparison.comparables.push(createComparable({
       index:
         toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ?? index + 1,
       address: {
@@ -291,7 +291,7 @@ export function parseUad36(xml, options = {}) {
         read(property, 'COMPARABLE/COMPARABLE_DETAIL/ProximityToSubjectDistanceLinearMeasure', consumed)
       ),
       weight: read(property, 'COMPARABLE/COMPARABLE_DETAIL/ComparableWeightType', consumed)
-    });
+    }));
   });
 
   // ---- approaches and reconciliation --------------------------------------

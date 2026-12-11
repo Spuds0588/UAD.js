@@ -17,7 +17,7 @@ import {
   stripBase64,
   textOf
 } from '../../../xml/codec.js';
-import { createUad36Record } from '../../../model/uad36.js';
+import { createComparable, createUad36Record } from '../../../model/uad36.js';
 import { createReport } from '../../../model/report.js';
 import { createLogger } from '../../../utils/logger.js';
 import {
@@ -197,7 +197,7 @@ export function parseUad26(xml, options = {}) {
     if (!sequence || sequence === '0') continue;
     const address = getChild(comparable, 'ADDRESS');
     if (address) consumed.add(address);
-    data.salesComparison.comparables.push({
+    data.salesComparison.comparables.push(createComparable({
       index: Number(sequence),
       address: {
         street: attrOf(address, '_StreetAddress'),
@@ -224,7 +224,7 @@ export function parseUad26(xml, options = {}) {
       adjustedSalePrice: toNumber(attrOf(comparable, 'AdjustedSalesPriceAmount')),
       proximityMiles: null,
       weight: ''
-    });
+    }));
     consumed.add(comparable);
   }
 

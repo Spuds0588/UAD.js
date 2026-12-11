@@ -22,7 +22,10 @@ doc puts them.
   verification source, bedrooms, bathrooms, year built, lot size, garage,
   finished basement, view, location.
 
-Tests: defaults, deep merge and the comparable factory cover the new fields.
+Both parsers now build comparable rows with `createComparable()`, so every
+parsed comparable carries the full shape. Tests: defaults, deep merge, the
+comparable factory and the parsed shape cover the new fields. 29 tests pass;
+build clean; the live page serves 0.2.0 and both conversions still work.
 
 ## 2026-12-11 — Phase 1 audit and close-out
 
