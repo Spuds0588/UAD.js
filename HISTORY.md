@@ -23,7 +23,9 @@ Insights:
 - The spill group is now form-aware: a 1025 keeps unit count and rent schedule,
   a 1004C keeps manufactured data, a 1004MC keeps market trend.
 
-Tests: 38 pass (4 new form tests). Build clean.
+Tests: 38 pass (4 new form tests). Build clean. Verified live at `a5678f5`:
+the page shows 38 tests, the 1004 demo still converts, and a 1025 parses,
+composes with `FNM1025` and round-trips its rent schedule.
 
 ## 2026-12-11 — Phase 5.5: Phase 5 closed out
 

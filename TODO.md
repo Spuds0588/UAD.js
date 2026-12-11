@@ -85,12 +85,13 @@ where the doc puts them.
   round-trip test that asserts every value survives.
 - [x] 2026-12-11 — 2.6 composer spills the new fields as one group until 5.3
   maps the ones the 1004 grid can hold.
-- [ ] Left unset on purpose: `neighborhood.marketTrend` (the URAR has no 1004MC
-  block; Phase 6) and comparable `dataSource` / `verificationSource` (MISMO 3.6
-  links them through `DATA_SOURCE` relationships, which the v1 model lacks).
-- [ ] Best-effort paths to confirm with a vendor file: `PROPERTY_DETAIL/PropertyType`,
-  `PropertyUnitCount`, the PROJECT HOA fields, the MANUFACTURED_HOME fields,
-  the rent schedule, and comparable garage/basement/location.
+- [ ] Left unset on purpose: comparable `dataSource` / `verificationSource`
+  (MISMO 3.6 links them through `DATA_SOURCE` relationships, which the v1 model
+  lacks). `neighborhood.marketTrend` is mapped for 1004MC in Phase 6.
+- [ ] Best-effort paths, still to confirm with a vendor file:
+  `PROPERTY_DETAIL/PropertyType`, `PropertyUnitCount`, the PROJECT HOA fields,
+  `MANUFACTURED_HOME`, `RENT_SCHEDULE_UNIT`, `MARKET_CONDITIONS`, and comparable
+  garage/basement/location.
 
 ### 5.3 2.6 Form 1004 mapping expansion
 
@@ -100,11 +101,10 @@ where the doc puts them.
 - [x] 2026-12-11 — Composer writes them back; 2.6 -> model -> 2.6 round-trip
   test added.
 - [x] 2026-12-11 — Spill group shrunk to what a 1004 cannot hold.
-- [ ] Still spilled: `subject.unitCount` (the 1004 is a one-unit form),
-  `subject.manufactured.*` (1004C), `subject.rentSchedule.*` (1025/1007),
-  `neighborhood.marketTrend.*` (1004MC), comparable `dataSource` /
-  `verificationSource` (relationship-based), and `subject.propertyType` when it
-  is `MultiFamily`.
+- [x] 2026-12-11 — Spilled only when the target form cannot hold the field:
+  unit count and rent schedule (not 1025), manufactured data (not 1004C), market
+  trend (not 1004MC), `MultiFamily` (not 1025), and comparable `dataSource` /
+  `verificationSource` (relationship-based).
 
 ### 5.4 Anonymized real-world testbed
 
