@@ -525,7 +525,7 @@ export function composeUad36(data, options = {}) {
   }
 
   // Required targets that the record left blank. Paths are model paths, the
-  // same shape the master dev doc uses for `missing`.
+  // same shape the documented contract uses for `missing`.
   if (!data?.subject?.address?.street) {
     addMissing(report, { targetPath: 'subject.address.street' });
   }

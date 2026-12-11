@@ -173,7 +173,7 @@
         The package ships an ES module (<code>dist/uad.js</code>), a CommonJS build
         (<code>dist/uad.umd.cjs</code>) and a plain browser script
         (<code>dist/uad.iife.js</code>, which exposes <code>window.UadJS</code>). The XML
-        parser is bundled, so the package has no runtime dependencies.
+        parser is bundled, so the built files need no other packages.
       </p>
       <p>
         A script tag needs no build step. Use the pinned release tag in production
@@ -192,7 +192,7 @@
 
     <section class="doc-section" id="functions" aria-labelledby="functions-title">
       <h2 id="functions-title">Public functions</h2>
-      <p>The library exposes five functions. All work on strings and plain objects.</p>
+      <p>The library exposes five main functions. All work on strings and plain objects.</p>
       <pre class="snippet"><code>import { parseUad, composeUad, convertUad, detectUadFormat, detectUadForm } from 'uad.js';
 
 // 1. Parse either format into the canonical model

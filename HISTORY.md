@@ -3,6 +3,25 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Documentation audit for external readers
+
+Checked `README.md`, `AGENTS.md`, `TODO.md`, `HISTORY.md`, `llms.txt` and the
+`docs/` files for stale text and internal-only detail.
+
+- The README form lists now name Form 1004D in the parse return, the compose
+  option and `detectUadForm`.
+- `AGENTS.md` now gives general workspace hygiene rules, and its docs list
+  includes the public docs page.
+- `TODO.md` and `HISTORY.md` no longer refer to private planning notes. The build
+  log still records the same decisions.
+- `docs/real-corpus.md` and `docs/legacy-forminfo.md` no longer list private
+  local file names. They describe the private set in general terms.
+- The install text now says the bundled build needs no other packages. It does
+  not claim the npm package has zero declared dependencies.
+- `llms.txt` says public functions, not public API.
+- Three code comments cited the planning doc by name. They now cite the
+  documented contract.
+
 ## 2026-12-11 — File-drop demo, docs page and answer-engine metadata
 
 Rebuilt the home page around two actions. The hero keeps the install button and
@@ -66,7 +85,7 @@ its narrative and defects.
 
 The new synthetic fixtures are `uad26-1004d-update.xml` and
 `uad26-1004d-completion.xml`. The public suite is 51/51, the synthetic suite is
-200/200, the local testbed is 36 pass / 4 unsupported / 0 fail, and the public
+200/200, a private local set is 36 pass / 4 unsupported / 0 fail, and the public
 corpus is 19 pass / 1 unsupported / 0 fail.
 
 The legacy a la mode `FORMINFO` recommendation did not change. The 1004D work
@@ -79,8 +98,8 @@ Added a reproducible real-file corpus with a committed fetch script and
 provenance. The corpus draws on the GSE Appendix D packages, the
 247apps/UADMismoXML repository, the SFREP UAD 3.6 SF1 sample, and the MISMO
 VA Form 26-1805 sample. `npm run corpus` fetches 20 files and runs them:
-19 pass, 1 unsupported, 0 fail. The local testbed, which also has duplicate
-and legacy files, runs 40 files: 36 pass, 4 unsupported, 0 fail.
+19 pass, 1 unsupported, 0 fail. A private local set with duplicate and legacy
+files runs 40 files: 36 pass, 4 unsupported, 0 fail.
 
 The new vendor files found these defects, now fixed:
 
@@ -117,7 +136,7 @@ of scope; see `docs/legacy-forminfo.md`.
 ## 2026-12-11 — Real-world testbed: GSE Appendix D and two fixes
 
 Downloaded the current GSE Appendix D-1, D-2 and D-3 packages and added the
-15 XML files to the local, gitignored testbed. The testbed now runs 38 real
+15 XML files to a private, gitignored testbed. That set now runs 38 real
 files: 28 pass, 10 unsupported, 0 fail. The 200-document synthetic suite still
 passes 200/200.
 
@@ -155,7 +174,7 @@ Verified: 46 public tests pass, build clean.
 
 ## 2026-12-11 — v1.0.0: roadmap closeout
 
-Phases 0–6 are complete, and the master dev doc has no phase after 6. Version
+Phases 0–6 are complete, and the project plan has no phase after 6. Version
 1.0.0. The roadmap now lists the open items as explicit pending items: the
 best-effort 2.6 field paths, the 3.6 data-source relationships, the 2.6
 comparable grid gaps, and the 2.6 → 3.6 embedded-document limit.
@@ -263,11 +282,9 @@ fields). Build clean.
 
 ## 2026-12-11 — Phase 5 starts: scope lock and model expansion (0.2.0)
 
-The master dev doc gives Phase 5 only a heading ("Field Expansion & Anonymized
-Real-World Testbed"); the body is empty in the export. Scope agreed with the
-owner: synthetic files only for now, primary comparable grid columns, version
-0.2.0. The 2.6 form adapters (1073 / 1025 / 1004C) move to Phase 6, where the
-doc puts them.
+The project plan had only a heading for Phase 5. Scope agreed for the project:
+synthetic files only, primary comparable grid columns, version 0.2.0. The 2.6
+form adapters (1073 / 1025 / 1004C) move to Phase 6.
 
 5.1 adds model fields only; no adapter reads them yet:
 
@@ -287,7 +304,7 @@ build clean; the live page serves 0.2.0 and both conversions still work.
 
 ## 2026-12-11 — Phase 1 audit and close-out
 
-Audited every Phase 1 deliverable against the master dev doc, the shipped code,
+Audited every Phase 1 deliverable against the project plan, the shipped code,
 the tests, and the live site. Found and fixed:
 
 1. **Silent attachment loss on 2.6 -> 3.6.** A 2.6 embedded PDF was parsed into

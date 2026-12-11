@@ -67,7 +67,7 @@ export function addNote(report, note) {
 
 /**
  * Build the human-readable summary and return the report.
- * Format follows the master dev doc, section 2.6:
+ * Format follows the documented report contract:
  * `Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 2 combined/spilled to addendum, 1 missing.`
  */
 export function finalizeReport(report) {

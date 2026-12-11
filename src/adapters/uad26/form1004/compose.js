@@ -497,7 +497,7 @@ export function composeUad26(data, options = {}) {
   });
 
   // Expected 1004 fields that are still blank. Paths are model paths, the same
-  // shape the master dev doc uses for `missing`.
+  // shape the documented contract uses for `missing`.
   if (!data?.subject?.address?.street) {
     addMissing(report, { targetPath: 'subject.address.street' });
   }

@@ -11,9 +11,9 @@ model, with explicit telemetry for dropped, combined, and missing fields, and
 automatic addendum spillover so no material property data is silently lost.
 
 `uad.js` is a sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js).
-Match its conventions: one `index.html` GitHub Pages home page with a live
-demo, ESM source with a bundled `dist/`, `CHANGELOG`-style history, and a
-README that leads with the live demo and the author links.
+Match its conventions: a GitHub Pages site with a live demo and a docs page,
+ESM source with a bundled `dist/`, `CHANGELOG`-style history, and a README
+that leads with the live demo, the docs and the author links.
 
 ## 1. Architecture rules
 
@@ -113,9 +113,9 @@ counts, `report.message`). Field-by-field detail only behind
   the result.
 - When in doubt, do not commit the file.
 
-## 7. Limited-memory development environment
+## 7. Workspace hygiene
 
-We work in a limited-memory dev environment. Clean up after every task:
+Keep the workspace small and reproducible. Clean up after every task:
 
 - Stop dev servers, Vite processes, and any background watcher you started.
   Do not leave them running between tasks.
@@ -138,7 +138,9 @@ Documentation is part of every change, not a follow-up:
   decision) the moment you learn it.
 - `README.md` documents the current public behavior. If the API, the model, the mapping coverage, or a limitation changes, update the README in the same commit.
 - `docs/ai-agents.md` and `llms.txt` are the agent-facing entry points. If the
-  install steps or the public API change, update them in the same commit.
+  install steps or the public functions change, update them in the same commit.
+- `docs/index.html` is the public documentation page. Keep it in step with the
+  README when the public functions or the mapping coverage change.
 - Never delete history to make the log clean. Correct it.
 
 Record progress aggressively: it is cheaper to write a paragraph now than to

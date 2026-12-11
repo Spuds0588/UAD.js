@@ -30,12 +30,12 @@ npm install uad.js
 
 The package ships `dist/uad.js` (ESM), `dist/uad.umd.cjs` (CommonJS) and
 `dist/uad.iife.js` (plain browser script, exposes `window.UadJS`). The XML
-parser is bundled, so the package has zero runtime dependencies.
+parser is bundled, so the built files need no other packages.
 
 Do not add `fast-xml-parser` to the host project. It is already inside the
 build.
 
-## Use the public API
+## Use the public functions
 
 ```js
 import {
@@ -204,7 +204,7 @@ schemas or GSE appendix files.
 ## Where to read more
 
 - The site documentation: <https://spuds0588.github.io/UAD.js/docs/>
-- `README.md`: public API, model and mapping coverage.
+- `README.md`: public functions, model and mapping coverage.
 - `AGENTS.md`: engineering rules for changes to the library.
 - `docs/legacy-forminfo.md`: why the legacy a la mode `FORMINFO` format is out
   of scope.

@@ -1,10 +1,11 @@
 # Legacy a la mode FORMINFO XML
 
-The local testbed has three a la mode `FORMINFO` files:
+A private local check had three a la mode `FORMINFO` files. Their form numbers
+map to:
 
-- `output40160.xml` — `FORMNUM="216"`, a 2- to 4-unit income property form.
-- `output62804.xml` — `FORMNUM="REO"`, an REO addendum.
-- `output72757.xml` — `FORMNUM="1004"`, `UADVERSION="UAD Version 9/2011"`, a URAR with extra comparables.
+- Form 216, a 2- to 4-unit income property form.
+- An REO addendum.
+- Form 1004, `UADVERSION="UAD Version 9/2011"`, a URAR with extra comparables.
 
 ## What the files are
 
@@ -36,7 +37,7 @@ Sources:
   <https://help.alamode.com/kb/guide/en/8803-mismo-xml-and-ai-ready-supported-forms-a8IMRMruRZ/Steps/4256970>
 - a la mode, "8501 - Frequently Asked Questions about legacy UAD":
   <https://help.alamode.com/kb/guide/en/8501-frequently-asked-questions-about-legacy-uad-Z51SOXXE2u/Steps/4256966>
-- The file headers in the local testbed.
+- The file headers in those files.
 
 ## Does support make sense?
 

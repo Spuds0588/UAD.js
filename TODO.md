@@ -55,14 +55,14 @@ All roadmap phases are complete. Open items are under "Pending items".
   the agent guide (`docs/ai-agents.md`, `llms.txt`). Author block moved to the footer.
 - [x] 2026-12-11 — Home page: file-drop demo with progress, log and download;
   technical detail moved to `docs/index.html`; SEO/AEO metadata and schema.
+- [x] 2026-12-11 — Documentation audit: 1004D added to the README form lists,
+  internal plan and private file names removed, dependency wording made accurate.
 
 ## Phase 5 — Field expansion and anonymized testbed (post-v1)
 
-Scope locked 2026-12-11 with the owner: synthetic files only for now, primary
-comparable grid columns, version 0.2.0. The master dev doc gives Phase 5 only a
-heading ("Field Expansion & Anonymized Real-World Testbed"); the body is empty
-in the export. The 2.6 form adapters (1073 / 1025 / 1004C) belong to Phase 6,
-where the doc puts them.
+Scope locked on 2026-12-11: synthetic files only, primary comparable grid
+columns, version 0.2.0. The 2.6 form adapters (1073 / 1025 / 1004C) belong to
+Phase 6.
 
 ### 5.0 Scope lock
 
@@ -128,8 +128,8 @@ where the doc puts them.
 
 ## Phase 7 — Closeout (v1.0.0)
 
-- [x] 2026-12-11 — Roadmap reconciled: Phases 0–6 are done; the master dev doc
-  has no phase after 6.
+- [x] 2026-12-11 — Roadmap reconciled: Phases 0–6 are done, and the project
+  plan has no phase after 6.
 - [x] 2026-12-11 — Version 1.0.0; README status, coverage table and home page
   updated; test count 38.
 - [x] 2026-12-11 — Full tests and build clean; committed, pushed, Pages

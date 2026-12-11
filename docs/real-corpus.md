@@ -1,9 +1,9 @@
 # Real-file corpus
 
 The public test suite uses synthetic fixtures only. The real-file corpus is a
-separate, local, gitignored check. It downloads public UAD and MISMO appraisal
-XML from independent sources, runs every file through parse and same-format
-round trip, and reports pass, unsupported and fail.
+separate, gitignored check. It downloads public UAD and MISMO appraisal XML
+from independent sources, runs every file through parse and same-format round
+trip, and reports pass, unsupported and fail.
 
 The corpus is not committed. `scripts/real-corpus.json` records the source
 URLs, format versions and what each source exercises. `scripts/fetch-real-corpus.mjs`
@@ -27,7 +27,7 @@ use another folder. The fetch needs `unzip` on the PATH.
 
 ## Expected result
 
-The public corpus has 20 files: 19 pass, 1 unsupported, 0 fail.
+The corpus has 20 files: 19 pass, 1 unsupported, 0 fail.
 
 The GSE update and completion reports now pass. The 3.6 adapter writes
 `ValuationUpdate` and `ValuationCompletion` and keeps the update and
@@ -41,16 +41,12 @@ The one unsupported file is documented, not skipped:
 The MISMO VA Form 26-1805 file passes parse and round trip, but it is not a
 UAD URAR. It is out of scope for UAD field semantics.
 
-## Local-only extras
+## Private files
 
-The local testbed also has files that have no public URL or are not UAD/MISMO.
-They are not part of the reproducible corpus:
-
-- `output46207.xml` — a la mode UAD 2.6 vendor sample. No public URL was found.
-- `output40160.xml`, `output62804.xml`, `output72757.xml` — legacy a la mode
-  `FORMINFO` files. They are not UAD or MISMO. See `docs/legacy-forminfo.md`
-  for the research and the recommendation.
-- `anonymized/SF1_Appraisal_v1.4.xml` — an anonymized copy of a GSE sample.
+The corpus does not include private vendor samples, anonymized copies or legacy
+a la mode `FORMINFO` files that have no public URL. They stay in the gitignored
+`fixtures/private/` folder. See `docs/legacy-forminfo.md` for the a la mode
+research and the recommendation.
 
 ## License
 

@@ -6,7 +6,7 @@
 
 Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
 
-`uad.js` is the sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js). It is built for the transition window: UAD 3.6 is required from **November 2, 2026**, and UAD 2.6 retires **June 28, 2027**.
+`uad.js` is the sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js). It is built for the transition window: UAD 3.6 has been required since **November 2, 2026**, and UAD 2.6 retires **June 28, 2027**.
 
 ## Status
 
@@ -40,7 +40,7 @@ npm run dev     # local copy of the demo page
 
 ## For AI coding agents
 
-Agents should start with [`docs/ai-agents.md`](./docs/ai-agents.md). It has the install steps, the API, the integration rules, test guidance and the issue-reporting rules. `llms.txt` points to it too.
+Agents should start with [`docs/ai-agents.md`](./docs/ai-agents.md). It has the install steps, the public functions, the integration rules, test guidance and the issue-reporting rules. `llms.txt` points to it too.
 
 If you find a bug or a missing mapping, open an issue at <https://github.com/Spuds0588/UAD.js/issues> with the smallest synthetic file that reproduces it. Remove or replace all personal data (PII) first. Never attach a real appraisal.
 
@@ -56,7 +56,7 @@ const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString
 });
 
 // sourceFormat: '3.6' | '2.6'
-// formType: 'URAR' (3.6) | '1004' | '1073' | '1025' | '1004C' | '1004MC' (2.6)
+// formType: 'URAR' (3.6) | '1004' | '1073' | '1025' | '1004C' | '1004MC' | '1004D' (2.6)
 // data: Uad36Record
 // report: TranslationReport, with a one-line parse summary:
 //   'Parsed UAD 3.6 (URAR): 2 structure(s), 2 comparable(s), 16 unmapped field(s), 0 attachment(s).'
@@ -76,8 +76,8 @@ const { xml, report } = composeUad(data, {
 });
 ```
 
-`formType` selects the 2.6 form: `1004` (default), `1073`, `1025`, `1004C` or
-`1004MC`. The parser reads the form code from the file.
+`formType` selects the 2.6 form: `1004` (default), `1073`, `1025`, `1004C`,
+`1004MC` or `1004D`. The parser reads the form code from the file.
 
 ### One-call conversion
 
@@ -106,7 +106,7 @@ detectUadFormat(xmlString); // '3.6' | '2.6' | 'custom' | 'unknown'
 ```javascript
 import { detectUadForm } from 'uad.js';
 
-detectUadForm(data); // '1004' | '1073' | '1025' | '1004C' | '1004MC'
+detectUadForm(data); // '1004' | '1073' | '1025' | '1004C' | '1004MC' | '1004D'
 ```
 
 A 3.6 URAR covers every property type. `detectUadForm` reads the property type
@@ -318,8 +318,8 @@ parses and converts, so it is safe to use for local checks. Do not commit it.
 
 ## Project files
 
-- `AGENTS.md` — engineering rules, including the limited-memory dev-environment
-  cleanup rule and the sub-phase workflow.
+- `AGENTS.md` — engineering rules, including workspace hygiene and the
+  sub-phase workflow.
 - `docs/ai-agents.md` — guide for AI coding agents that add the library, with
   the issue-reporting and PII rules.
 - `docs/index.html` — the public documentation page served on the site.
