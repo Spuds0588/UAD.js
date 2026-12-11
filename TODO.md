@@ -139,6 +139,14 @@ where the doc puts them.
 - [x] 2026-12-11 — Synthetic `uad36-urar-prefixed.xml` and a parity test;
   42 tests green.
 
+## Phase 9 — 3.6 form detection from the document
+
+- [x] 2026-12-11 — Infer condo from `PROJECT` and manufactured home from
+  `MANUFACTURED_HOME` when `PROPERTY_DETAIL/PropertyType` is absent.
+- [x] 2026-12-11 — Public `detectUadForm(data)`; `composeUad` uses it.
+- [x] 2026-12-11 — Synthetic condo and manufactured-home fixtures; 44 tests
+  green.
+
 ## Pending items (not done)
 
 These are known and tracked. They do not block v1.0.0.

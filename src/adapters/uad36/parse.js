@@ -224,6 +224,8 @@ export function parseUad36(xml, options = {}) {
 
     const project = getChild(subject, 'PROJECT');
     if (project) {
+      // A project block is a condo marker when PropertyType is absent.
+      if (!data.subject.propertyType) data.subject.propertyType = 'Condo';
       data.subject.condo.projectName = read(project, 'PROJECT_DETAIL/ProjectName', consumed);
       data.subject.condo.unitsInProject = toNumber(read(project, 'PROJECT_DETAIL/ProjectDwellingUnitCount', consumed));
       data.subject.condo.hoaDues = toNumber(read(project, 'PROJECT_DETAIL/HomeownersAssociationDuesAmount', consumed));
@@ -271,6 +273,8 @@ export function parseUad36(xml, options = {}) {
       if (data.improvements.structures.length === 1) {
         const manufactured = getChild(improvement, 'MANUFACTURED_HOME');
         if (manufactured) {
+          // A manufactured-home block is the marker when PropertyType is absent.
+          if (!data.subject.propertyType) data.subject.propertyType = 'ManufacturedHome';
           data.subject.manufactured.hudTag = read(
             manufactured,
             'MANUFACTURED_HOME_DETAIL/ManufacturedHomeHUDTagIdentifier',

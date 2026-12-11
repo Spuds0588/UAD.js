@@ -5,6 +5,7 @@
  *   composeUad(data, options)       data       -> { xml, report }
  *   convertUad(xml, options)        XML        -> XML (via the canonical model)
  *   detectUadFormat(xml)            XML        -> '3.6' | '2.6' | 'custom' | 'unknown'
+ *   detectUadForm(data)             model      -> '1004' | '1073' | '1025' | '1004C' | '1004MC'
  *
  * Everything is string in / string out so the same code runs in a browser, a
  * Web Worker and Node.js.
@@ -60,6 +61,28 @@ export function parseUad(xml, options = {}) {
  * @param {{ target?: '2.6'|'3.6', formType?: string, attachments?: object[],
  *   spilloverToAddendum?: boolean, report?: object, debug?: boolean }} [options]
  */
+/**
+ * Pick the UAD 2.6 form for a canonical record. A 3.6 URAR covers every
+ * property type, so the type decides the 2.6 form.
+ * @param {object} data Uad36Record
+ * @returns {string} '1004' | '1073' | '1025' | '1004C' | '1004MC'
+ */
+export function detectUadForm(data) {
+  const formType = data?.metadata?.formType;
+  if (formType && formType !== 'URAR') return formType;
+  const propertyType = data?.subject?.propertyType;
+  const unitCount = data?.subject?.unitCount ?? 0;
+  if (propertyType === 'Condo') return '1073';
+  if (propertyType === 'ManufacturedHome') return '1004C';
+  if (
+    propertyType === 'MultiFamily' ||
+    ((propertyType === '' || propertyType === 'SingleFamily') && unitCount > 1)
+  ) {
+    return '1025';
+  }
+  return '1004';
+}
+
 export function composeUad(data, options = {}) {
   const target = options.target || '3.6';
   // A 2.6 file can declare a form the library does not support (2055, 1075,
@@ -86,21 +109,7 @@ export function composeUad(data, options = {}) {
     let formType = options.formType || data?.metadata?.formType || '1004';
     // 'URAR' is the 3.6 name of the same form as 2.6 Form 1004. UAD 3.6 has
     // one URAR for every property type, so pick the 2.6 form from the type.
-    if (formType === 'URAR') {
-      const propertyType = data?.subject?.propertyType;
-      const unitCount = data?.subject?.unitCount ?? 0;
-      const multiUnit =
-        propertyType === 'MultiFamily' ||
-        ((propertyType === '' || propertyType === 'SingleFamily') && unitCount > 1);
-      formType =
-        propertyType === 'Condo'
-          ? '1073'
-          : propertyType === 'ManufacturedHome'
-            ? '1004C'
-            : multiUnit
-              ? '1025'
-              : '1004';
-    }
+    if (formType === 'URAR') formType = detectUadForm(data);
     if (!formByType(formType)) {
       throw new Error(
         `uad.js: unsupported UAD 2.6 form "${formType}" (use 1004, 1073, 1025, 1004C or 1004MC).`

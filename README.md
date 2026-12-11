@@ -94,6 +94,18 @@ import { detectUadFormat } from 'uad.js';
 detectUadFormat(xmlString); // '3.6' | '2.6' | 'custom' | 'unknown'
 ```
 
+### Detect the 2.6 form
+
+```javascript
+import { detectUadForm } from 'uad.js';
+
+detectUadForm(data); // '1004' | '1073' | '1025' | '1004C' | '1004MC'
+```
+
+A 3.6 URAR covers every property type. `detectUadForm` reads the property type
+and unit count from the model, so a condo becomes Form 1073 and a manufactured
+home becomes Form 1004C without a manual `formType`.
+
 ## Browser, no build step
 
 `dist/` bundles the XML parser, so a single `<script>` tag is enough:

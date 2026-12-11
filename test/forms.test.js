@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { composeUad, convertUad, detectUadFormat, parseUad } from '../src/index.js';
+import { composeUad, convertUad, detectUadForm, detectUadFormat, parseUad } from '../src/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const readFixture = (name) => readFileSync(join(HERE, '..', 'fixtures', 'synthetic', name), 'utf8');
@@ -72,6 +72,24 @@ test('1004C carries the manufactured-home data', () => {
 
   const to36 = convertUad(xml, { target: '3.6', ...QUIET });
   assert.equal(to36.data.subject.manufactured.hudTag, 'HUD-VA-000777');
+});
+
+test('a 3.6 condo document selects Form 1073', () => {
+  const parsed = parseUad(readFixture('uad36-condo.xml'), QUIET);
+  assert.equal(parsed.formType, 'URAR');
+  assert.equal(parsed.data.subject.propertyType, 'Condo');
+  assert.equal(parsed.data.subject.condo.projectName, 'Example Condominium');
+  assert.equal(detectUadForm(parsed.data), '1073');
+  assert.equal(composeUad(parsed.data, { target: '2.6', ...QUIET }).report.formType, '1073');
+});
+
+test('a 3.6 manufactured-home document selects Form 1004C', () => {
+  const parsed = parseUad(readFixture('uad36-manufactured.xml'), QUIET);
+  assert.equal(parsed.formType, 'URAR');
+  assert.equal(parsed.data.subject.propertyType, 'ManufacturedHome');
+  assert.equal(parsed.data.subject.manufactured.hudTag, 'HUD-VA-000777');
+  assert.equal(detectUadForm(parsed.data), '1004C');
+  assert.equal(composeUad(parsed.data, { target: '2.6', ...QUIET }).report.formType, '1004C');
 });
 
 test('a namespace-prefixed 3.6 root parses like the default namespace', () => {
