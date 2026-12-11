@@ -1,0 +1,252 @@
+/**
+ * UAD 2.6 Form 1004 parser: MISMO node tree -> canonical Uad36Record.
+ *
+ * UAD 2.6 keeps domain values in attributes, so most reads are `@attr` paths.
+ * Fields this vertical slice does not map are captured in `unmappedFields`
+ * with their 2.6 path, so nothing is lost when the file is composed again or
+ * converted to 3.6.
+ */
+import {
+  attrOf,
+  collectUnmappedFields,
+  findElements,
+  getChild,
+  parseXml,
+  readPath,
+  splitPath,
+  stripBase64,
+  textOf
+} from '../../../xml/codec.js';
+import { createUad36Record } from '../../../model/uad36.js';
+import { createReport } from '../../../model/report.js';
+import { createLogger } from '../../../utils/logger.js';
+import {
+  BUILT_UP_26_TO_36,
+  COMPARISON_DETAIL_PATH,
+  FORM_1004,
+  PATHS,
+  fromShortDate,
+  parseBathroomCount
+} from './mapping.js';
+
+const SEGMENT_RE = /^([^[\]]+)(?:\[(\d+)\])?$/;
+
+function childAt(node, segment) {
+  if (!node || !node.children) return null;
+  const m = SEGMENT_RE.exec(segment);
+  if (!m) return null;
+  const index = m[2] === undefined ? 0 : Number(m[2]);
+  return node.children.filter((child) => child.name === m[1])[index] || null;
+}
+
+/** Read a path and mark every element on it as consumed. */
+function read(base, path, consumed) {
+  const { segments, attribute } = splitPath(path);
+  let current = base;
+  const chain = [];
+  for (const segment of segments) {
+    current = childAt(current, segment);
+    if (!current) return '';
+    chain.push(current);
+  }
+  for (const node of chain) consumed.add(node);
+  return attribute ? attrOf(current, attribute) : textOf(current);
+}
+
+function toNumber(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).replace(/[^0-9.\-]/g, '');
+  if (text === '' || text === '-' || text === '.') return null;
+  const parsed = Number(text);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function toBoolean(value) {
+  if (value === 'true' || value === 'Y' || value === 'Yes') return true;
+  if (value === 'false' || value === 'N' || value === 'No') return false;
+  return null;
+}
+
+/** First non-empty of several candidate paths. */
+function readFirst(base, paths, consumed) {
+  for (const path of paths) {
+    const value = read(base, path, consumed);
+    if (value) return value;
+  }
+  return '';
+}
+
+export function isUad26Xml(xml) {
+  return /<VALUATION_RESPONSE[\s>]/.test(String(xml || ''));
+}
+
+/**
+ * Parse UAD 2.6 Form 1004 XML.
+ * @param {string} xml
+ * @param {{ debug?: boolean, silent?: boolean, minBase64Length?: number }} [options]
+ */
+export function parseUad26(xml, options = {}) {
+  const logger = createLogger('parse', options);
+  const { xml: cleanXml, attachments } = stripBase64(xml, options);
+  const { root } = parseXml(cleanXml);
+  if (root.name !== 'VALUATION_RESPONSE') {
+    throw new Error(`uad.js: expected a UAD 2.6 VALUATION_RESPONSE root, found <${root.name}>.`);
+  }
+
+  const report = createReport({ sourceFormat: '2.6' });
+  const data = createUad36Record({ metadata: { sourceFormat: '2.6', formType: FORM_1004.formType } });
+  const consumed = new Set();
+  const readRoot = (path) => read(root, path, consumed);
+
+  // ---- metadata -----------------------------------------------------------
+  data.metadata.appraisalId = readRoot(`${PATHS.report}@AppraiserAdditionalFileIdentifier`);
+  data.metadata.reportDate = readRoot(`${PATHS.report}@AppraiserReportSignedDate`);
+  data.metadata.effectiveDate = readRoot(`${PATHS.valuation}@AppraisalEffectiveDate`);
+
+  // ---- assignment ---------------------------------------------------------
+  data.assignment.lenderName = readRoot(`${PATHS.lender}@_UnparsedName`);
+  data.assignment.lenderAddress = readRoot(`${PATHS.lender}@AppraisalFormsUnparsedAddress`);
+  data.assignment.amcName = readRoot(`${PATHS.amc}@GSEManagementCompanyName`);
+  data.assignment.appraiser.name = readRoot(`${PATHS.appraiser}@_Name`);
+  data.assignment.appraiser.licenseId = readRoot(`${PATHS.appraiserLicense}@_Identifier`);
+  data.assignment.appraiser.licenseType = readRoot(`${PATHS.appraiserLicense}@_Type`);
+  data.assignment.appraiser.state = readRoot(`${PATHS.appraiserLicense}@_State`);
+
+  const borrowerName = readRoot(`${PATHS.borrowerName}@GSEBorrowerName`);
+  if (borrowerName) data.assignment.borrowerNames.push(borrowerName);
+
+  // ---- subject ------------------------------------------------------------
+  data.subject.address.street = readRoot(`${PATHS.property}@_StreetAddress`);
+  data.subject.address.unit = readRoot(`${PATHS.property}@_StreetAddress2`);
+  data.subject.address.city = readRoot(`${PATHS.property}@_City`);
+  data.subject.address.state = readRoot(`${PATHS.property}@_State`);
+  data.subject.address.zip = readRoot(`${PATHS.property}@_PostalCode`);
+  data.subject.address.county = readRoot(`${PATHS.property}@_County`);
+  data.subject.legalDescription = readRoot(`${PATHS.legalDescription}@_TextDescription`);
+  data.subject.parcelId = readRoot(`${PATHS.parcel}@GSEAssessorsParcelIdentifier`);
+
+  data.assignment.contract.salePrice = toNumber(readRoot(`${PATHS.salesContract}@_Amount`));
+  data.assignment.contract.contractDate = readRoot(`${PATHS.salesContract}@_Date`);
+  data.assignment.contract.isArmLength = toBoolean(readRoot(`${PATHS.salesContract}@_ArmsLengthIndicator`));
+
+  data.site.areaDescription = readRoot(`${PATHS.site}@_AreaDescription`);
+  data.site.areaSqFt = toNumber(data.site.areaDescription);
+  data.site.zoningCode = readRoot(`${PATHS.site}@_ZoningClassificationIdentifier`);
+  data.site.zoningCompliance = readRoot(`${PATHS.site}@_ZoningComplianceType`);
+
+  data.neighborhood.name = readRoot(`${PATHS.neighborhood}@_Name`);
+  data.neighborhood.locationType = readRoot(`${PATHS.neighborhood}@PropertyNeighborhoodLocationType`);
+  data.neighborhood.builtUp = BUILT_UP_26_TO_36[readRoot(`${PATHS.neighborhood}@_BuiltupRangeType`)] || '';
+  data.neighborhood.propertyValuesTrend = readRoot(`${PATHS.neighborhood}@_PropertyValueTrendType`);
+
+  const structure = getChild(getChild(root, 'PROPERTY'), 'STRUCTURE');
+  const subjectGrid = findElements(root, 'COMPARABLE_SALE').find(
+    (node) => attrOf(node, 'PropertySequenceIdentifier') === '0'
+  );
+  if (subjectGrid) consumed.add(subjectGrid);
+
+  const conditionPaths = [
+    `${COMPARISON_DETAIL_PATH}@GSEOverallConditionType`,
+    'COMPARISON_DETAIL@GSEOverallConditionType'
+  ];
+  const qualityPaths = [
+    `${COMPARISON_DETAIL_PATH}@GSEQualityOfConstructionRatingType`,
+    'COMPARISON_DETAIL@GSEQualityOfConstructionRatingType'
+  ];
+
+  const subjectCondition = subjectGrid ? readFirst(subjectGrid, conditionPaths, consumed) : '';
+  const subjectQuality = subjectGrid ? readFirst(subjectGrid, qualityPaths, consumed) : '';
+  data.improvements.overallQuality = subjectQuality;
+  data.improvements.overallCondition = subjectCondition;
+
+  data.improvements.structures.push({
+    structureType: 'PrimaryDwelling',
+    yearBuilt: toNumber(read(structure, '@PropertyStructureBuiltYear', consumed)),
+    glaSqFt: toNumber(read(structure, '@GrossLivingAreaSquareFeetCount', consumed)),
+    totalRooms: toNumber(read(structure, '@TotalRoomCount', consumed)),
+    bedrooms: toNumber(read(structure, '@TotalBedroomCount', consumed)),
+    bathrooms: parseBathroomCount(read(structure, '@TotalBathroomCount', consumed)),
+    conditionRating: subjectCondition,
+    qualityRating: subjectQuality,
+    defects: []
+  });
+
+  // ---- comparables --------------------------------------------------------
+  for (const comparable of findElements(root, 'COMPARABLE_SALE')) {
+    const sequence = attrOf(comparable, 'PropertySequenceIdentifier');
+    if (!sequence || sequence === '0') continue;
+    const address = getChild(comparable, 'ADDRESS');
+    if (address) consumed.add(address);
+    data.salesComparison.comparables.push({
+      index: Number(sequence),
+      address: {
+        street: attrOf(address, '_StreetAddress'),
+        city: attrOf(address, '_City'),
+        state: attrOf(address, '_State'),
+        zip: attrOf(address, '_PostalCode')
+      },
+      salePrice: toNumber(attrOf(comparable, 'PropertySalesAmount')),
+      saleDate: fromShortDate(
+        readFirst(
+          comparable,
+          [
+            'COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION@GSEShortDateDescription',
+            'COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION@GSEShortDateDescription'
+          ],
+          consumed
+        )
+      ),
+      glaSqFt: toNumber(read(comparable, 'STRUCTURE@GrossLivingAreaSquareFeetCount', consumed)),
+      condition: readFirst(comparable, conditionPaths, consumed),
+      quality: readFirst(comparable, qualityPaths, consumed),
+      netAdjustment: toNumber(attrOf(comparable, 'SalePriceTotalAdjustmentAmount')),
+      adjustedSalePrice: toNumber(attrOf(comparable, 'AdjustedSalesPriceAmount')),
+      proximityMiles: null,
+      weight: ''
+    });
+    consumed.add(comparable);
+  }
+
+  // ---- approaches and reconciliation --------------------------------------
+  data.reconciliation.salesComparisonValue = toNumber(
+    readRoot(`${PATHS.salesComparison}@ValueIndicatedBySalesComparisonApproachAmount`)
+  );
+  data.reconciliation.costApproachValue = toNumber(
+    readRoot(`${PATHS.costAnalysis}@ValueIndicatedByCostApproachAmount`)
+  );
+  data.reconciliation.incomeApproachValue = toNumber(
+    readRoot(`${PATHS.incomeAnalysis}@ValueIndicatedByIncomeApproachAmount`)
+  );
+  data.reconciliation.indicatedValue = toNumber(readRoot(`${PATHS.valuation}@PropertyAppraisedValueAmount`));
+  data.reconciliation.finalComments = readFirst(root, [`${PATHS.reconciliation}@_SummaryComment`], consumed);
+
+  // ---- addendum text ------------------------------------------------------
+  readRoot('PROPERTY/PROPERTY_ANALYSIS@_Type');
+  const addendumComment = readRoot(FORM_1004.addendumCommentPath);
+  if (addendumComment) data.addenda.push({ title: FORM_1004.addendumType, text: addendumComment });
+
+  // ---- unmapped capture ---------------------------------------------------
+  data.unmappedFields = collectUnmappedFields(root, consumed, {
+    format: '2.6',
+    excludeAttribute: (name) => name === 'xmlns' || name.startsWith('xmlns:') || name.startsWith('xlink:')
+  });
+
+  report.notes.push(
+    'UAD 2.6 Form 1004 v1.0 maps the primary grid columns. Comparable rows are taken as fully mapped, so other grid columns are not carried into the model.'
+  );
+
+  logger.info(
+    `UAD 2.6 parsed: form ${data.metadata.formType}, ` +
+      `${data.improvements.structures.length} structure(s), ` +
+      `${data.salesComparison.comparables.length} comparable(s), ` +
+      `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s)`
+  );
+
+  return {
+    sourceFormat: '2.6',
+    formType: data.metadata.formType,
+    data,
+    attachments,
+    report
+  };
+}

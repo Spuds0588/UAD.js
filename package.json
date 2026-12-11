@@ -1,0 +1,40 @@
+{
+  "name": "uad.js",
+  "version": "0.1.0",
+  "description": "Parse, compose, and translate UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.",
+  "type": "module",
+  "main": "./dist/uad.umd.cjs",
+  "module": "./dist/uad.js",
+  "exports": {
+    ".": {
+      "import": "./dist/uad.js",
+      "require": "./dist/uad.umd.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js"
+  },
+  "keywords": [
+    "uad",
+    "uad-3-6",
+    "uad-2-6",
+    "mismo",
+    "appraisal",
+    "xml-parser",
+    "web-worker",
+    "isomorphic"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

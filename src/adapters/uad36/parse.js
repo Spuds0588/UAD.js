@@ -1,0 +1,349 @@
+/**
+ * UAD 3.6 URAR parser: MISMO node tree -> canonical Uad36Record.
+ *
+ * Every element read here is marked as consumed. Anything left in the
+ * VALUATION_ANALYSIS subtree becomes an `unmappedFields` entry with a
+ * rebuildable path, so composing 3.6 again never loses a domain value.
+ */
+import {
+  attrOf,
+  childText,
+  collectUnmappedFields,
+  findAllWhere,
+  findElement,
+  getChild,
+  getChildren,
+  parseXml,
+  splitPath,
+  stripBase64,
+  textOf
+} from '../../xml/codec.js';
+import { createUad36Record } from '../../model/uad36.js';
+import { createReport } from '../../model/report.js';
+import { createLogger } from '../../utils/logger.js';
+
+const SEGMENT_RE = /^([^[\]]+)(?:\[(\d+)\])?$/;
+
+export const UAD36_ANALYSIS_PATH =
+  'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/VALUATION/VALUATION_RESPONSE/VALUATION_ANALYSES/VALUATION_ANALYSIS';
+
+function childAt(node, segment) {
+  if (!node || !node.children) return null;
+  const m = SEGMENT_RE.exec(segment);
+  if (!m) return null;
+  const index = m[2] === undefined ? 0 : Number(m[2]);
+  return node.children.filter((child) => child.name === m[1])[index] || null;
+}
+
+/** Read a value by path and mark every element on the path as consumed. */
+function read(base, path, consumed) {
+  const { segments, attribute } = splitPath(path);
+  let current = base;
+  const chain = [];
+  for (const segment of segments) {
+    current = childAt(current, segment);
+    if (!current) return '';
+    chain.push(current);
+  }
+  for (const node of chain) consumed.add(node);
+  return attribute ? attrOf(current, attribute) : textOf(current);
+}
+
+function toNumber(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).replace(/[^0-9.\-]/g, '');
+  if (text === '' || text === '-' || text === '.') return null;
+  const parsed = Number(text);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function toBoolean(value) {
+  if (value === 'true' || value === 'Y' || value === 'Yes') return true;
+  if (value === 'false' || value === 'N' || value === 'No') return false;
+  return null;
+}
+
+function isMetadataAttribute(name) {
+  return (
+    name === 'xmlns' ||
+    name.startsWith('xmlns:') ||
+    name.startsWith('xlink:') ||
+    name.startsWith('gse:') ||
+    name === 'MISMOReferenceModelIdentifier'
+  );
+}
+
+/** Resolve a party by MISMO party role, e.g. 'Appraiser'. */
+function partyByRole(deals, role) {
+  const parties = findAllWhere(deals, (node) => node.name === 'PARTY');
+  return (
+    parties.find((party) =>
+      findAllWhere(party, (node) => node.name === 'ROLE_DETAIL').some(
+        (detail) => childText(detail, 'PartyRoleType') === role
+      )
+    ) || null
+  );
+}
+
+function personName(party) {
+  if (!party) return '';
+  const name = findElement(party, 'NAME');
+  if (!name) return '';
+  const full = childText(name, 'FullName');
+  if (full) return full;
+  return [childText(name, 'FirstName'), childText(name, 'MiddleName'), childText(name, 'LastName')]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+}
+
+/**
+ * Parse UAD 3.6 XML.
+ * @param {string} xml
+ * @param {{ debug?: boolean, silent?: boolean, minBase64Length?: number }} [options]
+ */
+export function parseUad36(xml, options = {}) {
+  const logger = createLogger('parse', options);
+  const { xml: cleanXml, attachments } = stripBase64(xml, options);
+  const { root } = parseXml(cleanXml);
+
+  const report = createReport({ sourceFormat: '3.6' });
+  const data = createUad36Record();
+  const consumed = new Set();
+  const analysis = findElement(root, 'VALUATION_ANALYSIS') || root;
+  const deal = findElement(root, 'DEAL') || root;
+
+  // ---- metadata -----------------------------------------------------------
+  data.metadata.sourceFormat = '3.6';
+  data.metadata.formType = 'URAR';
+  data.metadata.appraisalId = read(analysis, 'VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraiserFileIdentifier', consumed);
+  data.metadata.effectiveDate = read(
+    analysis,
+    'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/AppraisalReportEffectiveDate',
+    consumed
+  );
+  data.metadata.reportDate = read(
+    root,
+    'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate',
+    consumed
+  );
+
+  // ---- assignment ---------------------------------------------------------
+  const lender = partyByRole(deal, 'Lender');
+  if (lender) {
+    data.assignment.lenderName = childText(findElement(lender, 'LEGAL_ENTITY_DETAIL'), 'FullName');
+    const address = findElement(lender, 'ADDRESS');
+    data.assignment.lenderAddress = address
+      ? [
+          childText(address, 'AddressLineText'),
+          childText(address, 'CityName'),
+          childText(address, 'StateCode'),
+          childText(address, 'PostalCode')
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : '';
+  }
+
+  const amc = partyByRole(deal, 'ManagementCompany') || partyByRole(deal, 'AppraisalManagementCompany');
+  if (amc) {
+    data.assignment.amcName =
+      childText(findElement(amc, 'LEGAL_ENTITY_DETAIL'), 'FullName') || personName(amc);
+  }
+
+  const appraiser = partyByRole(deal, 'Appraiser');
+  if (appraiser) {
+    data.assignment.appraiser.name = personName(appraiser);
+    const license = findElement(appraiser, 'LICENSE_DETAIL');
+    if (license) {
+      data.assignment.appraiser.licenseId = childText(license, 'LicenseIdentifier');
+      data.assignment.appraiser.state = childText(license, 'LicenseIssuingAuthorityStateCode');
+    }
+    data.assignment.appraiser.licenseType = childText(findElement(appraiser, 'APPRAISER_LICENSE'), 'AppraiserLicenseType');
+    data.assignment.appraiser.companyName = childText(findElement(appraiser, 'APPRAISER_DETAIL'), 'AppraiserCompanyName');
+  }
+
+  for (const role of ['Borrower', 'CoBorrower']) {
+    const name = personName(partyByRole(deal, role));
+    if (name) data.assignment.borrowerNames.push(name);
+  }
+
+  // ---- subject property ---------------------------------------------------
+  const properties = getChildren(getChild(analysis, 'PROPERTIES'), 'PROPERTY');
+  const subject =
+    properties.find((property) => attrOf(property, 'ValuationUseType') === 'SubjectProperty') || properties[0] || null;
+  const comps = properties.filter((property) => attrOf(property, 'ValuationUseType') === 'SalesComparable');
+
+  if (!subject) {
+    report.missing.push({ targetPath: 'PROPERTIES/PROPERTY[SubjectProperty]', severity: 'error' });
+  } else {
+    consumed.add(subject);
+    data.subject.address.street = read(subject, 'ADDRESS/AddressLineText', consumed);
+    data.subject.address.unit = read(subject, 'ADDRESS/AddressAdditionalLineText', consumed);
+    data.subject.address.city = read(subject, 'ADDRESS/CityName', consumed);
+    data.subject.address.state = read(subject, 'ADDRESS/StateCode', consumed);
+    data.subject.address.zip = read(subject, 'ADDRESS/PostalCode', consumed);
+    data.subject.address.county = read(subject, 'ADDRESS/CountyName', consumed);
+    data.subject.legalDescription = read(subject, 'PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription', consumed);
+    data.subject.parcelId =
+      read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier', consumed) ||
+      read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier', consumed);
+
+    const site = getChild(subject, 'SITE');
+    data.site.areaSqFt = toNumber(read(site, 'SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed));
+    data.site.zoningCode = read(site, 'SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier', consumed);
+    data.site.zoningCompliance = read(site, 'SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType', consumed);
+
+    const neighborhood = getChild(subject, 'NEIGHBORHOOD');
+    data.neighborhood.name = read(neighborhood, 'NEIGHBORHOOD_DETAIL/NeighborhoodName', consumed);
+    data.neighborhood.locationType =
+      read(neighborhood, 'NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType', consumed) ||
+      read(neighborhood, 'NEIGHBORHOOD_DETAIL/NeighborhoodLocationType', consumed);
+    data.neighborhood.builtUp = read(neighborhood, 'NEIGHBORHOOD_DETAIL/BuiltUpRangeType', consumed);
+    data.neighborhood.propertyValuesTrend = read(neighborhood, 'NEIGHBORHOOD_DETAIL/PropertyValueTrendType', consumed);
+
+    data.improvements.overallQuality = read(subject, 'PROPERTY_DETAIL/OverallQualityRatingCode', consumed);
+    data.improvements.overallCondition = read(subject, 'PROPERTY_DETAIL/OverallConditionRatingCode', consumed);
+
+    for (const improvement of getChildren(getChild(subject, 'IMPROVEMENTS'), 'IMPROVEMENT')) {
+      const isAdu = toBoolean(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/AccessoryDwellingUnitIndicator', consumed)) === true;
+      const rawType = read(improvement, 'IMPROVEMENT_DETAIL/ImprovementType', consumed);
+      const fullBaths = toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed));
+      const halfBaths = toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed));
+
+      data.improvements.structures.push({
+        structureType: isAdu ? 'ADU' : rawType === 'Dwelling' ? 'PrimaryDwelling' : rawType || 'PrimaryDwelling',
+        yearBuilt: toNumber(read(improvement, 'IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)),
+        glaSqFt: toNumber(
+          read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
+        ),
+        totalRooms: toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/RoomCount', consumed)),
+        bedrooms: toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount', consumed)),
+        bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
+        conditionRating: read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed),
+        qualityRating: read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed),
+        defects: []
+      });
+    }
+
+    const primary = data.improvements.structures[0];
+    for (const defect of findAllWhere(getChild(subject, 'PROPERTY_DEFECT'), (node) => node.name === 'DEFECT')) {
+      const structural = toBoolean(read(defect, 'DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator', consumed));
+      const entry = {
+        component: read(defect, 'DEFECT_DETAIL/DefectComponentLabelType', consumed),
+        severity: structural === true ? 'Structural' : 'Cosmetic',
+        description: read(defect, 'DEFECT_DETAIL/DefectItemDescription', consumed),
+        costToRepair: toNumber(read(defect, 'DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount', consumed))
+      };
+      if (primary) primary.defects.push(entry);
+      else data.improvements.structures.push({ structureType: 'PrimaryDwelling', defects: [entry] });
+    }
+
+    data.assignment.contract.salePrice = toNumber(
+      read(subject, 'SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractAmount', consumed)
+    );
+    data.assignment.contract.contractDate = read(
+      subject,
+      'SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractDate',
+      consumed
+    );
+    data.assignment.contract.isArmLength = toBoolean(
+      read(subject, 'SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/ArmsLengthIndicator', consumed)
+    );
+    data.assignment.contract.concessionAmount = toNumber(
+      read(subject, 'SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/TotalSalesConcessionAmount', consumed)
+    );
+  }
+
+  // ---- comparables --------------------------------------------------------
+  comps.forEach((property, index) => {
+    consumed.add(property);
+    data.salesComparison.comparables.push({
+      index:
+        toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ?? index + 1,
+      address: {
+        street: read(property, 'ADDRESS/AddressLineText', consumed),
+        city: read(property, 'ADDRESS/CityName', consumed),
+        state: read(property, 'ADDRESS/StateCode', consumed),
+        zip: read(property, 'ADDRESS/PostalCode', consumed)
+      },
+      salePrice: toNumber(
+        read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionAmount', consumed)
+      ),
+      saleDate: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferDate', consumed),
+      glaSqFt: toNumber(
+        read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
+      ),
+      condition: read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed),
+      quality: read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed),
+      netAdjustment: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount', consumed)),
+      adjustedSalePrice: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/AdjustedSalesPriceAmount', consumed)),
+      proximityMiles: toNumber(
+        read(property, 'COMPARABLE/COMPARABLE_DETAIL/ProximityToSubjectDistanceLinearMeasure', consumed)
+      ),
+      weight: read(property, 'COMPARABLE/COMPARABLE_DETAIL/ComparableWeightType', consumed)
+    });
+  });
+
+  // ---- approaches and reconciliation --------------------------------------
+  const reportNode = getChild(analysis, 'VALUATION_REPORT');
+  const approaches = getChild(reportNode, 'APPROACH_TO_VALUE');
+  data.salesComparison.comments = read(
+    approaches,
+    'SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/SalesComparisonCommentDescription',
+    consumed
+  );
+  data.reconciliation.salesComparisonValue = toNumber(
+    read(approaches, 'SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/ValueIndicatedBySalesComparisonAmount', consumed)
+  );
+  data.reconciliation.costApproachValue = toNumber(
+    read(approaches, 'COST_APPROACH/COST_APPROACH_DETAIL/ValueIndicatedByCostApproachAmount', consumed)
+  );
+  data.reconciliation.incomeApproachValue = toNumber(
+    read(approaches, 'INCOME_APPROACH/INCOME_APPROACH_DETAIL/ValueIndicatedByIncomeApproachAmount', consumed)
+  );
+
+  const reconciliation = getChild(reportNode, 'VALUATION_RECONCILIATION');
+  data.reconciliation.indicatedValue = toNumber(
+    read(reconciliation, 'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount', consumed)
+  );
+  data.reconciliation.asIsCondition = read(
+    reconciliation,
+    'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/PropertyAsIsConditionRatingCode',
+    consumed
+  );
+  data.reconciliation.finalComments = read(
+    reconciliation,
+    'VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription',
+    consumed
+  );
+
+  // ---- commentaries become addenda ---------------------------------------
+  for (const commentary of findAllWhere(reportNode, (node) => node.name === 'VALUATION_COMMENTARY')) {
+    consumed.add(commentary);
+    const title = childText(commentary, 'ValuationAnalysisCategoryType') || 'General Addendum';
+    const text = childText(commentary, 'ValuationCommentText');
+    if (text) data.addenda.push({ title, text });
+  }
+
+  // ---- unmapped capture ---------------------------------------------------
+  data.unmappedFields = collectUnmappedFields(analysis, consumed, {
+    format: '3.6',
+    excludeAttribute: isMetadataAttribute
+  });
+
+  logger.info(
+    `UAD 3.6 parsed: form ${data.metadata.formType}, ` +
+      `${data.improvements.structures.length} structure(s), ` +
+      `${data.salesComparison.comparables.length} comparable(s), ` +
+      `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s)`
+  );
+
+  return {
+    sourceFormat: '3.6',
+    formType: data.metadata.formType,
+    data,
+    attachments,
+    report
+  };
+}

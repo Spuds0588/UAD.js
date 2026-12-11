@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+	<REPORT AppraisalFormType="FNM1004" AppraiserAdditionalFileIdentifier="SYN-1004-0001" AppraiserReportSignedDate="2026-03-20">
+		<FORM AppraisalReportContentName="Uniform Residential Appraisal Report"/>
+	</REPORT>
+	<PARTIES>
+		<LENDER _UnparsedName="Synthetic Lender LLC" AppraisalFormsUnparsedAddress="500 Example Blvd, Exampleville, VA 22000"/>
+		<BORROWER>
+			<BORROWER_EXTENSION>
+				<BORROWER_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+					<BORROWER_EXTENSION_SECTION_DATA>
+						<BORROWER_NAME GSEBorrowerName="Sample Borrower"/>
+					</BORROWER_EXTENSION_SECTION_DATA>
+				</BORROWER_EXTENSION_SECTION>
+			</BORROWER_EXTENSION>
+		</BORROWER>
+		<APPRAISER _Name="Dana Appraiser">
+			<APPRAISER_LICENSE _Type="License" _Identifier="CR-000111" _State="VA"/>
+		</APPRAISER>
+	</PARTIES>
+	<PROPERTY _StreetAddress="123 Synthetic Way" _City="Exampleville" _State="VA" _PostalCode="22000" _County="Example">
+		<_LEGAL_DESCRIPTION _Type="Other" _TypeOtherDescription="LongLegal" _TextDescription="Lot 4, Example Subdivision"/>
+		<_IDENTIFICATION>
+			<PROPERTY_IDENTIFICATION_EXTENSION>
+				<PROPERTY_IDENTIFICATION_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+					<PROPERTY_IDENTIFICATION_EXTENSION_SECTION_DATA>
+						<PARCEL_IDENTIFIER GSEAssessorsParcelIdentifier="000-11-222"/>
+					</PROPERTY_IDENTIFICATION_EXTENSION_SECTION_DATA>
+				</PROPERTY_IDENTIFICATION_EXTENSION_SECTION>
+			</PROPERTY_IDENTIFICATION_EXTENSION>
+		</_IDENTIFICATION>
+		<SALES_CONTRACT _Amount="485000" _Date="2026-02-20" _ArmsLengthIndicator="Y"/>
+		<NEIGHBORHOOD _Name="Example Heights" PropertyNeighborhoodLocationType="Suburban" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable"/>
+		<SITE _AreaDescription="8712 sf" _ZoningClassificationIdentifier="R1-6" _ZoningComplianceType="Legal"/>
+		<STRUCTURE PropertyStructureBuiltYear="1998" GrossLivingAreaSquareFeetCount="1842" TotalRoomCount="8" TotalBedroomCount="4" TotalBathroomCount="2.1"/>
+		<PROPERTY_ANALYSIS _Type="AdditionalFeatures" _Comment="See addendum for solar lease details."/>
+	</PROPERTY>
+	<VALUATION_METHODS>
+		<SALES_COMPARISON ValueIndicatedBySalesComparisonApproachAmount="491000">
+			<COMPARABLE_SALE PropertySequenceIdentifier="0">
+				<COMPARISON_DETAIL_EXTENSION>
+					<COMPARISON_DETAIL_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+							<COMPARISON_DETAIL GSEOverallConditionType="C3" GSEQualityOfConstructionRatingType="Q3"/>
+						</COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+					</COMPARISON_DETAIL_EXTENSION_SECTION>
+				</COMPARISON_DETAIL_EXTENSION>
+			</COMPARABLE_SALE>
+			<COMPARABLE_SALE PropertySequenceIdentifier="1" PropertySalesAmount="472500" SalePriceTotalAdjustmentAmount="9500" AdjustedSalesPriceAmount="482000">
+				<ADDRESS _StreetAddress="11 Example Ct" _City="Exampleville" _State="VA" _PostalCode="22001"/>
+				<STRUCTURE GrossLivingAreaSquareFeetCount="1750"/>
+				<COMPARISON_DETAIL_EXTENSION>
+					<COMPARISON_DETAIL_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+							<COMPARISON_DETAIL GSEOverallConditionType="C3" GSEQualityOfConstructionRatingType="Q4"/>
+						</COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+					</COMPARISON_DETAIL_EXTENSION_SECTION>
+				</COMPARISON_DETAIL_EXTENSION>
+				<COMPARISON_DATE_EXTENSION>
+					<COMPARISON_DATE_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_DATE_EXTENSION_SECTION_DATA>
+							<OFFERING_DISPOSITION GSEShortDateDescription="01/26"/>
+						</COMPARISON_DATE_EXTENSION_SECTION_DATA>
+					</COMPARISON_DATE_EXTENSION_SECTION>
+				</COMPARISON_DATE_EXTENSION>
+			</COMPARABLE_SALE>
+			<COMPARABLE_SALE PropertySequenceIdentifier="2" PropertySalesAmount="505000" SalePriceTotalAdjustmentAmount="-12000" AdjustedSalesPriceAmount="493000">
+				<ADDRESS _StreetAddress="27 Example Pl" _City="Exampleville" _State="VA" _PostalCode="22002"/>
+				<STRUCTURE GrossLivingAreaSquareFeetCount="1980"/>
+				<COMPARISON_DETAIL_EXTENSION>
+					<COMPARISON_DETAIL_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+							<COMPARISON_DETAIL GSEOverallConditionType="C2" GSEQualityOfConstructionRatingType="Q3"/>
+						</COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+					</COMPARISON_DETAIL_EXTENSION_SECTION>
+				</COMPARISON_DETAIL_EXTENSION>
+				<COMPARISON_DATE_EXTENSION>
+					<COMPARISON_DATE_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_DATE_EXTENSION_SECTION_DATA>
+							<OFFERING_DISPOSITION GSEShortDateDescription="12/25"/>
+						</COMPARISON_DATE_EXTENSION_SECTION_DATA>
+					</COMPARISON_DATE_EXTENSION_SECTION>
+				</COMPARISON_DATE_EXTENSION>
+			</COMPARABLE_SALE>
+		</SALES_COMPARISON>
+		<COST_ANALYSIS ValueIndicatedByCostApproachAmount="470000"/>
+		<INCOME_ANALYSIS ValueIndicatedByIncomeApproachAmount="495000"/>
+	</VALUATION_METHODS>
+	<VALUATION PropertyAppraisedValueAmount="491000" AppraisalEffectiveDate="2026-03-10">
+		<_RECONCILIATION _SummaryComment="Greatest weight to Comparable 1." _ConditionsComment="Subject to repair of the rear roof slope."/>
+	</VALUATION>
+</VALUATION_RESPONSE>

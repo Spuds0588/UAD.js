@@ -1,0 +1,350 @@
+/**
+ * UAD 3.6 URAR composer: canonical Uad36Record -> MISMO 3.6 XML.
+ *
+ * Known fields are written into the URAR containers. Values captured as
+ * `unmappedFields` during parsing are put back by their recorded path, so a
+ * 3.6 -> 3.6 round trip keeps every domain value.
+ */
+import { buildXml, makeElement, readPath, rehydrateBase64, writePath } from '../../xml/codec.js';
+import { addDropped, addCombined, addMissing, addNote, createReport, finalizeReport } from '../../model/report.js';
+import { createLogger } from '../../utils/logger.js';
+import { formatSpilloverText } from '../../utils/spillover.js';
+import { UAD36_ANALYSIS_PATH } from './parse.js';
+
+const MESSAGE_NAMESPACE = 'http://www.mismo.org/residential/2009/schemas';
+const XLINK_NAMESPACE = 'http://www.w3.org/1999/xlink';
+const GSE_NAMESPACE = 'http://www.datamodelextension.org';
+const REFERENCE_MODEL = '3.6.0366';
+
+function baseDocument() {
+  const root = makeElement('MESSAGE', {
+    'xmlns:xlink': XLINK_NAMESPACE,
+    xmlns: MESSAGE_NAMESPACE,
+    'xmlns:gse': GSE_NAMESPACE,
+    MISMOReferenceModelIdentifier: REFERENCE_MODEL
+  });
+  return root;
+}
+
+function ensure(root, path) {
+  const segments = path.split('/');
+  let current = root;
+  for (const segment of segments) {
+    const m = /^([^[\]]+)(?:\[(\d+)\])?$/.exec(segment);
+    if (!m) return current;
+    const index = m[2] === undefined ? 0 : Number(m[2]);
+    const found = current.children.filter((child) => child.name === m[1]);
+    while (found.length <= index) {
+      const created = makeElement(m[1]);
+      current.children.push(created);
+      found.push(created);
+    }
+    current = found[index];
+  }
+  return current;
+}
+
+function writeNumber(root, path, value) {
+  if (value === null || value === undefined || value === '') return;
+  writePath(root, path, String(value));
+}
+
+function attrs(root, path, values) {
+  const node = ensure(root, path);
+  for (const [name, value] of Object.entries(values)) {
+    if (value !== null && value !== undefined && value !== '') node.attrs[name] = String(value);
+  }
+  return node;
+}
+
+/**
+ * Compose UAD 3.6 XML from a canonical record.
+ * @param {object} data Uad36Record
+ * @param {{ attachments?: object[], debug?: boolean, silent?: boolean, formType?: string }} [options]
+ * @returns {{ xml: string, report: object }}
+ */
+export function composeUad36(data, options = {}) {
+  const logger = createLogger('compose', options);
+  const report = createReport({ sourceFormat: data?.metadata?.sourceFormat || '3.6', targetFormat: '3.6' });
+  report.formType = options.formType || data?.metadata?.formType || 'URAR';
+
+  const root = baseDocument();
+  const analysis = ensure(root, UAD36_ANALYSIS_PATH);
+  const value = (path, fallback = '') => readPath(analysis, path) || fallback;
+
+  const subject = attrs(analysis, 'PROPERTIES/PROPERTY', { ValuationUseType: 'SubjectProperty' });
+  writePath(subject, 'ADDRESS/AddressLineText', data?.subject?.address?.street);
+  writePath(subject, 'ADDRESS/AddressAdditionalLineText', data?.subject?.address?.unit);
+  writePath(subject, 'ADDRESS/CityName', data?.subject?.address?.city);
+  writePath(subject, 'ADDRESS/StateCode', data?.subject?.address?.state);
+  writePath(subject, 'ADDRESS/PostalCode', data?.subject?.address?.zip);
+  writePath(subject, 'ADDRESS/CountyName', data?.subject?.address?.county);
+  writePath(subject, 'PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription', data?.subject?.legalDescription);
+  if (data?.subject?.parcelId) {
+    const identification = ensure(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION');
+    identification.attrs.ParcelIdentificationType = 'AssessorUnformattedIdentifier';
+    writePath(identification, 'ParcelIdentifier', data.subject.parcelId);
+  }
+
+  writeNumber(subject, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', data?.site?.areaSqFt);
+  writePath(subject, 'SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier', data?.site?.zoningCode);
+  writePath(subject, 'SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType', data?.site?.zoningCompliance);
+
+  writePath(subject, 'NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/NeighborhoodName', data?.neighborhood?.name);
+  writePath(subject, 'NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType', data?.neighborhood?.locationType);
+  writePath(subject, 'NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/BuiltUpRangeType', data?.neighborhood?.builtUp);
+  writePath(
+    subject,
+    'NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyValueTrendType',
+    data?.neighborhood?.propertyValuesTrend
+  );
+
+  writePath(subject, 'PROPERTY_DETAIL/OverallQualityRatingCode', data?.improvements?.overallQuality);
+  writePath(subject, 'PROPERTY_DETAIL/OverallConditionRatingCode', data?.improvements?.overallCondition);
+
+  const structures = Array.isArray(data?.improvements?.structures) ? data.improvements.structures : [];
+  structures.forEach((structure, index) => {
+    const improvement = ensure(subject, `IMPROVEMENTS/IMPROVEMENT[${index}]`);
+    const unit = ensure(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT');
+    const unitDetail = ensure(unit, 'PROPERTY_UNIT_DETAIL');
+    const isAdu = structure?.structureType === 'ADU';
+
+    writePath(
+      ensure(improvement, 'IMPROVEMENT_DETAIL'),
+      'ImprovementType',
+      isAdu ? 'Dwelling' : structure?.structureType === 'PrimaryDwelling' ? 'Dwelling' : structure?.structureType
+    );
+    writePath(ensure(improvement, 'IMPROVEMENT_DETAIL'), 'PropertyStructureBuiltYear', structure?.yearBuilt);
+    writeNumber(unit, 'PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', structure?.glaSqFt);
+    writePath(unitDetail, 'AccessoryDwellingUnitIndicator', String(isAdu));
+    writePath(unitDetail, 'BedroomCount', structure?.bedrooms);
+    writePath(unitDetail, 'RoomCount', structure?.totalRooms);
+    writePath(unitDetail, 'InteriorConditionRatingCode', structure?.conditionRating);
+    writePath(unitDetail, 'InteriorQualityRatingCode', structure?.qualityRating);
+    if (structure?.bathrooms !== null && structure?.bathrooms !== undefined && structure.bathrooms !== '') {
+      const full = Math.floor(Number(structure.bathrooms));
+      const half = Number(structure.bathrooms) - full >= 0.5 ? 1 : 0;
+      writePath(unitDetail, 'FullBathroomCount', String(full));
+      if (half) writePath(unitDetail, 'HalfBathroomCount', String(half));
+    }
+  });
+
+  const primaryDefects = structures[0]?.defects || [];
+  primaryDefects.forEach((defect, index) => {
+    const node = ensure(subject, `PROPERTY_DEFECT/DEFECTS/DEFECT[${index}]`);
+    const detail = ensure(node, 'DEFECT_DETAIL');
+    writePath(detail, 'DefectComponentLabelType', defect?.component);
+    writePath(detail, 'DefectItemDescription', defect?.description);
+    writePath(detail, 'DefectItemAffectsSoundnessStructuralIntegrityIndicator', String(defect?.severity === 'Structural'));
+    writeNumber(detail, 'DefectItemEstimatedCostToRepairAmount', defect?.costToRepair);
+  });
+
+  if (data?.assignment?.contract?.salePrice !== null && data?.assignment?.contract?.salePrice !== undefined) {
+    const contractDetail = ensure(subject, 'SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL');
+    writePath(contractDetail, 'SalesContractAmount', data.assignment.contract.salePrice);
+    writePath(contractDetail, 'SalesContractDate', data.assignment.contract.contractDate);
+    if (data.assignment.contract.isArmLength !== null && data.assignment.contract.isArmLength !== undefined) {
+      writePath(contractDetail, 'ArmsLengthIndicator', String(data.assignment.contract.isArmLength));
+    }
+    if (data.assignment.contract.concessionAmount !== null && data.assignment.contract.concessionAmount !== undefined) {
+      writePath(contractDetail, 'TotalSalesConcessionAmount', data.assignment.contract.concessionAmount);
+    }
+  }
+
+  // Comparables are sibling PROPERTY nodes with ValuationUseType SalesComparable.
+  const comparables = Array.isArray(data?.salesComparison?.comparables) ? data.salesComparison.comparables : [];
+  comparables.forEach((comparable, index) => {
+    const property = ensure(analysis, `PROPERTIES/PROPERTY[${index + 1}]`);
+    property.attrs.ValuationUseType = 'SalesComparable';
+    property.attrs['xlink:label'] = `PROPERTY_SALESCOMP${index + 1}`;
+    writePath(property, 'ADDRESS/AddressLineText', comparable?.address?.street);
+    writePath(property, 'ADDRESS/CityName', comparable?.address?.city);
+    writePath(property, 'ADDRESS/StateCode', comparable?.address?.state);
+    writePath(property, 'ADDRESS/PostalCode', comparable?.address?.zip);
+    writeNumber(
+      property,
+      'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure',
+      comparable?.glaSqFt
+    );
+    writePath(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', comparable?.condition);
+    writePath(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', comparable?.quality);
+
+    const sale = ensure(property, 'SALES_HISTORIES/SALES_HISTORY');
+    writePath(sale, 'OwnershipTransferTransactionType', 'Sale');
+    writeNumber(sale, 'OwnershipTransferTransactionAmount', comparable?.salePrice);
+    writePath(sale, 'OwnershipTransferDate', comparable?.saleDate);
+
+    const detail = ensure(property, 'COMPARABLE/COMPARABLE_DETAIL');
+    writePath(detail, 'PropertyOrdinalNumber', comparable?.index ?? index + 1);
+    writeNumber(detail, 'SalePriceNetTotalAdjustmentAmount', comparable?.netAdjustment);
+    writeNumber(detail, 'AdjustedSalesPriceAmount', comparable?.adjustedSalePrice);
+    writeNumber(detail, 'ProximityToSubjectDistanceLinearMeasure', comparable?.proximityMiles);
+    writePath(detail, 'ComparableWeightType', comparable?.weight);
+  });
+
+  // Parties.
+  const writeParty = (role, build) => {
+    const party = makeElement('PARTY');
+    party.children.push(makeElement('ROLES', {}, '', [makeElement('ROLE', {}, '', [makeElement('ROLE_DETAIL', {}, '', [makeElement('PartyRoleType', {}, role)])])]));
+    build(party);
+    ensure(root, 'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/PARTIES').children.push(party);
+  };
+
+  if (data?.assignment?.lenderName) {
+    writeParty('Lender', (party) => {
+      const entity = ensure(party, 'LEGAL_ENTITY/LEGAL_ENTITY_DETAIL');
+      writePath(entity, 'FullName', data.assignment.lenderName);
+      if (data.assignment.lenderAddress) {
+        const address = ensure(party, 'ADDRESSES/ADDRESS');
+        writePath(address, 'AddressLineText', data.assignment.lenderAddress);
+      }
+    });
+  }
+
+  if (data?.assignment?.amcName) {
+    writeParty('ManagementCompany', (party) => {
+      writePath(ensure(party, 'LEGAL_ENTITY/LEGAL_ENTITY_DETAIL'), 'FullName', data.assignment.amcName);
+    });
+  }
+
+  if (data?.assignment?.appraiser?.name || data?.assignment?.appraiser?.licenseId) {
+    writeParty('Appraiser', (party) => {
+      const name = String(data.assignment.appraiser?.name || '').trim();
+      if (name) {
+        const parts = name.split(/\s+/);
+        const first = parts.length > 1 ? parts[0] : '';
+        const last = parts.length > 1 ? parts.slice(1).join(' ') : name;
+        const individual = ensure(party, 'INDIVIDUAL/NAME');
+        writePath(individual, 'FirstName', first);
+        writePath(individual, 'LastName', last);
+      }
+      const license = ensure(party, 'ROLES/ROLE/LICENSES/LICENSE/LICENSE_DETAIL');
+      writePath(license, 'LicenseIdentifier', data.assignment.appraiser?.licenseId);
+      writePath(license, 'LicenseIssuingAuthorityStateCode', data.assignment.appraiser?.state);
+      if (data.assignment.appraiser?.licenseType) {
+        const appraiserLicense = ensure(party, 'ROLES/ROLE/APPRAISER_LICENSE');
+        writePath(appraiserLicense, 'AppraiserLicenseType', data.assignment.appraiser.licenseType);
+      }
+      if (data.assignment.appraiser?.companyName) {
+        writePath(ensure(party, 'ROLES/ROLE/APPRAISER/APPRAISER_DETAIL'), 'AppraiserCompanyName', data.assignment.appraiser.companyName);
+      }
+    });
+  }
+
+  for (const borrower of Array.isArray(data?.assignment?.borrowerNames) ? data.assignment.borrowerNames : []) {
+    writeParty('Borrower', (party) => {
+      writePath(ensure(party, 'INDIVIDUAL/NAME'), 'FullName', borrower);
+    });
+  }
+
+  // Valuation report level fields.
+  const valuationReport = ensure(analysis, 'VALUATION_REPORT');
+  writePath(ensure(valuationReport, 'VALUATION_REPORT_DETAIL'), 'AppraiserFileIdentifier', data?.metadata?.appraisalId);
+
+  const approachDetail = ensure(valuationReport, 'APPROACH_TO_VALUE/SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL');
+  writePath(approachDetail, 'SalesComparisonCommentDescription', data?.salesComparison?.comments);
+  writeNumber(approachDetail, 'ValueIndicatedBySalesComparisonAmount', data?.reconciliation?.salesComparisonValue);
+  if (data?.reconciliation?.costApproachValue !== null && data?.reconciliation?.costApproachValue !== undefined) {
+    writeNumber(
+      ensure(valuationReport, 'APPROACH_TO_VALUE/COST_APPROACH/COST_APPROACH_DETAIL'),
+      'ValueIndicatedByCostApproachAmount',
+      data.reconciliation.costApproachValue
+    );
+  }
+  if (data?.reconciliation?.incomeApproachValue !== null && data?.reconciliation?.incomeApproachValue !== undefined) {
+    writeNumber(
+      ensure(valuationReport, 'APPROACH_TO_VALUE/INCOME_APPROACH/INCOME_APPROACH_DETAIL'),
+      'ValueIndicatedByIncomeApproachAmount',
+      data.reconciliation.incomeApproachValue
+    );
+  }
+
+  const reconciliation = ensure(valuationReport, 'VALUATION_RECONCILIATION');
+  const summaryDetail = ensure(reconciliation, 'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL');
+  writeNumber(summaryDetail, 'OpinionOfValueAmount', data?.reconciliation?.indicatedValue);
+  writePath(summaryDetail, 'AppraisalReportEffectiveDate', data?.metadata?.effectiveDate);
+  writePath(summaryDetail, 'PropertyAsIsConditionRatingCode', data?.reconciliation?.asIsCondition);
+  writePath(reconciliation, 'VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription', data?.reconciliation?.finalComments);
+
+  const addenda = Array.isArray(data?.addenda) ? data.addenda : [];
+  const spilledAddenda = [];
+  if (addenda.length) {
+    const collection = ensure(valuationReport, 'VALUATION_COMMENTARIES');
+    for (const addendum of addenda) {
+      const commentary = makeElement('VALUATION_COMMENTARY');
+      collection.children.push(commentary);
+      writePath(commentary, 'ValuationAnalysisCategoryType', addendum?.title || 'General Addendum');
+      writePath(commentary, 'ValuationCommentText', addendum?.text);
+    }
+  }
+
+  // Report date lives on the document signature.
+  writePath(
+    root,
+    'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate',
+    data?.metadata?.reportDate
+  );
+  writePath(
+    root,
+    'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DOCUMENT_CLASSIFICATION/DOCUMENT_CLASSES/DOCUMENT_CLASS/DocumentType',
+    'AppraisalReport'
+  );
+
+  // Put back everything the parser could not map.
+  let restored = 0;
+  const fromOtherFormats = [];
+  for (const field of Array.isArray(data?.unmappedFields) ? data.unmappedFields : []) {
+    if (!field || !field.path) continue;
+    if (field.format && field.format !== '3.6') {
+      fromOtherFormats.push(field);
+      continue;
+    }
+    if (writePath(analysis, field.path, field.value)) restored += 1;
+    else {
+      addDropped(report, {
+        sourcePath: field.path,
+        reason: 'Unmapped 3.6 field could not be rebuilt at its recorded path',
+        value: field.value
+      });
+    }
+  }
+  if (restored) addNote(report, `Restored ${restored} unmapped 3.6 field(s) at their original paths.`);
+
+  if (fromOtherFormats.length && options.spilloverToAddendum !== false) {
+    const text = formatSpilloverText(fromOtherFormats);
+    if (text) {
+      const collection = ensure(valuationReport, 'VALUATION_COMMENTARIES');
+      const commentary = makeElement('VALUATION_COMMENTARY');
+      collection.children.push(commentary);
+      writePath(commentary, 'ValuationAnalysisCategoryType', 'OtherSources');
+      writePath(commentary, 'ValuationCommentText', text);
+      addCombined(report, {
+        sourcePaths: fromOtherFormats.map((field) => field.path),
+        targetPath: 'VALUATION_REPORT/VALUATION_COMMENTARIES/VALUATION_COMMENTARY',
+        strategy: 'addendum',
+        note: `${fromOtherFormats.length} source-format field(s) had no 3.6 data point and were appended as a commentary`
+      });
+    }
+  } else if (fromOtherFormats.length) {
+    for (const field of fromOtherFormats) {
+      addDropped(report, {
+        sourcePath: field.path,
+        reason: 'No 3.6 representation and spillover disabled',
+        value: field.value
+      });
+    }
+  }
+
+  // Required targets that the record left blank.
+  if (!value('PROPERTIES/PROPERTY/ADDRESS/AddressLineText')) {
+    addMissing(report, { targetPath: 'PROPERTIES/PROPERTY/ADDRESS/AddressLineText' });
+  }
+  if (data?.reconciliation?.indicatedValue === null || data?.reconciliation?.indicatedValue === undefined) {
+    addMissing(report, { targetPath: 'VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount', severity: 'error' });
+  }
+
+  const xml = rehydrateBase64(buildXml(root), options.attachments || []);
+  finalizeReport(report);
+  logger.info(`UAD 3.6 composed: ${report.message}`);
+  return { xml, report };
+}

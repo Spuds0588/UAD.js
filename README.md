@@ -1,2 +1,223 @@
 # UAD.js
-Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web Workers, and Node via UAD 3.6 JSON.
+
+> **Live demo:** <https://spuds0588.github.io/UAD.js/> — parse, convert, and inspect the telemetry in your browser
+> **Author:** [Corey Burns (Spuds0588)](https://github.com/Spuds0588) · [LinkedIn](https://www.linkedin.com/in/coreytburns) · [Linktree](https://linktr.ee/CoreyBurns) — open to consulting on MISMO / UAD / UCD integrations
+
+Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
+
+`uad.js` is the sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js). It is built for the transition window: UAD 3.6 is required from **November 2, 2026**, and UAD 2.6 retires **June 28, 2027**.
+
+## Features
+
+- **One canonical model.** Every parse produces a `Uad36Record`; every compose reads one. There is no direct 2.6 ↔ 3.6 converter to drift out of sync.
+- **Loss is reported, never silent.** Each operation returns a `TranslationReport` with `dropped`, `combined`, `missing`, and a one-line `message`.
+- **Addendum spillover on by default.** ADU structures, extra structures, defects, commentary, and unmapped fields that 2.6 cannot hold are appended to the 1004 Additional Features comment instead of being dropped.
+- **Unknown fields are kept.** Both parsers capture unmapped leaves with a rebuildable path, so a 3.6 → 3.6 round trip keeps domain values the v1 mapping does not name yet.
+- **Large Base64 stays out of the JSON.** Payloads are extracted into `attachments[]` as opaque strings, then rehydrated untouched on output.
+- **Web Worker and Node safe.** No DOM APIs, no Node built-ins in `src/`; the XML library is isolated in one module.
+
+## Install and test
+
+```bash
+git clone https://github.com/Spuds0588/UAD.js.git
+cd UAD.js
+npm install
+npm test        # Node native test runner, synthetic fixtures only
+npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
+npm run dev     # local copy of the demo page
+```
+
+`npm test` runs four suites: round trip and conversion, spillover and telemetry, worker compatibility, and the public API contract.
+
+## Usage
+
+### Parse anything
+
+```javascript
+import { parseUad } from 'uad.js';
+
+const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString, {
+  debug: false
+});
+
+// sourceFormat: '3.6' | '2.6'
+// formType: 'URAR' (3.6) | '1004' (2.6)
+// data: Uad36Record
+// report: TranslationReport
+```
+
+### Compose a target format
+
+```javascript
+import { composeUad } from 'uad.js';
+
+const { xml, report } = composeUad(data, {
+  target: '2.6',              // '2.6' | '3.6'
+  formType: '1004',
+  attachments,                // pass back what parseUad returned
+  spilloverToAddendum: true,  // default
+  debug: false
+});
+```
+
+### One-call conversion
+
+```javascript
+import { convertUad } from 'uad.js';
+
+const { xml, data, attachments, report } = convertUad(xmlString, {
+  target: '2.6',
+  spilloverToAddendum: true
+});
+
+console.log(report.message);
+// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 3 spilled to addendum, 0 combined, 0 missing.
+```
+
+### Detect the format
+
+```javascript
+import { detectUadFormat } from 'uad.js';
+
+detectUadFormat(xmlString); // '3.6' | '2.6' | 'custom' | 'unknown'
+```
+
+## Browser, no build step
+
+`dist/` bundles the XML parser, so a single `<script>` tag is enough:
+
+```html
+<input type="file" id="file" accept=".xml" />
+<pre id="out"></pre>
+
+<script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"></script>
+<script>
+  document.getElementById('file').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const { xml, report } = UadJS.convertUad(await file.text(), { target: '2.6' });
+    document.getElementById('out').textContent = report.message + '\n\n' + xml;
+  });
+</script>
+```
+
+ES modules work too:
+
+```html
+<script type="module">
+  import { convertUad } from 'https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.js';
+</script>
+```
+
+### In a Web Worker
+
+```javascript
+import { convertUad } from 'uad.js';
+
+self.onmessage = (event) => {
+  const { xml, report } = convertUad(event.data.xml, { target: '3.6' });
+  self.postMessage({ xml, report });
+};
+```
+
+## The canonical Uad36Record
+
+```javascript
+{
+  metadata: { sourceFormat, appraisalId, formType, effectiveDate, reportDate },
+  assignment: {
+    lenderName, lenderAddress, amcName, borrowerNames: [],
+    appraiser: { name, licenseId, licenseType, state, companyName },
+    contract: { salePrice, contractDate, isArmLength, concessionAmount }
+  },
+  subject: { address: { street, unit, city, state, zip, county }, legalDescription, parcelId },
+  site: { areaSqFt, areaDescription, zoningCode, zoningCompliance },
+  neighborhood: { name, locationType, builtUp, propertyValuesTrend },
+  improvements: {
+    overallQuality, overallCondition,
+    structures: [{
+      structureType: 'PrimaryDwelling' | 'ADU' | ...,
+      yearBuilt, glaSqFt, totalRooms, bedrooms, bathrooms,
+      conditionRating, qualityRating,
+      defects: [{ component, severity, description, costToRepair }]
+    }]
+  },
+  salesComparison: {
+    comments,
+    comparables: [{
+      index, address: { street, city, state, zip },
+      salePrice, saleDate, glaSqFt, condition, quality,
+      netAdjustment, adjustedSalePrice, proximityMiles, weight
+    }]
+  },
+  reconciliation: {
+    indicatedValue, salesComparisonValue, costApproachValue,
+    incomeApproachValue, asIsCondition, finalComments
+  },
+  addenda: [{ title, text }],
+  unmappedFields: [{ path, label, value, format }]
+}
+```
+
+Enumerations use the UAD 3.6 words (`C1`–`C6`, `Q1`–`Q6`, `Over75`, `25To75`,
+`Under25`, `Legal`, `LegalNonconforming`, …). The 2.6 adapter bridges its own
+enums (`Over75Percent`, `MM/YY` dates, `2.1` bathrooms) at the format edge.
+
+## The TranslationReport
+
+```javascript
+{
+  sourceFormat: '3.6',
+  targetFormat: '2.6',
+  formType: '1004',
+  dropped: [{ sourcePath, reason, valuePreview }],
+  combined: [{ sourcePaths: [], targetPath, strategy: 'addendum', note }],
+  missing: [{ targetPath, severity: 'warn' | 'error' }],
+  notes: [],
+  message: 'Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 3 spilled to addendum, 0 combined, 0 missing.'
+}
+```
+
+`dropped` is only populated when a field can neither map nor spill, for example
+when `spilloverToAddendum: false`.
+
+## Mapping coverage in v1.0
+
+| Area | UAD 3.6 | UAD 2.6 |
+| --- | --- | --- |
+| Subject address, legal, parcel | yes | yes |
+| Contract price/date/arms length | yes | yes |
+| Parties, appraiser license | yes | yes |
+| Site, zoning, neighborhood | yes | yes |
+| Improvements, GLA, rooms, baths | yes (multi-structure) | first structure |
+| ADU structures | yes | spills to addendum |
+| Defects + repair cost | yes | spills to addendum |
+| Sales comparison grid | yes | yes (primary columns) |
+| Approaches and reconciliation | yes | yes |
+| Commentary / addenda | yes | Additional Features comment |
+| Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
+
+Known gaps:
+
+- 2.6 comparable rows are treated as fully mapped; grid columns the v1 slice
+  does not name are not carried. This is stated in `report.notes`.
+- A 2.6 sale date is `MM/YY`, so the model keeps `YYYY-MM` and the day is lost.
+- Only Form 1004 is supported for 2.6 output in v1.0. 3.6 output covers the URAR.
+
+No compliance validation is performed. `uad.js` reports structural
+differences; it never rejects a valid appraisal edit with GSE business rules.
+
+## Project files
+
+- `AGENTS.md` — engineering rules, including the limited-memory dev-environment
+  cleanup rule and the sub-phase workflow.
+- `TODO.md` — the live plan and known gaps.
+- `HISTORY.md` — the build log and hard-won MISMO path insights.
+- `fixtures/synthetic/` — 100% synthetic UAD 2.6 and 3.6 files.
+
+## License
+
+MIT. See [LICENSE](./LICENSE).
+
+No MISMO schemas, GSE appendices, or real appraisal data are distributed with
+this project.

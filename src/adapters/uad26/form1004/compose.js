@@ -1,0 +1,334 @@
+/**
+ * UAD 2.6 Form 1004 composer: canonical Uad36Record -> MISMO 2.6 XML.
+ *
+ * Anything 2.6 cannot hold (ADU structures, extra structures, defects, extra
+ * commentary, unmapped 3.6 fields) is appended to the Additional Features
+ * comment instead of being dropped. `spilloverToAddendum: false` turns that
+ * off and records the losses in `report.dropped` instead.
+ */
+import {
+  buildXml,
+  getChild,
+  makeElement,
+  rehydrateBase64,
+  writePath
+} from '../../../xml/codec.js';
+import { addCombined, addDropped, addMissing, addNote, createReport, finalizeReport } from '../../../model/report.js';
+import { createLogger } from '../../../utils/logger.js';
+import { formatSpilloverText } from '../../../utils/spillover.js';
+import {
+  BUILT_UP_36_TO_26,
+  COMPARISON_DETAIL_PATH,
+  FORM_1004,
+  PATHS,
+  formatBathroomCount,
+  isSpillOnlyStructure,
+  toShortDate
+} from './mapping.js';
+
+const SHORT_DATE_EXTENSION =
+  'COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION';
+
+function baseDocument() {
+  return makeElement('VALUATION_RESPONSE');
+}
+
+function ensure(root, path) {
+  const segments = path.split('/').filter(Boolean);
+  let current = root;
+  for (const segment of segments) {
+    const m = /^([^[\]]+)(?:\[(\d+)\])?$/.exec(segment);
+    if (!m) return current;
+    const index = m[2] === undefined ? 0 : Number(m[2]);
+    const found = current.children.filter((child) => child.name === m[1]);
+    while (found.length <= index) {
+      const created = makeElement(m[1]);
+      current.children.push(created);
+      found.push(created);
+    }
+    current = found[index];
+  }
+  return current;
+}
+
+function writeNumber(root, path, value) {
+  if (value === null || value === undefined || value === '') return;
+  writePath(root, path, String(value));
+}
+
+/** Collect everything 2.6 cannot represent, plus where it will go. */
+function collectSpillover(data) {
+  const groups = [];
+
+  const structures = Array.isArray(data?.improvements?.structures) ? data.improvements.structures : [];
+  const unsupportedStructures = structures.filter((structure) =>
+    isSpillOnlyStructure(structure?.structureType || 'PrimaryDwelling')
+  );
+  if (unsupportedStructures.length) {
+    groups.push({
+      sourcePaths: unsupportedStructures.map(
+        (structure) => `improvements.structures[${structures.indexOf(structure)}]`
+      ),
+      note: `${unsupportedStructures.length} structure(s) have no UAD 2.6 data point (ADU, detached garage) and were appended to the addendum`,
+      entries: unsupportedStructures.flatMap((structure) => [
+        { path: `improvements.structures.structureType`, value: structure?.structureType },
+        { path: 'improvements.structures.yearBuilt', value: structure?.yearBuilt },
+        { path: 'improvements.structures.glaSqFt', value: structure?.glaSqFt },
+        { path: 'improvements.structures.bedrooms', value: structure?.bedrooms },
+        { path: 'improvements.structures.bathrooms', value: structure?.bathrooms },
+        { path: 'improvements.structures.conditionRating', value: structure?.conditionRating },
+        { path: 'improvements.structures.qualityRating', value: structure?.qualityRating }
+      ])
+    });
+  }
+
+  const defects = structures[0]?.defects || [];
+  if (defects.length) {
+    groups.push({
+      sourcePaths: defects.map((defect, index) => `improvements.structures[0].defects[${index}]`),
+      note: `${defects.length} defect(s) have no UAD 2.6 data point and were appended to the addendum`,
+      entries: defects.flatMap((defect) => [
+        { path: 'improvements.defects.component', value: defect?.component },
+        { path: 'improvements.defects.severity', value: defect?.severity },
+        { path: 'improvements.defects.description', value: defect?.description },
+        { path: 'improvements.defects.costToRepair', value: defect?.costToRepair }
+      ])
+    });
+  }
+
+  const addenda = (Array.isArray(data?.addenda) ? data.addenda : []).filter(
+    (addendum) => addendum?.title !== FORM_1004.addendumType
+  );
+  if (addenda.length) {
+    groups.push({
+      sourcePaths: addenda.map((addendum, index) => `addenda[${index}]`),
+      note: `${addenda.length} addendum block(s) were appended to the 1004 Additional Features comment`,
+      entries: addenda.map((addendum) => ({
+        path: `addenda.${addendum?.title || 'General Addendum'}`,
+        value: addendum?.text
+      }))
+    });
+  }
+
+  if (data?.salesComparison?.comments) {
+    groups.push({
+      sourcePaths: ['salesComparison.comments'],
+      note: 'UAD 3.6 sales comparison commentary was appended to the addendum',
+      entries: [{ path: 'salesComparison.comments', value: data.salesComparison.comments }]
+    });
+  }
+
+  const fromOtherFormats = (Array.isArray(data?.unmappedFields) ? data.unmappedFields : []).filter(
+    (field) => field?.format !== '2.6'
+  );
+  if (fromOtherFormats.length) {
+    groups.push({
+      sourcePaths: fromOtherFormats.map((field) => field.path),
+      note: `${fromOtherFormats.length} source field(s) have no UAD 2.6 data point and were appended to the addendum`,
+      entries: fromOtherFormats
+    });
+  }
+
+  return groups;
+}
+
+/**
+ * Compose UAD 2.6 Form 1004 XML.
+ * @param {object} data Uad36Record
+ * @param {{ attachments?: object[], formType?: string, spilloverToAddendum?: boolean,
+ *   report?: object, debug?: boolean, silent?: boolean }} [options]
+ * @returns {{ xml: string, report: object }}
+ */
+export function composeUad26(data, options = {}) {
+  const logger = createLogger('compose', options);
+  const report = options.report || createReport();
+  report.sourceFormat = report.sourceFormat || data?.metadata?.sourceFormat || '3.6';
+  report.targetFormat = '2.6';
+  report.formType = options.formType || FORM_1004.formType;
+
+  const root = baseDocument();
+  const property = ensure(root, PATHS.property);
+
+  // ---- report header ------------------------------------------------------
+  writePath(ensure(root, PATHS.report), '@AppraisalFormType', FORM_1004.formTypeCode);
+  writePath(ensure(root, PATHS.report), '@AppraiserAdditionalFileIdentifier', data?.metadata?.appraisalId);
+  writePath(ensure(root, PATHS.report), '@AppraiserReportSignedDate', data?.metadata?.reportDate);
+  writePath(ensure(root, 'REPORT/FORM'), '@AppraisalReportContentName', FORM_1004.reportContentName);
+
+  // ---- parties ------------------------------------------------------------
+  writePath(ensure(root, PATHS.lender), '@_UnparsedName', data?.assignment?.lenderName);
+  writePath(ensure(root, PATHS.lender), '@AppraisalFormsUnparsedAddress', data?.assignment?.lenderAddress);
+  writePath(ensure(root, PATHS.amc), '@GSEManagementCompanyName', data?.assignment?.amcName);
+  const appraiser = ensure(root, PATHS.appraiser);
+  writePath(appraiser, '@_Name', data?.assignment?.appraiser?.name);
+  const license = ensure(root, PATHS.appraiserLicense);
+  writePath(license, '@_Type', data?.assignment?.appraiser?.licenseType || 'License');
+  writePath(license, '@_Identifier', data?.assignment?.appraiser?.licenseId);
+  writePath(license, '@_State', data?.assignment?.appraiser?.state);
+
+  const borrowers = Array.isArray(data?.assignment?.borrowerNames) ? data.assignment.borrowerNames : [];
+  borrowers.forEach((name, index) => {
+    writePath(ensure(root, index === 0 ? PATHS.borrowerName : `${PATHS.borrowerName}[${index}]`), '@GSEBorrowerName', name);
+  });
+
+  // ---- subject ------------------------------------------------------------
+  writePath(property, '@_StreetAddress', data?.subject?.address?.street);
+  writePath(property, '@_StreetAddress2', data?.subject?.address?.unit);
+  writePath(property, '@_City', data?.subject?.address?.city);
+  writePath(property, '@_State', data?.subject?.address?.state);
+  writePath(property, '@_PostalCode', data?.subject?.address?.zip);
+  writePath(property, '@_County', data?.subject?.address?.county);
+  writePath(ensure(root, PATHS.legalDescription), '@_TextDescription', data?.subject?.legalDescription);
+  writePath(ensure(root, PATHS.parcel), '@GSEAssessorsParcelIdentifier', data?.subject?.parcelId);
+
+  const contract = ensure(root, PATHS.salesContract);
+  writeNumber(contract, '@_Amount', data?.assignment?.contract?.salePrice);
+  writePath(contract, '@_Date', data?.assignment?.contract?.contractDate);
+  if (data?.assignment?.contract?.isArmLength !== null && data?.assignment?.contract?.isArmLength !== undefined) {
+    writePath(contract, '@_ArmsLengthIndicator', data.assignment.contract.isArmLength ? 'Y' : 'N');
+  }
+
+  const site = ensure(root, PATHS.site);
+  writePath(site, '@_AreaDescription', data?.site?.areaDescription || data?.site?.areaSqFt);
+  writePath(site, '@_ZoningClassificationIdentifier', data?.site?.zoningCode);
+  writePath(site, '@_ZoningComplianceType', data?.site?.zoningCompliance);
+
+  const neighborhood = ensure(root, PATHS.neighborhood);
+  writePath(neighborhood, '@_Name', data?.neighborhood?.name);
+  writePath(neighborhood, '@PropertyNeighborhoodLocationType', data?.neighborhood?.locationType);
+  writePath(
+    neighborhood,
+    '@_BuiltupRangeType',
+    BUILT_UP_36_TO_26[data?.neighborhood?.builtUp] || data?.neighborhood?.builtUp
+  );
+  writePath(neighborhood, '@_PropertyValueTrendType', data?.neighborhood?.propertyValuesTrend);
+
+  const primary = (Array.isArray(data?.improvements?.structures) ? data.improvements.structures : [])[0] || null;
+  const structure = ensure(root, PATHS.structure);
+  writeNumber(structure, '@PropertyStructureBuiltYear', primary?.yearBuilt);
+  writeNumber(structure, '@GrossLivingAreaSquareFeetCount', primary?.glaSqFt);
+  writeNumber(structure, '@TotalRoomCount', primary?.totalRooms);
+  writeNumber(structure, '@TotalBedroomCount', primary?.bedrooms);
+  writePath(structure, '@TotalBathroomCount', formatBathroomCount(primary?.bathrooms));
+
+  // ---- comparison grid ----------------------------------------------------
+  const salesComparison = ensure(root, PATHS.salesComparison);
+  writeNumber(
+    salesComparison,
+    '@ValueIndicatedBySalesComparisonApproachAmount',
+    data?.reconciliation?.salesComparisonValue
+  );
+
+  const subjectGrid = ensure(root, `${PATHS.comparableSale}[0]`);
+  subjectGrid.attrs.PropertySequenceIdentifier = '0';
+  const subjectGridDetail = ensure(subjectGrid, COMPARISON_DETAIL_PATH);
+  writePath(subjectGridDetail, '@GSEOverallConditionType', data?.improvements?.overallCondition);
+  writePath(subjectGridDetail, '@GSEQualityOfConstructionRatingType', data?.improvements?.overallQuality);
+
+  const comparables = Array.isArray(data?.salesComparison?.comparables) ? data.salesComparison.comparables : [];
+  comparables.forEach((comparable, index) => {
+    const node = ensure(root, `${PATHS.comparableSale}[${index + 1}]`);
+    node.attrs.PropertySequenceIdentifier = String(comparable?.index || index + 1);
+    writeNumber(node, '@PropertySalesAmount', comparable?.salePrice);
+    writeNumber(node, '@SalePriceTotalAdjustmentAmount', comparable?.netAdjustment);
+    writeNumber(node, '@AdjustedSalesPriceAmount', comparable?.adjustedSalePrice);
+
+    const address = ensure(node, 'ADDRESS');
+    address.attrs._StreetAddress = comparable?.address?.street || '';
+    address.attrs._City = comparable?.address?.city || '';
+    address.attrs._State = comparable?.address?.state || '';
+    address.attrs._PostalCode = comparable?.address?.zip || '';
+
+    writeNumber(ensure(node, 'STRUCTURE'), '@GrossLivingAreaSquareFeetCount', comparable?.glaSqFt);
+    const detail = ensure(node, COMPARISON_DETAIL_PATH);
+    writePath(detail, '@GSEOverallConditionType', comparable?.condition);
+    writePath(detail, '@GSEQualityOfConstructionRatingType', comparable?.quality);
+    writePath(ensure(node, SHORT_DATE_EXTENSION), '@GSEShortDateDescription', toShortDate(comparable?.saleDate));
+  });
+
+  writeNumber(ensure(root, PATHS.costAnalysis), '@ValueIndicatedByCostApproachAmount', data?.reconciliation?.costApproachValue);
+  writeNumber(
+    ensure(root, PATHS.incomeAnalysis),
+    '@ValueIndicatedByIncomeApproachAmount',
+    data?.reconciliation?.incomeApproachValue
+  );
+
+  // ---- reconciliation -----------------------------------------------------
+  writeNumber(ensure(root, PATHS.valuation), '@PropertyAppraisedValueAmount', data?.reconciliation?.indicatedValue);
+  writePath(ensure(root, PATHS.valuation), '@AppraisalEffectiveDate', data?.metadata?.effectiveDate);
+  writePath(ensure(root, PATHS.reconciliation), '@_SummaryComment', data?.reconciliation?.finalComments);
+
+  // ---- spillover ----------------------------------------------------------
+  // A 2.6 addendum block round-trips straight back into the Additional
+  // Features comment; everything else is appended below it.
+  const directAddendum = (Array.isArray(data?.addenda) ? data.addenda : []).find(
+    (addendum) => addendum?.title === FORM_1004.addendumType
+  );
+  const spillGroups = collectSpillover(data);
+  const spillText = spillGroups
+    .map((group) => formatSpilloverText(group.entries))
+    .filter(Boolean)
+    .join('\n');
+  const commentParts = [directAddendum?.text || '', spillText].filter(Boolean);
+
+  if (commentParts.length) {
+    if (options.spilloverToAddendum !== false) {
+      const analysis = ensure(root, PATHS.propertyAnalysis);
+      analysis.attrs._Type = FORM_1004.addendumType;
+      analysis.attrs._Comment = commentParts.join('\n');
+      for (const group of spillGroups) {
+        addCombined(report, {
+          sourcePaths: group.sourcePaths,
+          targetPath: FORM_1004.addendumCommentPath,
+          strategy: 'addendum',
+          note: group.note
+        });
+      }
+      if (spillGroups.length) {
+        addNote(report, `Spilled ${spillGroups.length} field group(s) into the 1004 Additional Features comment.`);
+      }
+    } else {
+      for (const group of spillGroups) {
+        for (const entry of group.entries) {
+          addDropped(report, {
+            sourcePath: entry.path,
+            reason: 'No UAD 2.6 representation and spillover disabled',
+            value: entry.value
+          });
+        }
+      }
+    }
+  }
+
+  // Put back unmapped 2.6 fields at their recorded paths.
+  let restored = 0;
+  for (const field of Array.isArray(data?.unmappedFields) ? data.unmappedFields : []) {
+    if (field?.format !== '2.6' || !field.path) continue;
+    if (writePath(root, field.path, field.value)) restored += 1;
+  }
+  if (restored) addNote(report, `Restored ${restored} unmapped 2.6 field(s) at their original paths.`);
+
+  // UAD 2.6 embeds documents in REPORT/EMBEDDED_FILE. Attachments come in as
+  // opaque placeholders and are rehydrated on output, never decoded.
+  const attachments = Array.isArray(options.attachments) ? options.attachments : [];
+  attachments.forEach((attachment, index) => {
+    if (!attachment?.placeholder) return;
+    const documentNode = ensure(
+      root,
+      index === 0 ? 'REPORT/EMBEDDED_FILE/DOCUMENT' : `REPORT/EMBEDDED_FILE/DOCUMENT[${index}]`
+    );
+    if (attachment.mimeType) documentNode.attrs.MIMETypeIdentifier = attachment.mimeType;
+    documentNode.text = attachment.placeholder;
+  });
+
+  // Expected 1004 fields that are still blank.
+  if (!getChild(property, 'STRUCTURE')) {
+    addMissing(report, { targetPath: 'PROPERTY/STRUCTURE', severity: 'error' });
+  }
+  if (!property.attrs._City) addMissing(report, { targetPath: 'PROPERTY@_City' });
+
+  const xml = rehydrateBase64(buildXml(root), attachments);
+  finalizeReport(report);
+  logger.info(`UAD 2.6 composed: ${report.message}`);
+  return { xml, report };
+}
