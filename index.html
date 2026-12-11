@@ -3,488 +3,236 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAD.js — Parse, convert &amp; translate UAD 2.6 ↔ UAD 3.6 appraisal XML</title>
-  <meta name="description" content="UAD.js: isomorphic JavaScript library to parse, compose, and convert UAD 2.6 and UAD 3.6 appraisal XML through a 3.6 JSON model, with explicit loss reporting and addendum spillover." />
-  <meta name="keywords" content="UAD XML, UAD 3.6, UAD 2.6, URAR, MISMO, appraisal XML, JavaScript XML parser, Form 1004, web worker, isomorphic, addendum spillover" />
+  <title>UAD.js — Convert UAD 2.6 and 3.6 Appraisal XML in JavaScript</title>
+  <meta name="description" content="Open-source JavaScript library to parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers and Node.js. MIT, no server, no runtime dependencies." />
+  <meta name="keywords" content="UAD XML, UAD 3.6, UAD 2.6, convert appraisal XML, URAR, MISMO, appraisal XML, JavaScript XML parser, Form 1004, Form 1004D, web worker, Node.js" />
   <meta name="author" content="Corey Burns (Spuds0588)" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <meta name="theme-color" content="#4e5d6c" />
   <link rel="canonical" href="https://spuds0588.github.io/UAD.js/" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="UAD.js guide for LLM tools" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="UAD.js" />
-  <meta property="og:title" content="UAD.js — parse, convert &amp; translate UAD 2.6 ↔ UAD 3.6 appraisal XML" />
-  <meta property="og:description" content="Isomorphic JavaScript library for UAD 2.6 and UAD 3.6 appraisal XML. One canonical 3.6 JSON model, explicit loss telemetry, and automatic addendum spillover." />
+  <meta property="og:title" content="UAD.js — Convert UAD 2.6 and 3.6 Appraisal XML in JavaScript" />
+  <meta property="og:description" content="Parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML in the browser, a Web Worker or Node.js. One JSON model, a report for every conversion." />
   <meta property="og:url" content="https://spuds0588.github.io/UAD.js/" />
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="UAD.js — parse, convert &amp; translate UAD 2.6 ↔ UAD 3.6" />
-  <meta name="twitter:description" content="One canonical 3.6 JSON model, explicit loss reporting, addendum spillover. Runs in browsers, Web Workers, and Node." />
+  <meta name="twitter:title" content="UAD.js — Convert UAD 2.6 and 3.6 Appraisal XML" />
+  <meta name="twitter:description" content="Open-source JavaScript library for UAD appraisal XML. Runs locally in the browser, a Web Worker or Node.js." />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "UAD.js",
-    "alternateName": "uad.js",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Any (browser, Web Worker, Node.js)",
-    "description": "Isomorphic JavaScript library to parse, compose, and convert UAD 2.6 and UAD 3.6 appraisal XML through a canonical UAD 3.6 JSON model with loss telemetry and addendum spillover.",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "license": "https://github.com/Spuds0588/UAD.js/blob/main/LICENSE",
-    "author": { "@type": "Person", "name": "Corey Burns", "url": "https://github.com/Spuds0588" }
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://spuds0588.github.io/UAD.js/#software",
+        "name": "UAD.js",
+        "alternateName": "uad.js",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "XML parser and converter",
+        "operatingSystem": "Any (browser, Web Worker, Node.js)",
+        "programmingLanguage": "JavaScript",
+        "softwareVersion": "1.0.0",
+        "description": "Open-source JavaScript library that parses, composes and converts UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers and Node.js.",
+        "isAccessibleForFree": true,
+        "license": "https://github.com/Spuds0588/UAD.js/blob/main/LICENSE",
+        "codeRepository": "https://github.com/Spuds0588/UAD.js",
+        "softwareHelp": "https://spuds0588.github.io/UAD.js/docs/",
+        "downloadUrl": "https://www.npmjs.com/package/uad.js",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Parse UAD 2.6 and UAD 3.6 appraisal XML",
+          "Compose UAD 2.6 and UAD 3.6 appraisal XML",
+          "Convert between UAD 2.6 and UAD 3.6",
+          "Report dropped, spilled and missing fields",
+          "Spill unmappable fields to the addendum",
+          "Run in a browser, a Web Worker or Node.js"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Corey Burns",
+          "url": "https://github.com/Spuds0588",
+          "sameAs": [
+            "https://www.linkedin.com/in/coreytburns",
+            "https://linktr.ee/CoreyBurns"
+          ]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://spuds0588.github.io/UAD.js/#website",
+        "name": "UAD.js",
+        "url": "https://spuds0588.github.io/UAD.js/",
+        "description": "Documentation, live demo and downloads for the UAD.js appraisal XML library.",
+        "inLanguage": "en",
+        "author": { "@id": "https://spuds0588.github.io/UAD.js/#software" }
+      }
+    ]
   }
   </script>
 
-  <style>
-    :root {
-      --paper: #f7f5f1;
-      --surface: #ffffff;
-      --ink: #2a2722;
-      --slate: #5f5a50;
-      --faint: #9b9588;
-      --line: #e3dfd4;
-      --accent: #4e5d6c;
-      --accent-deep: #38444f;
-      --accent-soft: #eef1f3;
-      --green: #4f6b57;
-      --amber: #8a6b3a;
-      --red: #8a4b42;
-      --code-bg: #24272c;
-      --code-fg: #e6e3da;
-      --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
-      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
-      --shadow: 0 1px 2px rgba(42, 39, 34, 0.05);
-      --radius: 10px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-      font-size: 17px;
-    }
-
-    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0 0 0.5em; }
-    h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); letter-spacing: -0.02em; }
-    h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
-    h3 { font-size: 1.1rem; }
-    p { margin: 0 0 1em; }
-    a { color: var(--accent-deep); }
-
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
-    .wash { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    section { padding: 64px 0; scroll-margin-top: 64px; }
-
-    header.site {
-      position: sticky; top: 0; z-index: 10;
-      background: rgba(247, 245, 241, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
-    }
-    header.site .wrap { display: flex; align-items: center; gap: 18px; padding-top: 12px; padding-bottom: 12px; }
-    .brand { font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; font-size: 1rem; }
-    .brand span { color: var(--faint); }
-    nav.top { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
-    nav.top a { font-size: 0.9rem; color: var(--slate); text-decoration: none; }
-    nav.top a:hover { color: var(--ink); }
-
-    .eyebrow {
-      font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--faint); margin-bottom: 14px;
-    }
-
-    .hero { padding: 72px 0 56px; }
-    .hero .lede { font-size: 1.16rem; color: var(--slate); max-width: 63ch; }
-    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 34px; }
-
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 11px 18px; border-radius: 8px;
-      border: 1px solid var(--accent-deep);
-      background: var(--accent-deep); color: #fff;
-      font-family: inherit; font-size: 0.94rem; font-weight: 600;
-      text-decoration: none; cursor: pointer;
-    }
-    .btn:hover { background: var(--accent); }
-    .btn.ghost { background: transparent; color: var(--accent-deep); border-color: var(--line); }
-    .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
-
-    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
-    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
-    .stat b { display: block; font-family: var(--serif); font-size: 1.5rem; }
-    .stat small { color: var(--slate); font-size: 0.82rem; }
-
-    .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .install { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-    .install-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fbfaf7; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); }
-    .install pre.snippet { border-radius: 0; margin: 0; padding: 14px; font-size: 0.76rem; }
-    .panel pre.snippet { border-radius: 0; margin: 0; white-space: pre-wrap; word-break: break-word; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-    .card p:last-child { margin-bottom: 0; }
-    .card h3 { color: var(--accent-deep); }
-
-    .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
-    .panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fbfaf7; }
-    .panel-head strong { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate); }
-    .panel-head .spacer { flex: 1; }
-    .tabs { display: flex; gap: 4px; }
-    .tabs button {
-      font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
-      border: 1px solid transparent; background: transparent; color: var(--faint);
-      padding: 4px 8px; border-radius: 6px; cursor: pointer;
-    }
-    .tabs button[aria-selected="true"] { color: var(--accent-deep); background: var(--accent-soft); border-color: var(--line); }
-
-    textarea, pre.code {
-      margin: 0; border: 0; background: var(--code-bg); color: var(--code-fg);
-      font-family: var(--mono); font-size: 0.78rem; line-height: 1.55;
-      width: 100%; resize: vertical; tab-size: 2;
-    }
-    textarea { padding: 14px; min-height: 300px; }
-    pre.code { padding: 14px; min-height: 300px; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
-
-    .demo-bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; border-top: 1px solid var(--line); background: #fbfaf7; }
-    .demo-bar .btn { padding: 8px 13px; font-size: 0.85rem; }
-
-    .report { padding: 14px; font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; overflow: auto; max-height: 420px; }
-    .report .line { margin-bottom: 10px; }
-    .report .ok { color: var(--green); }
-    .report .warn { color: var(--amber); }
-    .report .err { color: var(--red); }
-    .report ul { margin: 4px 0 0 18px; padding: 0; }
-    .report li { margin: 2px 0; }
-
-    .steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-    .step::before {
-      counter-increment: step; content: counter(step);
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 26px; height: 26px; border-radius: 50%;
-      background: var(--accent-soft); color: var(--accent-deep);
-      font-family: var(--mono); font-size: 0.8rem; margin-bottom: 10px;
-    }
-
-    pre.snippet { background: var(--code-bg); color: var(--code-fg); border-radius: var(--radius); padding: 16px; overflow: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.55; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate); }
-    td code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
-    .yes { color: var(--green); font-weight: 600; }
-    .spill { color: var(--amber); font-weight: 600; }
-
-    details { border-bottom: 1px solid var(--line); padding: 14px 0; }
-    details summary { cursor: pointer; font-weight: 600; }
-    details p { margin: 10px 0 0; color: var(--slate); }
-
-    .cta { text-align: center; }
-    .cta .lede { max-width: 62ch; margin: 0 auto 22px; color: var(--slate); }
-
-    footer.site { border-top: 1px solid var(--line); padding: 30px 0 48px; color: var(--slate); font-size: 0.86rem; }
-    footer.site a { color: var(--slate); }
-    .foot-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
-    .foot-author { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
-    .foot-author strong { color: var(--ink); }
-    .foot-author p { margin: 6px 0 0; max-width: 66ch; }
-
-    .note { font-size: 0.86rem; color: var(--slate); }
-
-    @media (max-width: 860px) {
-      .demo, .grid-3, .steps, .hero-stats, .install-grid { grid-template-columns: 1fr; }
-      nav.top { display: none; }
-      section { padding: 46px 0; }
-    }
-  </style>
+  <link rel="stylesheet" href="./site.css" />
 </head>
 <body>
 
 <header class="site">
   <div class="wrap">
-    <div class="brand">uad<span>.js</span></div>
-    <nav class="top">
+    <a class="brand" href="./">uad<span>.js</span></a>
+    <nav class="top" aria-label="Main">
       <a href="#install">Add to project</a>
-      <a href="#demo">Live demo</a>
+      <a href="#demo">Demo</a>
+      <a href="./docs/">Docs</a>
       <a href="#agent">AI agents</a>
-      <a href="#api">API</a>
       <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
     </nav>
   </div>
 </header>
 
-<section class="hero">
-  <div class="wrap">
-    <div class="eyebrow">UAD 3.6 mandate: 2 Nov 2026 · UAD 2.6 retires: 28 Jun 2027</div>
-    <h1>Add UAD 2.6 ↔ 3.6 support to your project</h1>
-    <p class="lede">
-      <strong>uad.js</strong> parses, composes and converts UAD appraisal XML through one UAD 3.6
-      JSON model. When a field cannot map, the report names it. Fields that 2.6 cannot hold go to
-      the addendum, not the bin.
-    </p>
-    <div class="hero-cta">
-      <a class="btn" href="#install">Add it to your project</a>
-      <a class="btn ghost" href="#demo">Open the demo</a>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="eyebrow">UAD 3.6 mandate: 2 Nov 2026 · UAD 2.6 retires: 28 Jun 2027</p>
+      <h1 id="hero-title">Add UAD 2.6 ↔ 3.6 support to your project</h1>
+      <p class="lede">
+        <strong>UAD.js</strong> is an open-source JavaScript library that parses, composes and
+        converts UAD appraisal XML between 2.6 and 3.6. It runs in browsers, Web Workers and
+        Node.js. Every call returns a report of lost, spilled and missing fields.
+      </p>
+      <div class="hero-cta">
+        <a class="btn" href="#install">Add it to your project</a>
+        <a class="btn ghost" href="./docs/">Read the docs</a>
+      </div>
     </div>
-    <div class="hero-stats">
-      <div class="stat"><b>2.6 ↔ 3.6</b><small>Both directions, one model</small></div>
-      <div class="stat"><b>0</b><small>DOM or Node-only APIs in <code>src/</code></small></div>
-      <div class="stat"><b>51</b><small>Tests, synthetic data only</small></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="wash" id="install">
-  <div class="wrap">
-    <h2>Add it to your project</h2>
-    <p class="note">Use the npm package in a bundler, a script tag in plain HTML, an ES module in the browser, or a Web Worker. The build has no runtime dependencies.</p>
-    <div class="install-grid">
-      <div class="install">
-        <div class="install-head">npm · Vite, Next.js, webpack</div>
-        <pre class="snippet"><code>npm install uad.js
+  <section class="wash" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title">Add it to your project</h2>
+      <p class="note">Use the npm package in a bundler, a script tag in plain HTML, an ES module in the browser, or a Web Worker. The build has no runtime dependencies.</p>
+      <div class="install-grid">
+        <div class="install">
+          <div class="install-head">npm · Vite, Next.js, webpack</div>
+          <pre class="snippet"><code>npm install uad.js
 
 // src/convert.js
 import { convertUad } from 'uad.js';
 
 const { xml, report } = convertUad(xmlString, { target: '3.6' });
 console.log(report.message);</code></pre>
-      </div>
-      <div class="install">
-        <div class="install-head">Plain HTML · one script tag</div>
-        <pre class="snippet"><code>&lt;script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"&gt;&lt;/script&gt;
+        </div>
+        <div class="install">
+          <div class="install-head">Plain HTML · one script tag</div>
+          <pre class="snippet"><code>&lt;script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   const { xml, report } = UadJS.convertUad(xmlString, { target: '2.6' });
 &lt;/script&gt;</code></pre>
-      </div>
-      <div class="install">
-        <div class="install-head">Browser ES module · no build step</div>
-        <pre class="snippet"><code>&lt;script type="module"&gt;
+        </div>
+        <div class="install">
+          <div class="install-head">Browser ES module · no build step</div>
+          <pre class="snippet"><code>&lt;script type="module"&gt;
   import { parseUad } from 'https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.js';
 
   const { data, report } = parseUad(xmlString);
 &lt;/script&gt;</code></pre>
-      </div>
-      <div class="install">
-        <div class="install-head">Web Worker · keep the UI thread free</div>
-        <pre class="snippet"><code>import { convertUad } from 'uad.js';
+        </div>
+        <div class="install">
+          <div class="install-head">Web Worker · keep the UI thread free</div>
+          <pre class="snippet"><code>import { convertUad } from 'uad.js';
 
 self.onmessage = (event) =&gt; {
   const { xml, report } = convertUad(event.data.xml, { target: '3.6' });
   self.postMessage({ xml, report });
 };</code></pre>
+        </div>
       </div>
+      <p class="note" style="margin-top:16px">
+        Node.js uses the same <code>import</code>. CommonJS uses <code>require('uad.js')</code>.
+        See <a href="./docs/">the documentation</a> for the public functions, the data model and
+        the mapping coverage.
+      </p>
     </div>
-    <p class="note" style="margin-top:16px">
-      Node.js uses the same <code>import</code>. CommonJS uses <code>require('uad.js')</code>.
-      Full install notes and the model are in the
-      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">agent and developer guide</a>.
-    </p>
-  </div>
-</section>
+  </section>
 
-<section class="wash" id="demo">
-  <div class="wrap">
-    <h2>Paste an appraisal file. Convert it here.</h2>
-    <p class="note">Everything runs locally in this page. Nothing is uploaded. Drop in a UAD 2.6 Form 1004, 1073, 1025, 1004C or 1004MC file, or a UAD 3.6 URAR file, or start from a sample.</p>
+  <section id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <h2 id="demo-title">Drop an appraisal file. Get the other format.</h2>
+      <p class="note">UAD 2.6 becomes UAD 3.6, and UAD 3.6 becomes UAD 2.6. The file stays in this page. Nothing is uploaded.</p>
 
-    <div class="demo">
-      <div class="panel">
-        <div class="panel-head">
-          <strong>Input XML</strong>
-          <span class="spacer"></span>
-          <div class="tabs">
-            <button type="button" data-sample="26">Sample 2.6</button>
-            <button type="button" data-sample="36">Sample 3.6</button>
+      <div class="demo">
+        <div class="panel">
+          <div class="panel-head">
+            <strong>Convert a file</strong>
+            <span class="spacer"></span>
+            <div class="tabs">
+              <button type="button" data-sample="26">Sample 2.6</button>
+              <button type="button" data-sample="36">Sample 3.6</button>
+            </div>
+          </div>
+
+          <label class="dropzone" id="dropzone" for="file" tabindex="0" role="button" aria-describedby="drop-hint">
+            <span class="drop-icon" aria-hidden="true">↓</span>
+            <strong>Drop an appraisal XML file here</strong>
+            <span id="drop-hint" class="note">or click to choose a file. UAD 2.6 and UAD 3.6. Max 25 MB.</span>
+            <input id="file" type="file" accept=".xml,application/xml,text/xml" hidden />
+          </label>
+
+          <div class="convert-state" id="convert-state" hidden>
+            <div class="convert-row">
+              <span id="state-label">Reading file</span>
+              <span id="state-percent">0%</span>
+            </div>
+            <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="state-label">
+              <span id="progress-fill"></span>
+            </div>
+
+            <div class="result" id="result" hidden>
+              <p id="result-text"></p>
+              <div class="demo-bar">
+                <a class="btn" id="download" download>Download XML</a>
+                <button class="btn ghost" type="button" id="reset">Convert another file</button>
+              </div>
+            </div>
+
+            <div class="error-box" id="error-box" hidden>
+              <p id="error-text"></p>
+              <div class="demo-bar">
+                <button class="btn ghost" type="button" id="reset-error">Try another file</button>
+              </div>
+            </div>
           </div>
         </div>
-        <textarea id="input" spellcheck="false" aria-label="Appraisal XML input"></textarea>
-        <div class="demo-bar">
-          <label class="btn ghost" for="file" style="cursor:pointer">Upload .xml</label>
-          <input id="file" type="file" accept=".xml,application/xml,text/xml" hidden />
-          <button class="btn" type="button" id="to26">Convert → 2.6</button>
-          <button class="btn ghost" type="button" id="to36">Convert → 3.6</button>
-          <button class="btn ghost" type="button" id="parse">Parse → JSON</button>
-          <button class="btn ghost" type="button" id="download" disabled>Download</button>
-        </div>
-      </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <strong>Output</strong>
-          <span class="spacer"></span>
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" aria-selected="true" data-tab="report">Report</button>
-            <button type="button" role="tab" aria-selected="false" data-tab="xml">XML</button>
-            <button type="button" role="tab" aria-selected="false" data-tab="json">Model</button>
+        <div class="panel">
+          <div class="panel-head">
+            <strong>Log</strong>
+            <span class="spacer"></span>
+            <span class="note">source → target</span>
+          </div>
+          <div class="report" id="log" role="log" aria-live="polite">
+            <div class="line muted">Drop a file to see the log.</div>
           </div>
         </div>
-        <div id="report" class="report"></div>
-        <pre id="xml" class="code" hidden></pre>
-        <pre id="json" class="code" hidden></pre>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="how">
-  <div class="wrap">
-    <h2>Three steps, no DOM, no surprises</h2>
-    <div class="steps">
-      <div class="step">
-        <h3>Parse once</h3>
-        <p>One call turns either format into a <code>Uad36Record</code> plus a translation report. Unknown 3.6 fields are captured with a rebuildable path, not thrown away.</p>
-      </div>
-      <div class="step">
-        <h3>Work on plain JSON</h3>
-        <p>The model is tree structured and readable. No xlink labels, no relationship tables, no nested attribute soup in your application code.</p>
-      </div>
-      <div class="step">
-        <h3>Compose the target</h3>
-        <p>Compose 2.6 or 3.6 from the same record. Fields the target cannot hold spill into the addendum, and the report lists every one.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="wash" id="features">
-  <div class="wrap">
-    <h2>Built for the 2.6 → 3.6 transition window</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Telemetry, not guesswork</h3>
-        <p>Every conversion returns <code>dropped</code>, <code>combined</code>, <code>missing</code>, and a one-line message. Log it, show it, or gate a UI on it.</p>
-      </div>
-      <div class="card">
-        <h3>Addendum spillover</h3>
-        <p>ADUs, extra structures, defects, and commentary have no UAD 2.6 data point. They append to the 1004 Additional Features comment instead of vanishing.</p>
-      </div>
-      <div class="card">
-        <h3>Large Base64 guardrail</h3>
-        <p>Images and PDFs are pulled out of the JSON as opaque attachments and put back untouched. They never bloat the model and never land in a text addendum.</p>
-      </div>
-      <div class="card">
-        <h3>Web Worker safe</h3>
-        <p>No <code>DOMParser</code>, no <code>window</code>, no <code>fs</code>. The only XML dependency sits in one module, verified by a test that scans the source.</p>
-      </div>
-      <div class="card">
-        <h3>Honest coverage</h3>
-        <p>The v1.0 slice maps the URAR and Form 1004 fields that matter first. What it does not map is reported, documented, and on the roadmap.</p>
-      </div>
-      <div class="card">
-        <h3>No compliance layer</h3>
-        <p>uad.js reports structural differences. It does not enforce GSE business rules or block a valid edit on its way to your users.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="api">
-  <div class="wrap">
-    <h2>API in one screen</h2>
-    <pre class="snippet"><code>import { parseUad, composeUad, convertUad, detectUadFormat } from 'uad.js';
-
-// 1. Parse either format into the canonical model
-const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString);
-
-// 2. Convert in one call (browser, Worker, Node)
-const { xml, report } = convertUad(xmlString, {
-  target: '2.6',              // '2.6' | '3.6'
-  formType: '1004',
-  spilloverToAddendum: true,  // default
-  debug: false
-});
-
-// 3. Or compose from a model you edited
-const out = composeUad(data, { target: '3.6', attachments });
-
-console.log(report.message);
-// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 5 combined/spilled to addendum, 0 missing.</code></pre>
-    <p class="note">
-      Plain <code>&lt;script&gt;</code> tag instead? Use
-      <code>dist/uad.iife.js</code> and call <code>UadJS.convertUad(...)</code>.
-      ES modules use <code>dist/uad.js</code>.
-    </p>
-  </div>
-</section>
-
-<section class="wash" id="coverage">
-  <div class="wrap">
-    <h2>v1.0 mapping coverage</h2>
-    <table>
-      <thead>
-        <tr><th>Area</th><th>UAD 3.6 URAR</th><th>UAD 2.6</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Subject address, legal description, parcel ID</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>Contract price, date, arms length</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>Lender, AMC, appraiser, borrower names</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>Site, zoning, neighborhood</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>Property type, units, condo/HOA, manufactured</td><td class="yes">Yes</td><td class="yes">Type + condo/HOA</td></tr>
-        <tr><td>Rent schedule (2-4 unit)</td><td class="yes">Yes</td><td class="spill">Spills to addendum</td></tr>
-        <tr><td>Primary comparable grid columns</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>Improvements, GLA, rooms, baths, ratings</td><td class="yes">Yes</td><td class="yes">First structure</td></tr>
-        <tr><td>Accessory dwelling unit</td><td class="yes">Yes</td><td class="spill">Spills to addendum</td></tr>
-        <tr><td>Defects and repair cost</td><td class="yes">Yes</td><td class="spill">Spills to addendum</td></tr>
-        <tr><td>Sales comparison grid</td><td class="yes">Yes</td><td class="yes">Primary columns</td></tr>
-        <tr><td>Approaches and reconciliation</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>Commentary and addenda</td><td class="yes">Yes</td><td class="yes">Additional Features</td></tr>
-        <tr><td>Embedded Base64 documents</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-        <tr><td>2.6 form adapters</td><td class="yes">URAR</td><td class="yes">1004, 1073, 1025, 1004C, 1004MC</td></tr>
-      </tbody>
-    </table>
-    <p class="note" style="margin-top:16px">
-      Forms 1073, 1025, 1004C and 1004MC are supported for 2.6 output. No compliance validation is performed by design.
-    </p>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="wrap">
-    <h2>Questions appraisers and engineers ask</h2>
-    <details open>
-      <summary>Does it lose my ADU data when I convert to UAD 2.6?</summary>
-      <p>No. UAD 2.6 has no ADU data point, so the ADU structure, its area, its rooms, and any defects are appended to the 1004 Additional Features comment and listed under <code>report.combined</code>. Set <code>spilloverToAddendum: false</code> only if you want them reported as dropped instead.</p>
-    </details>
-    <details>
-      <summary>Are images and PDFs decoded?</summary>
-      <p>Never. Base64 payloads are cut out of the XML into <code>attachments[]</code>, passed through as opaque strings, and reinserted untouched. 2.6 output embeds them at <code>REPORT/EMBEDDED_FILE</code>.</p>
-    </details>
-    <details>
-      <summary>Does it validate against GSE rules?</summary>
-      <p>No, on purpose. It reports structural differences between the source and target but never rejects a valid appraisal edit with UCDP or EAD business rules.</p>
-    </details>
-    <details>
-      <summary>What about forms other than 1004 and the URAR?</summary>
-      <p>uad.js covers the UAD 3.6 URAR and UAD 2.6 Forms 1004, 1073, 1025, 1004C and 1004MC. Other forms are out of scope.</p>
-    </details>
-    <details>
-      <summary>Can I use it in a Web Worker?</summary>
-      <p>Yes. That is a hard rule in this project: <code>src/</code> uses no DOM and no Node built-ins, and a test scans the source to enforce it.</p>
-    </details>
-  </div>
-</section>
-
-<section class="wash" id="agent">
-  <div class="wrap">
-    <h2>Let an AI coding agent add it for you</h2>
-    <p class="note">Paste this prompt into your agent: Claude Code, Cursor, Codex, Copilot or any other. It sends the agent to the guide, the install steps and the issue tracker.</p>
-    <div class="panel">
-      <div class="panel-head">
-        <strong>Copy-paste prompt</strong>
-        <span class="spacer"></span>
-        <button class="btn ghost" type="button" id="copy-prompt" style="padding:6px 11px;font-size:0.82rem">Copy prompt</button>
-      </div>
-      <pre class="snippet" id="agent-prompt"><code>You are adding uad.js to this project.
+  <section class="wash" id="agent" aria-labelledby="agent-title">
+    <div class="wrap">
+      <h2 id="agent-title">Let an AI coding agent add it for you</h2>
+      <p class="note">Paste this prompt into your agent: Claude Code, Cursor, Codex, Copilot or any other. It sends the agent to the guide, the install steps and the issue tracker.</p>
+      <div class="panel">
+        <div class="panel-head">
+          <strong>Copy-paste prompt</strong>
+          <span class="spacer"></span>
+          <button class="btn ghost" type="button" id="copy-prompt" style="padding:6px 11px;font-size:0.82rem">Copy prompt</button>
+        </div>
+        <pre class="snippet" id="agent-prompt"><code>You are adding uad.js to this project.
 
 1. Read the guide at https://raw.githubusercontent.com/Spuds0588/UAD.js/main/docs/ai-agents.md
    and the README at https://github.com/Spuds0588/UAD.js
@@ -501,26 +249,26 @@ console.log(report.message);
 7. If you find a bug or a missing mapping, open an issue at
    https://github.com/Spuds0588/UAD.js/issues with a synthetic reproduction.
    Remove or replace all personal data (PII) first.</code></pre>
+      </div>
+      <p class="note" style="margin-top:16px">
+        The guide asks the agent to file issues with synthetic data only. Do not paste real appraisal XML into a public issue.
+      </p>
     </div>
-    <p class="note" style="margin-top:16px">
-      The guide asks the agent to file issues with synthetic data only. Do not paste real appraisal XML into a public issue.
-    </p>
-  </div>
-</section>
+  </section>
 
-<section class="cta">
-  <div class="wrap">
-    <h2>Move your appraisal data forward without a data-loss incident</h2>
-    <p class="lede">MIT licensed, synthetic test data only, and every conversion explains itself.</p>
-    <a class="btn" href="https://github.com/Spuds0588/UAD.js">Get uad.js on GitHub</a>
-  </div>
-</section>
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <h2 id="cta-title">Move your appraisal data forward without a data-loss incident</h2>
+      <p class="lede">MIT licensed, synthetic test data only, and every conversion explains itself.</p>
+      <a class="btn" href="https://github.com/Spuds0588/UAD.js">Get uad.js on GitHub</a>
+    </div>
+  </section>
+</main>
 
 <footer class="site">
   <div class="wrap">
     <div class="foot-author">
       <strong>Built by Corey Burns</strong>
-      <p>MISMO parsers, UCD and ULAD pipelines, and zero-backend document workflows. uad.js is the sister project to <a href="https://github.com/Spuds0588/MISMO.js">mismo.js</a>.</p>
       <div class="foot-links">
         <a href="https://github.com/Spuds0588">GitHub</a>
         <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
@@ -530,6 +278,7 @@ console.log(report.message);
     <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
     <div class="foot-links">
       <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="./docs/">Docs</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
@@ -592,7 +341,7 @@ console.log(report.message);
           <VALUATION_RECONCILIATION><VALUATION_RECONCILIATION_SUMMARY><VALUATION_RECONCILIATION_SUMMARY_DETAIL>
             <AppraisalReportEffectiveDate>2026-03-10</AppraisalReportEffectiveDate>
             <OpinionOfValueAmount>491000</OpinionOfValueAmount>
-          </VALUATION_RECONCILIATION_SUMMARY_DETAIL></VALUATION_RECONCILIATION_SUMMARY></VALUATION_RECONCILIATION>
+          </VALUATION_RECONCILIATION_SUMMARY_DETAIL></VALUATION_RECONCILIATION></VALUATION_RECONCILIATION>
         </VALUATION_REPORT>
       </VALUATION_ANALYSIS></VALUATION_ANALYSES></VALUATION_RESPONSE></VALUATION>
     </SERVICE></SERVICES></DEAL></DEALS></DEAL_SET></DEAL_SETS>
@@ -633,118 +382,177 @@ console.log(report.message);
   </VALUATION>
 </VALUATION_RESPONSE>`;
 
-  const input = document.getElementById('input');
-  const outputXml = document.getElementById('xml');
-  const outputJson = document.getElementById('json');
-  const reportEl = document.getElementById('report');
-  const downloadBtn = document.getElementById('download');
+  const MAX_BYTES = 25 * 1024 * 1024;
 
-  let lastXml = '';
-  let activeTab = 'report';
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file');
+  const convertState = document.getElementById('convert-state');
+  const stateLabel = document.getElementById('state-label');
+  const statePercent = document.getElementById('state-percent');
+  const progress = document.getElementById('progress');
+  const progressFill = document.getElementById('progress-fill');
+  const resultBox = document.getElementById('result');
+  const resultText = document.getElementById('result-text');
+  const errorBox = document.getElementById('error-box');
+  const errorText = document.getElementById('error-text');
+  const logEl = document.getElementById('log');
+  const downloadLink = document.getElementById('download');
 
-  const escapeHtml = (text) =>
-    String(text).replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[char]));
+  let downloadUrl = '';
 
-  function showTab(name) {
-    activeTab = name;
-    for (const button of document.querySelectorAll('[data-tab]')) {
-      button.setAttribute('aria-selected', String(button.dataset.tab === name));
-    }
-    reportEl.hidden = name !== 'report';
-    outputXml.hidden = name !== 'xml';
-    outputJson.hidden = name !== 'json';
+  function logLine(kind, text) {
+    const line = document.createElement('div');
+    line.className = `line ${kind}`;
+    line.textContent = text;
+    logEl.append(line);
   }
 
-  function renderReport(report, sourceFormat, targetFormat) {
-    if (!report) {
-      reportEl.innerHTML = '<span class="warn">No report returned.</span>';
+  function setProgress(value, label) {
+    progressFill.style.width = `${value}%`;
+    progress.setAttribute('aria-valuenow', String(value));
+    statePercent.textContent = `${value}%`;
+    stateLabel.textContent = label;
+  }
+
+  function paint() {
+    return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 120)));
+  }
+
+  function resetDemo() {
+    if (downloadUrl) {
+      URL.revokeObjectURL(downloadUrl);
+      downloadUrl = '';
+    }
+    downloadLink.removeAttribute('href');
+    dropzone.hidden = false;
+    convertState.hidden = true;
+    resultBox.hidden = true;
+    errorBox.hidden = true;
+    progress.classList.remove('error');
+    setProgress(0, 'Reading file');
+    logEl.innerHTML = '<div class="line muted">Drop a file to see the log.</div>';
+    fileInput.value = '';
+  }
+
+  async function convertFile(file) {
+    if (!window.UadJS) {
+      logEl.innerHTML = '';
+      logLine('err', '[error] The browser bundle is not loaded. Run npm run build.');
       return;
     }
-    const list = (title, items, render) =>
-      items.length
-        ? `<div class="line">${title}<ul>${items.map((item) => `<li>${render(item)}</li>`).join('')}</ul></div>`
-        : '';
-    reportEl.innerHTML =
-      `<div class="line ${report.dropped.length ? 'err' : 'ok'}">${escapeHtml(report.message || 'Done.')}</div>` +
-      `<div class="line">Source: <strong>UAD ${escapeHtml(sourceFormat || report.sourceFormat || '?')}</strong> · Target: <strong>UAD ${escapeHtml(targetFormat || report.targetFormat || 'model only')}</strong></div>` +
-      list('Spilled / combined', report.combined, (item) => `${escapeHtml(item.sourcePaths.join(', '))} → ${escapeHtml(item.targetPath)} <em>${escapeHtml(item.note || item.strategy)}</em>`) +
-      list('Dropped', report.dropped, (item) => `${escapeHtml(item.sourcePath)} — ${escapeHtml(item.reason)} (${escapeHtml(item.valuePreview)})`) +
-      list('Missing in target', report.missing, (item) => `${escapeHtml(item.targetPath)} <em>${escapeHtml(item.severity)}</em>`) +
-      list('Notes', report.notes || [], (note) => escapeHtml(note));
-  }
 
-  function ensureLibrary() {
-    if (window.UadJS) return true;
-    reportEl.innerHTML =
-      '<span class="err">The browser bundle is not loaded yet. Run <code>npm run build</code> so <code>dist/uad.iife.js</code> exists, then reload this page.</span>';
-    return false;
-  }
+    if (downloadUrl) {
+      URL.revokeObjectURL(downloadUrl);
+      downloadUrl = '';
+    }
+    logEl.innerHTML = '';
+    resultBox.hidden = true;
+    errorBox.hidden = true;
+    progress.classList.remove('error');
+    dropzone.hidden = true;
+    convertState.hidden = false;
+    setProgress(4, `Reading ${file.name}`);
+    logLine('ok', `[file] ${file.name} · ${Math.round(file.size / 1024)} KB`);
 
-  document.getElementById('parse').addEventListener('click', () => {
-    if (!ensureLibrary()) return;
     try {
-      const parsed = UadJS.parseUad(input.value, { debug: false });
-      outputJson.textContent = JSON.stringify(parsed.data, null, 2);
-      lastXml = '';
-      downloadBtn.disabled = true;
-      renderReport(parsed.report, parsed.sourceFormat, null);
-      showTab('report');
+      if (file.size > MAX_BYTES) {
+        throw new Error('The file is larger than 25 MB. Use the Node.js API for very large files.');
+      }
+
+      const text = await file.text();
+      await paint();
+
+      setProgress(25, 'Detecting format');
+      const source = UadJS.detectUadFormat(text);
+      if (source !== '2.6' && source !== '3.6') {
+        throw new Error('This file is not UAD 2.6 or UAD 3.6 XML. Supported: 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D, and 3.6 URAR, update and completion reports.');
+      }
+      logLine('ok', `[detect] UAD ${source}`);
+      await paint();
+
+      setProgress(50, `Parsing UAD ${source}`);
+      const parsed = UadJS.parseUad(text);
+      const structures = parsed.data.improvements.structures.length;
+      const comparables = parsed.data.salesComparison.comparables.length;
+      logLine('ok', `[parse] ${parsed.formType} · ${structures} structure(s) · ${comparables} comparable(s) · ${parsed.attachments.length} attachment(s)`);
+      logLine('ok', `[report] ${parsed.report.message}`);
+      await paint();
+
+      const target = source === '3.6' ? '2.6' : '3.6';
+      setProgress(75, `Writing UAD ${target}`);
+      const out = UadJS.composeUad(parsed.data, {
+        target,
+        attachments: parsed.attachments,
+        spilloverToAddendum: true,
+        debug: false
+      });
+      logLine(out.report.dropped.length ? 'warn' : 'ok', `[compose] ${out.report.message}`);
+      if (out.report.combined.length) {
+        logLine('warn', `[spill] ${out.report.combined.length} group(s) moved to the addendum. See report.combined.`);
+      }
+      if (out.report.missing.length) {
+        logLine('warn', `[missing] ${out.report.missing.length} target field(s) are not in the source.`);
+      }
+      await paint();
+
+      downloadUrl = URL.createObjectURL(new Blob([out.xml], { type: 'application/xml' }));
+      downloadLink.href = downloadUrl;
+      downloadLink.download = `uad-${source.replace('.', '-')}-to-${target.replace('.', '-')}.xml`;
+      downloadLink.textContent = `Download UAD ${target} XML`;
+      resultText.textContent = `UAD ${source} → UAD ${target} is ready. ${out.report.dropped.length} dropped, ${out.report.combined.length} spilled, ${out.report.missing.length} missing.`;
+      setProgress(100, `Ready: UAD ${target}`);
+      resultBox.hidden = false;
+      logLine('ok', `[done] ${downloadLink.download}`);
     } catch (error) {
-      reportEl.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
-      showTab('report');
+      progress.classList.add('error');
+      setProgress(100, 'Could not convert');
+      errorText.textContent = error.message;
+      errorBox.hidden = false;
+      logLine('err', `[error] ${error.message}`);
+    }
+  }
+
+  fileInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) convertFile(file);
+  });
+
+  dropzone.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      fileInput.click();
     }
   });
 
-  function convert(target) {
-    if (!ensureLibrary()) return;
-    try {
-      const result = UadJS.convertUad(input.value, { target, debug: false });
-      lastXml = result.xml;
-      outputXml.textContent = result.xml;
-      outputJson.textContent = JSON.stringify(result.data, null, 2);
-      renderReport(result.report, result.report.sourceFormat, result.report.targetFormat);
-      downloadBtn.disabled = false;
-      showTab('report');
-    } catch (error) {
-      reportEl.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
-      showTab('report');
-    }
-  }
-
-  document.getElementById('to26').addEventListener('click', () => convert('2.6'));
-  document.getElementById('to36').addEventListener('click', () => convert('3.6'));
-
-  document.getElementById('download').addEventListener('click', () => {
-    if (!lastXml) return;
-    const target = /^<VALUATION_RESPONSE/.test(lastXml.replace(/^<\?xml[^>]*>\s*/, '')) ? '2.6' : '3.6';
-    const blob = new Blob([lastXml], { type: 'application/xml' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `uad-converted-${target}.xml`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  });
-
-  for (const button of document.querySelectorAll('[data-tab]')) {
-    button.addEventListener('click', () => showTab(button.dataset.tab));
-  }
-
-  for (const button of document.querySelectorAll('[data-sample]')) {
-    button.addEventListener('click', () => {
-      input.value = button.dataset.sample === '26' ? SAMPLE_26 : SAMPLE_36;
-      reportEl.innerHTML = '<span class="warn">Sample loaded. Choose Convert or Parse.</span>';
-      showTab('report');
+  for (const type of ['dragenter', 'dragover']) {
+    dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      dropzone.classList.add('dragging');
     });
   }
 
-  document.getElementById('file').addEventListener('change', async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    input.value = await file.text();
-    reportEl.innerHTML = `<span class="ok">Loaded ${escapeHtml(file.name)} (${Math.round(file.size / 1024)} KB).</span>`;
-    showTab('report');
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragging'));
+
+  dropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzone.classList.remove('dragging');
+    const file = event.dataTransfer && event.dataTransfer.files[0];
+    if (file) convertFile(file);
   });
+
+  document.getElementById('reset').addEventListener('click', resetDemo);
+  document.getElementById('reset-error').addEventListener('click', resetDemo);
+
+  for (const button of document.querySelectorAll('[data-sample]')) {
+    button.addEventListener('click', () => {
+      const is26 = button.dataset.sample === '26';
+      convertFile(new File(
+        [is26 ? SAMPLE_26 : SAMPLE_36],
+        is26 ? 'sample-uad26.xml' : 'sample-uad36.xml',
+        { type: 'application/xml' }
+      ));
+    });
+  }
 
   document.getElementById('copy-prompt').addEventListener('click', async (event) => {
     const button = event.currentTarget;
@@ -763,10 +571,6 @@ console.log(report.message);
     }
     setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
   });
-
-  input.value = SAMPLE_36;
-  reportEl.innerHTML = '<span class="warn">Load a sample or drop in your own file, then choose Convert.</span>';
-  showTab('report');
 </script>
 </body>
 </html>

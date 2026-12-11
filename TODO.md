@@ -53,6 +53,8 @@ All roadmap phases are complete. Open items are under "Pending items".
   and that the live page converts 3.6 -> 2.6 with addendum spillover.
 - [x] 2026-12-11 — Home page leads with install snippets, an AI agent prompt and
   the agent guide (`docs/ai-agents.md`, `llms.txt`). Author block moved to the footer.
+- [x] 2026-12-11 — Home page: file-drop demo with progress, log and download;
+  technical detail moved to `docs/index.html`; SEO/AEO metadata and schema.
 
 ## Phase 5 — Field expansion and anonymized testbed (post-v1)
 

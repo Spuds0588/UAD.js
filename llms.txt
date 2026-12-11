@@ -6,6 +6,7 @@ Read the agent guide first: https://raw.githubusercontent.com/Spuds0588/UAD.js/m
 
 ## Docs
 
+- Site documentation: https://spuds0588.github.io/UAD.js/docs/
 - Agent and developer guide: https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md
 - README, API and mapping coverage: https://github.com/Spuds0588/UAD.js/blob/main/README.md
 - Engineering rules: https://github.com/Spuds0588/UAD.js/blob/main/AGENTS.md

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAD.js Docs — Parse, Compose and Convert UAD Appraisal XML</title>
+  <meta name="description" content="How to use uad.js: install, parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML. Public functions, data model, report, supported forms and mapping coverage." />
+  <meta name="keywords" content="uad.js docs, UAD XML JavaScript, UAD 2.6, UAD 3.6, MISMO appraisal XML, convert appraisal XML, URAR, Form 1004, Form 1004D, Node.js, Web Worker" />
+  <meta name="author" content="Corey Burns (Spuds0588)" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="theme-color" content="#4e5d6c" />
+  <link rel="canonical" href="https://spuds0588.github.io/UAD.js/docs/" />
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="UAD.js guide for LLM tools" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="UAD.js" />
+  <meta property="og:title" content="UAD.js Docs — Parse, Compose and Convert UAD Appraisal XML" />
+  <meta property="og:description" content="Public functions, data model, report, supported forms and mapping coverage for the UAD.js appraisal XML library." />
+  <meta property="og:url" content="https://spuds0588.github.io/UAD.js/docs/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="UAD.js Docs — UAD 2.6 and 3.6 Appraisal XML" />
+  <meta name="twitter:description" content="Install, parse, compose and convert UAD appraisal XML in JavaScript. Public functions, data model and supported forms." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://spuds0588.github.io/UAD.js/docs/#article",
+        "headline": "uad.js documentation",
+        "description": "Install and use uad.js to parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers and Node.js.",
+        "inLanguage": "en",
+        "dateModified": "2026-12-11",
+        "mainEntityOfPage": "https://spuds0588.github.io/UAD.js/docs/",
+        "author": {
+          "@type": "Person",
+          "name": "Corey Burns",
+          "url": "https://github.com/Spuds0588"
+        },
+        "about": {
+          "@type": "SoftwareApplication",
+          "name": "UAD.js",
+          "url": "https://spuds0588.github.io/UAD.js/",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Any (browser, Web Worker, Node.js)",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://spuds0588.github.io/UAD.js/docs/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is UAD.js?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "UAD.js is an open-source JavaScript library that parses, composes and converts UAD 2.6 and UAD 3.6 appraisal XML. It runs in browsers, Web Workers and Node.js. Every parse and compose returns a report of dropped, spilled and missing fields."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does uad.js lose data when it converts to UAD 2.6?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. When a UAD 3.6 field has no UAD 2.6 data point, uad.js appends it to the 1004 Additional Features comment and lists it in report.combined. Set spilloverToAddendum to false only if you want those fields reported as dropped instead."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are images and PDFs decoded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Base64 payloads are cut out of the XML into the attachments array as opaque strings, then reinserted untouched. UAD 2.6 output embeds them at REPORT/EMBEDDED_FILE."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does uad.js validate GSE rules?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, by design. uad.js reports structural differences between the source and the target. It does not enforce GSE, UCDP or EAD business rules, and it does not reject a valid appraisal edit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which appraisal forms are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "UAD 3.6 URAR, appraisal update and completion reports. UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D update and completion reports. Other forms are out of scope."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use uad.js in a Web Worker?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The source uses no DOM APIs, no Node built-ins and no global objects outside the standard JavaScript runtime. A test scans the source to enforce it."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "UAD.js",
+            "item": "https://spuds0588.github.io/UAD.js/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Documentation",
+            "item": "https://spuds0588.github.io/UAD.js/docs/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="../site.css" />
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../">uad<span>.js</span></a>
+    <nav class="top" aria-label="Main">
+      <a href="../#install">Add to project</a>
+      <a href="../#demo">Demo</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="doc-hero" aria-labelledby="docs-title">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="../">UAD.js</a> / Documentation</p>
+      <p class="eyebrow">Documentation</p>
+      <h1 id="docs-title">uad.js documentation</h1>
+      <p class="lede">
+        uad.js is an open-source JavaScript library that parses, composes and converts UAD 2.6
+        and UAD 3.6 appraisal XML. It runs in browsers, Web Workers and Node.js, uses one UAD 3.6
+        JSON model, and returns a report for every conversion.
+      </p>
+      <nav class="toc" aria-label="On this page">
+        <a href="#install">Install</a>
+        <a href="#functions">Public functions</a>
+        <a href="#model">Data model</a>
+        <a href="#report">Report</a>
+        <a href="#how">How it works</a>
+        <a href="#handles">What it handles</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#faq">Questions</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="doc-section" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install</h2>
+      <p>Install the package with npm:</p>
+      <pre class="snippet"><code>npm install uad.js</code></pre>
+      <p>
+        The package ships an ES module (<code>dist/uad.js</code>), a CommonJS build
+        (<code>dist/uad.umd.cjs</code>) and a plain browser script
+        (<code>dist/uad.iife.js</code>, which exposes <code>window.UadJS</code>). The XML
+        parser is bundled, so the package has no runtime dependencies.
+      </p>
+      <p>
+        A script tag needs no build step. Use the pinned release tag in production
+        instead of <code>main</code>.
+      </p>
+      <pre class="snippet"><code>&lt;script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const { xml, report } = UadJS.convertUad(xmlString, { target: '2.6' });
+&lt;/script&gt;</code></pre>
+      <p>
+        The <a href="../#demo">live demo</a> shows the same calls on a dropped file. For a
+        compact integration checklist, read the
+        <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">agent and developer guide</a>.
+      </p>
+    </section>
+
+    <section class="doc-section" id="functions" aria-labelledby="functions-title">
+      <h2 id="functions-title">Public functions</h2>
+      <p>The library exposes five functions. All work on strings and plain objects.</p>
+      <pre class="snippet"><code>import { parseUad, composeUad, convertUad, detectUadFormat, detectUadForm } from 'uad.js';
+
+// 1. Parse either format into the canonical model
+const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString);
+
+// 2. Convert in one call (browser, Web Worker, Node.js)
+const { xml, report } = convertUad(xmlString, {
+  target: '2.6',              // '2.6' | '3.6'
+  formType: '1004',           // optional, 2.6 target only
+  spilloverToAddendum: true,  // default
+  debug: false
+});
+
+// 3. Or compose from a model you edited
+const out = composeUad(data, { target: '3.6', attachments });
+
+// 4. Detect the source format and the 2.6 form
+detectUadFormat(xmlString); // '3.6' | '2.6' | 'custom' | 'unknown'
+detectUadForm(data);        // '1004' | '1073' | '1025' | '1004C' | '1004MC' | '1004D'
+
+console.log(report.message);
+// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 5 combined/spilled to addendum, 0 missing.</code></pre>
+      <p class="note">
+        <code>formType</code> selects the 2.6 form: <code>1004</code> (default),
+        <code>1073</code>, <code>1025</code>, <code>1004C</code>, <code>1004MC</code> or
+        <code>1004D</code>. The parser reads the form code from the file.
+      </p>
+    </section>
+
+    <section class="doc-section" id="model" aria-labelledby="model-title">
+      <h2 id="model-title">The data model</h2>
+      <p>
+        Every parse produces one <code>Uad36Record</code>. Every compose reads one. There is no
+        direct 2.6 to 3.6 converter that can drift out of sync.
+      </p>
+      <pre class="snippet"><code>{
+  metadata: { sourceFormat, appraisalId, formType, effectiveDate, reportDate },
+  assignment: {
+    lenderName, amcName, borrowerNames: [],
+    appraiser: { name, licenseId, licenseType, state, companyName },
+    contract: { salePrice, contractDate, isArmLength, concessionAmount }
+  },
+  subject: {
+    address: { street, unit, city, state, zip, county }, legalDescription, parcelId,
+    propertyType, unitCount,
+    condo: { projectName, hoaDues, hoaPeriod, unitsInProject, projectPhase },
+    manufactured: { hudTag, serialNumber, titleNumber, foundationType },
+    rentSchedule: [{ unit, monthlyRent, leaseTerm }]
+  },
+  site: { areaSqFt, areaDescription, zoningCode, zoningCompliance },
+  neighborhood: { name, locationType, builtUp, propertyValuesTrend, marketTrend: { ... } },
+  improvements: {
+    overallQuality, overallCondition,
+    structures: [{
+      structureType, yearBuilt, glaSqFt, totalRooms, bedrooms, bathrooms,
+      conditionRating, qualityRating,
+      defects: [{ component, severity, description, costToRepair }]
+    }]
+  },
+  salesComparison: { comments, comparables: [{ index, address, salePrice, saleDate, ... }] },
+  reconciliation: { indicatedValue, salesComparisonValue, finalComments },
+  addenda: [{ title, text }],
+  relationships: [{ arcrole, from, to }],
+  unmappedFields: [{ path, label, value, format }]
+}</code></pre>
+      <p>
+        Enumerations use the UAD 3.6 words (<code>C1</code>-<code>C6</code>,
+        <code>Q1</code>-<code>Q6</code>, <code>Over75</code>, <code>Legal</code>). The 2.6
+        adapter bridges its own values at the format edge.
+      </p>
+    </section>
+
+    <section class="doc-section" id="report" aria-labelledby="report-title">
+      <h2 id="report-title">The report</h2>
+      <p>Every parse and compose returns a <code>TranslationReport</code>:</p>
+      <pre class="snippet"><code>{
+  sourceFormat: '3.6',
+  targetFormat: '2.6',
+  formType: '1004',
+  dropped: [{ sourcePath, reason, valuePreview }],
+  combined: [{ sourcePaths: [], targetPath, strategy: 'addendum', note }],
+  missing: [{ targetPath: 'subject.address.street', severity: 'warn' | 'error' }],
+  notes: [],
+  message: 'Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 5 combined/spilled to addendum, 0 missing.'
+}</code></pre>
+      <ul>
+        <li><strong>dropped</strong> means the field could not map and could not spill. It only fills when <code>spilloverToAddendum</code> is false.</li>
+        <li><strong>combined</strong> means the value moved to the addendum. It is not lost.</li>
+        <li><strong>missing</strong> names target fields the source does not carry. Paths are model paths, not XML paths.</li>
+        <li><strong>notes</strong> carries non-field facts, such as an attachment the target cannot embed.</li>
+      </ul>
+      <p>Keep the report. Do not hide a lost or spilled field.</p>
+    </section>
+
+    <section class="doc-section" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How a conversion works</h2>
+      <ol>
+        <li><strong>Parse once.</strong> One call turns either format into a <code>Uad36Record</code> plus a report. Unknown 3.6 fields are kept with a rebuildable path.</li>
+        <li><strong>Work on plain JSON.</strong> The model is tree structured. No xlink labels and no relationship tables in application code.</li>
+        <li><strong>Compose the target.</strong> Compose 2.6 or 3.6 from the same record. Fields the target cannot hold spill into the addendum, and the report lists every one.</li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="handles" aria-labelledby="handles-title">
+      <h2 id="handles-title">What it handles</h2>
+      <ul>
+        <li><strong>Loss is reported, never silent.</strong> Each call returns dropped, combined and missing fields plus a one-line message.</li>
+        <li><strong>Addendum spillover is on by default.</strong> ADUs, extra structures, defects, commentary and unmapped fields that 2.6 cannot hold are appended to the 1004 Additional Features comment.</li>
+        <li><strong>Unknown fields are kept.</strong> Both parsers capture unmapped leaves with a rebuildable path, and the composer restores them.</li>
+        <li><strong>Update and completion reports.</strong> UAD 3.6 update and completion reports and UAD 2.6 Form 1004D parse and compose with their narratives, defects and skipped approach sections.</li>
+        <li><strong>Attachments stay opaque.</strong> Base64 payloads move into <code>attachments[]</code> and back, untouched.</li>
+        <li><strong>Web Worker and Node safe.</strong> No DOM APIs and no Node built-ins in <code>src/</code>. A test scans the source to enforce it.</li>
+        <li><strong>No compliance layer.</strong> It reports structural differences. It does not enforce GSE, UCDP or EAD business rules.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="coverage" aria-labelledby="coverage-title">
+      <h2 id="coverage-title">Mapping coverage</h2>
+      <table>
+        <thead>
+          <tr><th>Area</th><th>UAD 3.6</th><th>UAD 2.6</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Subject address, legal, parcel</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Contract price, date, arms length</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Parties, appraiser license</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Site, zoning, neighborhood</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Property type, units, condo/HOA, manufactured</td><td class="yes">Yes</td><td class="yes">Type + condo/HOA; units on 1025, manufactured on 1004C</td></tr>
+          <tr><td>Rent schedule (2-4 unit)</td><td class="yes">Yes</td><td class="yes">Yes (1025)</td></tr>
+          <tr><td>Market trend</td><td class="yes">Yes</td><td class="yes">Yes (1004MC)</td></tr>
+          <tr><td>Primary comparable grid columns</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Improvements, GLA, rooms, baths</td><td class="yes">Yes (multi-structure)</td><td class="yes">First structure</td></tr>
+          <tr><td>ADU structures</td><td class="yes">Yes</td><td class="spill">Spills to addendum</td></tr>
+          <tr><td>Defects and repair cost</td><td class="yes">Yes</td><td class="yes">1004D REPAIRS; other 2.6 forms spill</td></tr>
+          <tr><td>Sales comparison grid</td><td class="yes">Yes</td><td class="yes">Primary columns; 1004D has no grid</td></tr>
+          <tr><td>Approaches and reconciliation</td><td class="yes">Yes</td><td class="yes">Yes; 1004D skips approaches</td></tr>
+          <tr><td>Commentary and addenda</td><td class="yes">Yes</td><td class="yes">Additional Features</td></tr>
+          <tr><td>Embedded Base64 documents</td><td class="yes">Yes</td><td class="yes">Yes (REPORT/EMBEDDED_FILE)</td></tr>
+          <tr><td>Appraisal update and completion</td><td class="yes">Yes (document type + blocks)</td><td class="yes">1004D update and completion</td></tr>
+          <tr><td>2.6 form adapters</td><td class="yes">URAR, update, completion</td><td class="yes">1004, 1073, 1025, 1004C, 1004MC, 1004D</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:16px">
+        Known gaps: a 2.6 to 3.6 conversion cannot embed the document in the 3.6 output, because
+        UAD 3.6 delivers documents as separate files. The payload stays in
+        <code>attachments[]</code> and the report records it. Unlisted 2.6 grid columns are not
+        carried. A 2.6 sale date keeps only <code>YYYY-MM</code>. The full list is in the
+        <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>.
+      </p>
+    </section>
+
+    <section class="doc-section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions and answers</h2>
+
+      <details open>
+        <summary>What is UAD.js?</summary>
+        <p>UAD.js is an open-source JavaScript library that parses, composes and converts UAD 2.6 and UAD 3.6 appraisal XML. It runs in browsers, Web Workers and Node.js. Every parse and compose returns a report of dropped, spilled and missing fields.</p>
+      </details>
+      <details>
+        <summary>Does uad.js lose data when it converts to UAD 2.6?</summary>
+        <p>No. When a UAD 3.6 field has no UAD 2.6 data point, uad.js appends it to the 1004 Additional Features comment and lists it in <code>report.combined</code>. Set <code>spilloverToAddendum: false</code> only if you want those fields reported as dropped instead.</p>
+      </details>
+      <details>
+        <summary>Are images and PDFs decoded?</summary>
+        <p>No. Base64 payloads are cut out of the XML into the <code>attachments</code> array as opaque strings, then reinserted untouched. UAD 2.6 output embeds them at <code>REPORT/EMBEDDED_FILE</code>.</p>
+      </details>
+      <details>
+        <summary>Does uad.js validate GSE rules?</summary>
+        <p>No, by design. uad.js reports structural differences between the source and the target. It does not enforce GSE, UCDP or EAD business rules, and it does not reject a valid appraisal edit.</p>
+      </details>
+      <details>
+        <summary>Which appraisal forms are supported?</summary>
+        <p>UAD 3.6 URAR, appraisal update and completion reports. UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D update and completion reports. Other forms are out of scope.</p>
+      </details>
+      <details>
+        <summary>Can I use uad.js in a Web Worker?</summary>
+        <p>Yes. The source uses no DOM APIs, no Node built-ins and no global objects outside the standard JavaScript runtime. A test scans the source to enforce it.</p>
+      </details>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Try it on your own file</h2>
+      <p class="lede">The demo converts UAD 2.6 to 3.6 and UAD 3.6 to 2.6 in your browser. Nothing is uploaded.</p>
+      <a class="btn" href="../#demo">Open the demo</a>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-author">
+      <strong>Built by Corey Burns</strong>
+      <div class="foot-links">
+        <a href="https://github.com/Spuds0588">GitHub</a>
+        <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+        <a href="https://linktr.ee/CoreyBurns">Linktree</a>
+      </div>
+    </div>
+    <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
+    <div class="foot-links">
+      <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="../">Home</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
+      <a href="https://github.com/Spuds0588/MISMO.js">Sister project: mismo.js</a>
+    </div>
+    <div class="foot-links" style="margin-top:12px">
+      <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

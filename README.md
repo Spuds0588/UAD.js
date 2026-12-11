@@ -1,6 +1,7 @@
 # UAD.js
 
-> **Live demo:** <https://spuds0588.github.io/UAD.js/> — parse, convert, and inspect the telemetry in your browser
+> **Live demo:** <https://spuds0588.github.io/UAD.js/> — drop a UAD file and download the other format in your browser
+> **Docs:** <https://spuds0588.github.io/UAD.js/docs/> — public functions, data model, coverage and questions
 > **Author:** [Corey Burns (Spuds0588)](https://github.com/Spuds0588) · [LinkedIn](https://www.linkedin.com/in/coreytburns) · [Linktree](https://linktr.ee/CoreyBurns) — open to consulting on MISMO / UAD / UCD integrations
 
 Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
@@ -321,6 +322,8 @@ parses and converts, so it is safe to use for local checks. Do not commit it.
   cleanup rule and the sub-phase workflow.
 - `docs/ai-agents.md` — guide for AI coding agents that add the library, with
   the issue-reporting and PII rules.
+- `docs/index.html` — the public documentation page served on the site.
+- `site.css` — shared styles for the home page and the docs page.
 - `llms.txt` — short pointer file for LLM tools.
 - `TODO.md` — the live plan and known gaps.
 - `HISTORY.md` — the build log and hard-won MISMO path insights.

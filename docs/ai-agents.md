@@ -203,6 +203,7 @@ schemas or GSE appendix files.
 
 ## Where to read more
 
+- The site documentation: <https://spuds0588.github.io/UAD.js/docs/>
 - `README.md`: public API, model and mapping coverage.
 - `AGENTS.md`: engineering rules for changes to the library.
 - `docs/legacy-forminfo.md`: why the legacy a la mode `FORMINFO` format is out

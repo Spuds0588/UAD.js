@@ -3,6 +3,29 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — File-drop demo, docs page and answer-engine metadata
+
+Rebuilt the home page around two actions. The hero keeps the install button and
+adds "Read the docs". The three stat cards, the three-step cards, the feature
+cards, the API block, the coverage table and the FAQ moved off the home page
+into a new `docs/index.html` page served at `/docs/`, which shares `site.css`
+with the home page. The API section is now named "Public functions". The footer
+lost the author bio sentence; the name and links stay.
+
+The demo is now a drop area. A visitor drops a UAD 2.6 or 3.6 file, the drop
+area becomes a progress bar with real stages (read, detect, parse, compose), and
+a download button appears for the other format. A log panel on the right shows
+the detected format, form type, structure and comparable counts, attachments,
+the parse and compose messages, spillover and missing counts, and the output
+file name. Two sample buttons feed the same path. Files stay in the browser and
+are limited to 25 MB.
+
+SEO and AEO: new titles and descriptions, canonical links, Open Graph and
+Twitter tags, `SoftwareApplication` and `WebSite` schema on the home page, and
+`TechArticle`, `FAQPage` and `BreadcrumbList` schema on the docs page. The FAQ
+markup matches the visible answers. `sitemap.xml` lists both pages and the home
+page links `llms.txt` as an alternate.
+
 ## 2026-12-11 — Home page install focus and agent guide
 
 Reworked the home page. The hero now leads with "Add it to your project" and
