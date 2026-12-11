@@ -12,6 +12,7 @@ import {
   parseUad,
   uad36Defaults
 } from '../src/index.js';
+import { createComparable } from '../src/model/uad36.js';
 
 test('createUad36Record returns independent deep defaults', () => {
   const first = createUad36Record();
@@ -22,6 +23,11 @@ test('createUad36Record returns independent deep defaults', () => {
   assert.equal(second.subject.address.city, '');
   assert.equal(second.improvements.structures.length, 0);
   assert.deepEqual(uad36Defaults().metadata.formType, 'URAR');
+  assert.equal(second.subject.propertyType, '');
+  assert.equal(second.subject.condo.hoaDues, null);
+  assert.equal(second.subject.manufactured.hudTag, '');
+  assert.deepEqual(second.subject.rentSchedule, []);
+  assert.equal(second.neighborhood.marketTrend.months, null);
 });
 
 test('createUad36Record merges partial input over the defaults', () => {
@@ -33,6 +39,26 @@ test('createUad36Record merges partial input over the defaults', () => {
   assert.equal(record.metadata.sourceFormat, '3.6');
   assert.equal(record.subject.address.city, 'Exampleville');
   assert.equal(record.reconciliation.indicatedValue, null);
+  assert.equal(record.subject.condo.projectName, '');
+  assert.equal(record.neighborhood.marketTrend.supplyMonths, null);
+});
+
+test('createComparable returns the primary grid columns', () => {
+  const comp = createComparable({ index: 1, salePrice: 450000, view: 'Neutral' });
+  assert.equal(comp.index, 1);
+  assert.equal(comp.salePrice, 450000);
+  assert.equal(comp.view, 'Neutral');
+  assert.equal(comp.saleType, '');
+  assert.equal(comp.dataSource, '');
+  assert.equal(comp.verificationSource, '');
+  assert.equal(comp.bedrooms, null);
+  assert.equal(comp.bathrooms, null);
+  assert.equal(comp.yearBuilt, null);
+  assert.equal(comp.lotSizeSqFt, null);
+  assert.equal(comp.garageSpaces, null);
+  assert.equal(comp.basementFinishedSqFt, null);
+  assert.equal(comp.location, '');
+  assert.deepEqual(comp.address, { street: '', city: '', state: '', zip: '' });
 });
 
 test('report messages follow the documented format', () => {

@@ -53,16 +53,56 @@ Phase 5 and 6 are explicitly post-v1.
 - [x] 2026-12-11 — Verified the Pages build serves the page and `dist/uad.iife.js`,
   and that the live page converts 3.6 -> 2.6 with addendum spillover.
 
-## Phase 5 — Field expansion (post-v1)
+## Phase 5 — Field expansion and anonymized testbed (post-v1)
 
-- [ ] Multi-unit forms (1025 / 2-4 unit URAR), condo (1073), manufactured home (1004C).
-- [ ] Full 3.6 neighborhood/market trend paths verified against more vendor files.
-- [ ] Observable-characteristics grid columns beyond the v1 slice.
-- [ ] Anonymized real-world testbed workflow (`fixtures/private/`).
+Scope locked 2026-12-11 with the owner: synthetic files only for now, primary
+comparable grid columns, version 0.2.0. The master dev doc gives Phase 5 only a
+heading ("Field Expansion & Anonymized Real-World Testbed"); the body is empty
+in the export. The 2.6 form adapters (1073 / 1025 / 1004C) belong to Phase 6,
+where the doc puts them.
+
+### 5.0 Scope lock
+
+- [x] 2026-12-11 — Scope recorded here; 2.6 form adapters moved to Phase 6.
+
+### 5.1 Model expansion
+
+- [x] 2026-12-11 — `subject.propertyType`, `subject.unitCount`.
+- [x] 2026-12-11 — `subject.condo` (project name, HOA dues and period, units in
+  project, phase) and `subject.manufactured` (HUD tag, serial, title, foundation).
+- [x] 2026-12-11 — `subject.rentSchedule[]` for 2-4 unit properties.
+- [x] 2026-12-11 — `neighborhood.marketTrend` (months, median sale price, days
+  on market, supply).
+- [x] 2026-12-11 — `createComparable()` with the primary grid columns: sale
+  type, data source, verification source, bedrooms, bathrooms, year built, lot
+  size, garage, finished basement, view, location.
+- [x] 2026-12-11 — Version 0.2.0.
+
+### 5.2 3.6 parse/compose expansion
+
+- [ ] Map the new fields from the URAR; composer writes them back.
+- [ ] Expanded synthetic 3.6 fixture and round-trip test.
+
+### 5.3 2.6 Form 1004 mapping expansion
+
+- [ ] Map the new fields that Form 1004 can hold; spill the rest to the addendum.
+- [ ] Spillover and round-trip tests.
+
+### 5.4 Anonymized real-world testbed
+
+- [ ] Local anonymizer script; output stays in gitignored `fixtures/private/`.
+- [ ] Workflow documented in `AGENTS.md` and `README.md`.
+
+### 5.5 Release and verification
+
+- [ ] Full tests, build, README and `index.html` coverage tables updated.
+- [ ] Commit, push, verify both conversions on the live page, clean tree.
 
 ## Phase 6 — Additional 2.6 forms (post-v1)
 
-- [ ] 1073 condo, 1025 multi-family, 1004C manufactured home adapters.
+- [ ] 1073 condo adapter.
+- [ ] 1025 multi-family adapter.
+- [ ] 1004C manufactured home adapter.
 - [ ] Form 1004MC market conditions addendum.
 
 ## Known gaps (tracked, not hidden)

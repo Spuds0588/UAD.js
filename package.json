@@ -1,6 +1,6 @@
 {
   "name": "uad.js",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Parse, compose, and translate UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.",
   "type": "module",
   "main": "./dist/uad.umd.cjs",

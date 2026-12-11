@@ -54,7 +54,13 @@ export function uad36Defaults() {
     subject: {
       address: { street: '', unit: '', city: '', state: '', zip: '', county: '' },
       legalDescription: '',
-      parcelId: ''
+      parcelId: '',
+      // 'SingleFamily' | 'Condo' | 'PUD' | 'MultiFamily' | 'ManufacturedHome'
+      propertyType: '',
+      unitCount: null,
+      condo: { projectName: '', hoaDues: null, hoaPeriod: '', unitsInProject: null, projectPhase: '' },
+      manufactured: { hudTag: '', serialNumber: '', titleNumber: '', foundationType: '' },
+      rentSchedule: []
     },
     site: {
       areaSqFt: null,
@@ -66,7 +72,8 @@ export function uad36Defaults() {
       name: '',
       locationType: '',
       builtUp: '',
-      propertyValuesTrend: ''
+      propertyValuesTrend: '',
+      marketTrend: { months: null, medianSalePrice: null, daysOnMarket: null, supplyMonths: null }
     },
     improvements: {
       overallQuality: '',
@@ -88,6 +95,45 @@ export function uad36Defaults() {
     addenda: [],
     unmappedFields: []
   };
+}
+
+/**
+ * A blank comparable row with the primary grid columns.
+ * Parsers fill it; callers can build one for a new record.
+ */
+export function comparableDefaults() {
+  return {
+    index: null,
+    address: { street: '', city: '', state: '', zip: '' },
+    salePrice: null,
+    saleDate: '',
+    saleType: '',
+    dataSource: '',
+    verificationSource: '',
+    glaSqFt: null,
+    bedrooms: null,
+    bathrooms: null,
+    yearBuilt: null,
+    lotSizeSqFt: null,
+    garageSpaces: null,
+    basementFinishedSqFt: null,
+    view: '',
+    location: '',
+    condition: '',
+    quality: '',
+    netAdjustment: null,
+    adjustedSalePrice: null,
+    proximityMiles: null,
+    weight: null
+  };
+}
+
+/**
+ * Create a comparable row, merged over the defaults.
+ * @param {object} [init] Partial comparable.
+ */
+export function createComparable(init = {}) {
+  return merge(comparableDefaults(), init);
 }
 
 /**

@@ -131,9 +131,18 @@ self.onmessage = (event) => {
     appraiser: { name, licenseId, licenseType, state, companyName },
     contract: { salePrice, contractDate, isArmLength, concessionAmount }
   },
-  subject: { address: { street, unit, city, state, zip, county }, legalDescription, parcelId },
+  subject: {
+    address: { street, unit, city, state, zip, county }, legalDescription, parcelId,
+    propertyType, unitCount,
+    condo: { projectName, hoaDues, hoaPeriod, unitsInProject, projectPhase },
+    manufactured: { hudTag, serialNumber, titleNumber, foundationType },
+    rentSchedule: [{ unit, monthlyRent, leaseTerm }]
+  },
   site: { areaSqFt, areaDescription, zoningCode, zoningCompliance },
-  neighborhood: { name, locationType, builtUp, propertyValuesTrend },
+  neighborhood: {
+    name, locationType, builtUp, propertyValuesTrend,
+    marketTrend: { months, medianSalePrice, daysOnMarket, supplyMonths }
+  },
   improvements: {
     overallQuality, overallCondition,
     structures: [{
@@ -147,8 +156,11 @@ self.onmessage = (event) => {
     comments,
     comparables: [{
       index, address: { street, city, state, zip },
-      salePrice, saleDate, glaSqFt, condition, quality,
-      netAdjustment, adjustedSalePrice, proximityMiles, weight
+      salePrice, saleDate, saleType, dataSource, verificationSource,
+      glaSqFt, bedrooms, bathrooms, yearBuilt, lotSizeSqFt,
+      garageSpaces, basementFinishedSqFt, view, location,
+      condition, quality, netAdjustment, adjustedSalePrice,
+      proximityMiles, weight
     }]
   },
   reconciliation: {
@@ -163,6 +175,11 @@ self.onmessage = (event) => {
 Enumerations use the UAD 3.6 words (`C1`–`C6`, `Q1`–`Q6`, `Over75`, `25To75`,
 `Under25`, `Legal`, `LegalNonconforming`, …). The 2.6 adapter bridges its own
 enums (`Over75Percent`, `MM/YY` dates, `2.1` bathrooms) at the format edge.
+
+Version 0.2.0 adds the property-type, condo, manufactured-home, rent-schedule,
+market-trend and primary grid-column fields to the model. The 3.6 and 2.6
+adapters map them in Phase 5 steps 5.2 and 5.3; until then they are model-only
+and a parsed file leaves them at their defaults.
 
 ## The TranslationReport
 

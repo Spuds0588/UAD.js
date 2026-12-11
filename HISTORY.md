@@ -3,6 +3,27 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 5 starts: scope lock and model expansion (0.2.0)
+
+The master dev doc gives Phase 5 only a heading ("Field Expansion & Anonymized
+Real-World Testbed"); the body is empty in the export. Scope agreed with the
+owner: synthetic files only for now, primary comparable grid columns, version
+0.2.0. The 2.6 form adapters (1073 / 1025 / 1004C) move to Phase 6, where the
+doc puts them.
+
+5.1 adds model fields only; no adapter reads them yet:
+
+- `subject.propertyType`, `subject.unitCount`
+- `subject.condo` (project name, HOA dues and period, units in project, phase)
+- `subject.manufactured` (HUD tag, serial, title, foundation)
+- `subject.rentSchedule[]` (unit, monthly rent, lease term)
+- `neighborhood.marketTrend` (months, median sale price, days on market, supply)
+- `createComparable()` with the primary grid columns: sale type, data source,
+  verification source, bedrooms, bathrooms, year built, lot size, garage,
+  finished basement, view, location.
+
+Tests: defaults, deep merge and the comparable factory cover the new fields.
+
 ## 2026-12-11 — Phase 1 audit and close-out
 
 Audited every Phase 1 deliverable against the master dev doc, the shipped code,
