@@ -24,16 +24,16 @@
 															<PROPERTIES>
 																<PROPERTY ValuationUseType="SubjectProperty">
 																	<ADDRESS>
-																		<AddressLineText>123 Falling Tree Ct</AddressLineText>
-																		<CityName>Treeville</CityName>
-																		<StateCode>VA</StateCode>
-																		<PostalCode>12345</PostalCode>
+																		<AddressLineText>1 Synthetic Update Way</AddressLineText>
+																						<CityName>Exampleville</CityName>
+																						<StateCode>VA</StateCode>
+																						<PostalCode>22000</PostalCode>
 																	</ADDRESS>
 																</PROPERTY>
 															</PROPERTIES>
 															<VALUATION_REPORT>
 																<VALUATION_REPORT_DETAIL>
-																	<ValuationReportContentIdentifier>Restricted Appraisal Update Report Delivery Specification v1.4</ValuationReportContentIdentifier>
+																	<ValuationReportContentIdentifier>Synthetic Update Report</ValuationReportContentIdentifier>
 																</VALUATION_REPORT_DETAIL>
 															</VALUATION_REPORT>
 														</VALUATION_ANALYSIS>
