@@ -12,8 +12,8 @@ Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web
 Version 1.0.0. All roadmap phases (0–6) are complete: the canonical model,
 both parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C and 1004MC,
 the anonymized testbed, and the live demo. Open items are listed in `TODO.md`
-under "Pending items". The main one is confirming the best-effort 2.6 field
-paths against a vendor file.
+under "Pending items". The main one is Form 1004D support for 2.6 update and
+completion reports.
 
 ## Features
 
@@ -244,7 +244,8 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Approaches and reconciliation | yes | yes |
 | Commentary / addenda | yes | Additional Features comment |
 | Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
-| 2.6 form adapters | URAR | 1004, 1073, 1025, 1004C, 1004MC |
+| Appraisal update / completion | yes (document type + blocks) | no (Form 1004D not yet) |
+| 2.6 form adapters | URAR, AppraisalUpdate, CompletionReport | 1004, 1073, 1025, 1004C, 1004MC |
 
 Known gaps:
 
@@ -258,8 +259,9 @@ Known gaps:
 - 2.6 comparable rows are treated as fully mapped; grid columns the v1 slice
   does not name are not carried. This is stated in `report.notes`.
 - A 2.6 sale date is `MM/YY`, so the model keeps `YYYY-MM` and the day is lost.
-- 3.6 output covers the URAR. 2.6 output covers Forms 1004, 1073, 1025, 1004C
-  and 1004MC.
+- 3.6 output covers the URAR, appraisal update and completion reports. 2.6
+  output covers Forms 1004, 1073, 1025, 1004C and 1004MC; Form 1004D is not
+  yet supported.
 - `neighborhood.marketTrend` is read from 3.6 `MARKET_INVENTORIES` and
   written back. The 2.6 1004MC form carries the four summary fields; the 3.6
   output also carries the active-listing and total-sales counts.
@@ -271,11 +273,11 @@ Known gaps:
   `subject.propertyType` when it is `MultiFamily`.
 - Some 3.6 paths are best-effort and need a vendor file to confirm:
   `PROPERTY_DETAIL/PropertyType`, `PropertyUnitCount`, the PROJECT HOA fields,
-  the MANUFACTURED_HOME fields, the rent schedule, and comparable
-  garage/basement/location. A value at a different path is still captured as an
-  unmapped field, so it is not lost. The 2.6 sale type, view and location paths
-  are confirmed from the UAD 2.6 specification; the other 2.6 grid attributes
-  are best-effort.
+  the MANUFACTURED_HOME fields, and the rent schedule. The SFREP vendor file
+  confirmed the nested comparable unit, garage, basement and acre paths. A
+  value at a different path is still captured as an unmapped field, so it is
+  not lost. The 2.6 sale type, view and location paths are confirmed from the
+  UAD 2.6 specification; the other 2.6 grid attributes are best-effort.
 
 No compliance validation is performed. `uad.js` reports structural
 differences; it never rejects a valid appraisal edit with GSE business rules.
@@ -292,8 +294,8 @@ npm run corpus
 
 The sources, URLs and expected results are in `scripts/real-corpus.json` and
 `docs/real-corpus.md`. The fetch needs `unzip` on the PATH. The files are not
-committed. The corpus has 20 files: 16 pass, 4 unsupported, 0 fail. The four
-unsupported files are documented in `docs/real-corpus.md`.
+committed. The corpus has 20 files: 19 pass, 1 unsupported, 0 fail. The one
+unsupported file is documented in `docs/real-corpus.md`.
 
 ## Private test files
 

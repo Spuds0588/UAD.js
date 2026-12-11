@@ -9,8 +9,8 @@ Added a reproducible real-file corpus with a committed fetch script and
 provenance. The corpus draws on the GSE Appendix D packages, the
 247apps/UADMismoXML repository, the SFREP UAD 3.6 SF1 sample, and the MISMO
 VA Form 26-1805 sample. `npm run corpus` fetches 20 files and runs them:
-16 pass, 4 unsupported, 0 fail. The local testbed, which also has duplicate
-and legacy files, runs 40 files: 30 pass, 10 unsupported, 0 fail.
+19 pass, 1 unsupported, 0 fail. The local testbed, which also has duplicate
+and legacy files, runs 40 files: 36 pass, 4 unsupported, 0 fail.
 
 The new vendor files found these defects, now fixed:
 
@@ -30,9 +30,19 @@ The new vendor files found these defects, now fixed:
   list when the direct counts are absent.
 - 3.6 market inventories now fill `neighborhood.marketTrend` and are written
   back. The 2.6 1004MC output carries the summary fields.
+- 3.6 update and completion reports were refused. The composer now writes
+  `ValuationUpdate` and `ValuationCompletion` and skips the URAR-only approach
+  and reconciliation sections. The update and completion blocks are preserved.
+- Completion report defects in multiple `PROPERTY_DEFECT` blocks were split
+  into multiple structures. They now go into one primary structure.
 
-Regression guards for these paths are in `test/real-world-regressions.test.js`.
-The synthetic suite stays 200/200 and the public suite passes 48/48.
+Regression guards for these paths are in `test/real-world-regressions.test.js`
+and `test/forms.test.js`. The synthetic suite stays 200/200 and the public
+suite passes 49/49.
+
+The legacy a la mode `FORMINFO` files were researched. They are a proprietary
+a la mode XML format, not MISMO or UAD, with no public schema. They stay out
+of scope; see `docs/legacy-forminfo.md`.
 
 ## 2026-12-11 — Real-world testbed: GSE Appendix D and two fixes
 

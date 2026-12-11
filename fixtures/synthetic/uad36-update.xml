@@ -31,11 +31,15 @@
 																	</ADDRESS>
 																</PROPERTY>
 															</PROPERTIES>
-															<VALUATION_REPORT>
-																<VALUATION_REPORT_DETAIL>
-																	<ValuationReportContentIdentifier>Synthetic Update Report</ValuationReportContentIdentifier>
-																</VALUATION_REPORT_DETAIL>
-															</VALUATION_REPORT>
+																															<VALUATION_REPORT>
+																	<VALUATION_REPORT_DETAIL>
+																		<ValuationReportContentIdentifier>Synthetic Update Report</ValuationReportContentIdentifier>
+																	</VALUATION_REPORT_DETAIL>
+																	<VALUATION_UPDATE>
+																		<AppraisalUpdateCommentDescription>Synthetic update comment.</AppraisalUpdateCommentDescription>
+																		<AppraisalUpdateReportEffectiveDate>2026-01-12</AppraisalUpdateReportEffectiveDate>
+																	</VALUATION_UPDATE>
+																</VALUATION_REPORT>
 														</VALUATION_ANALYSIS>
 													</VALUATION_ANALYSES>
 												</VALUATION_RESPONSE>

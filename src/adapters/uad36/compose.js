@@ -311,30 +311,35 @@ export function composeUad36(data, options = {}) {
   const valuationReport = ensure(analysis, 'VALUATION_REPORT');
   writePath(ensure(valuationReport, 'VALUATION_REPORT_DETAIL'), 'AppraiserFileIdentifier', data?.metadata?.appraisalId);
 
-  const approachDetail = ensure(valuationReport, 'APPROACH_TO_VALUE/SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL');
-  writePath(approachDetail, 'SalesComparisonCommentDescription', data?.salesComparison?.comments);
-  writeNumber(approachDetail, 'ValueIndicatedBySalesComparisonAmount', data?.reconciliation?.salesComparisonValue);
-  if (data?.reconciliation?.costApproachValue !== null && data?.reconciliation?.costApproachValue !== undefined) {
-    writeNumber(
-      ensure(valuationReport, 'APPROACH_TO_VALUE/COST_APPROACH/COST_APPROACH_DETAIL'),
-      'ValueIndicatedByCostApproachAmount',
-      data.reconciliation.costApproachValue
-    );
-  }
-  if (data?.reconciliation?.incomeApproachValue !== null && data?.reconciliation?.incomeApproachValue !== undefined) {
-    writeNumber(
-      ensure(valuationReport, 'APPROACH_TO_VALUE/INCOME_APPROACH/INCOME_APPROACH_DETAIL'),
-      'ValueIndicatedByIncomeApproachAmount',
-      data.reconciliation.incomeApproachValue
-    );
-  }
+  // The approaches and reconciliation are URAR sections. An update or
+  // completion report keeps its own VALUATION_UPDATE or VALUATION_COMPLETION
+  // block, which is carried through unmappedFields.
+  if (report.formType === 'URAR') {
+    const approachDetail = ensure(valuationReport, 'APPROACH_TO_VALUE/SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL');
+    writePath(approachDetail, 'SalesComparisonCommentDescription', data?.salesComparison?.comments);
+    writeNumber(approachDetail, 'ValueIndicatedBySalesComparisonAmount', data?.reconciliation?.salesComparisonValue);
+    if (data?.reconciliation?.costApproachValue !== null && data?.reconciliation?.costApproachValue !== undefined) {
+      writeNumber(
+        ensure(valuationReport, 'APPROACH_TO_VALUE/COST_APPROACH/COST_APPROACH_DETAIL'),
+        'ValueIndicatedByCostApproachAmount',
+        data.reconciliation.costApproachValue
+      );
+    }
+    if (data?.reconciliation?.incomeApproachValue !== null && data?.reconciliation?.incomeApproachValue !== undefined) {
+      writeNumber(
+        ensure(valuationReport, 'APPROACH_TO_VALUE/INCOME_APPROACH/INCOME_APPROACH_DETAIL'),
+        'ValueIndicatedByIncomeApproachAmount',
+        data.reconciliation.incomeApproachValue
+      );
+    }
 
-  const reconciliation = ensure(valuationReport, 'VALUATION_RECONCILIATION');
-  const summaryDetail = ensure(reconciliation, 'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL');
-  writeNumber(summaryDetail, 'OpinionOfValueAmount', data?.reconciliation?.indicatedValue);
-  writePath(summaryDetail, 'AppraisalReportEffectiveDate', data?.metadata?.effectiveDate);
-  writePath(summaryDetail, 'PropertyAsIsConditionRatingCode', data?.reconciliation?.asIsCondition);
-  writePath(reconciliation, 'VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription', data?.reconciliation?.finalComments);
+    const reconciliation = ensure(valuationReport, 'VALUATION_RECONCILIATION');
+    const summaryDetail = ensure(reconciliation, 'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL');
+    writeNumber(summaryDetail, 'OpinionOfValueAmount', data?.reconciliation?.indicatedValue);
+    writePath(summaryDetail, 'AppraisalReportEffectiveDate', data?.metadata?.effectiveDate);
+    writePath(summaryDetail, 'PropertyAsIsConditionRatingCode', data?.reconciliation?.asIsCondition);
+    writePath(reconciliation, 'VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription', data?.reconciliation?.finalComments);
+  }
 
   const addenda = Array.isArray(data?.addenda) ? data.addenda : [];
   const spilledAddenda = [];
@@ -354,10 +359,16 @@ export function composeUad36(data, options = {}) {
     'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate',
     data?.metadata?.reportDate
   );
+  const documentType =
+    report.formType === 'AppraisalUpdate'
+      ? 'ValuationUpdate'
+      : report.formType === 'CompletionReport'
+        ? 'ValuationCompletion'
+        : 'AppraisalReport';
   writePath(
     root,
     'DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DOCUMENT_CLASSIFICATION/DOCUMENT_CLASSES/DOCUMENT_CLASS/DocumentType',
-    'AppraisalReport'
+    documentType
   );
 
   // Put back everything the parser could not map.

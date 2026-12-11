@@ -94,16 +94,14 @@ export function composeUad(data, options = {}) {
       `uad.js: source form ${sourceFormCode} is not supported (use 1004, 1073, 1025, 1004C or 1004MC).`
     );
   }
-  // 3.6 output is always the URAR. Refuse update and completion reports
-  // instead of writing them as a URAR.
   if (target === '3.6') {
-    const formType = options.formType || data?.metadata?.formType || 'URAR';
     // A 2.6 form converts into the 3.6 URAR model. A 3.6 update or completion
-    // report must not be written back as a URAR.
-    if (data?.metadata?.sourceFormat === '3.6' && formType !== 'URAR') {
-      throw new Error(`uad.js: UAD 3.6 output supports the URAR only (got "${formType}").`);
-    }
-    return composeUad36(data, { ...options, formType: 'URAR' });
+    // report keeps its own document type.
+    const formType =
+      data?.metadata?.sourceFormat === '2.6'
+        ? 'URAR'
+        : options.formType || data?.metadata?.formType || 'URAR';
+    return composeUad36(data, { ...options, formType });
   }
   if (target === '2.6') {
     let formType = options.formType || data?.metadata?.formType || '1004';

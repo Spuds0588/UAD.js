@@ -27,12 +27,15 @@ use another folder. The fetch needs `unzip` on the PATH.
 
 ## Expected result
 
-The public corpus has 20 files: 16 pass, 4 unsupported, 0 fail.
+The public corpus has 20 files: 19 pass, 1 unsupported, 0 fail.
 
-The unsupported files are documented, not skipped:
+The GSE update and completion reports now pass. The 3.6 adapter writes
+`ValuationUpdate` and `ValuationCompletion` and keeps the update and
+completion blocks. The completion report defects from multiple
+`PROPERTY_DEFECT` blocks go into one primary structure.
 
-- `AU1_AppraisalUpdate_v1.4.xml` — appraisal update report. The v1 adapter covers the URAR only.
-- `CR1_CompletionReport_v1.4.xml` and `CR2_CompletionReport_v1.4.xml` — completion reports. The v1 adapter covers the URAR only.
+The one unsupported file is documented, not skipped:
+
 - `xml_v3.4_2019.xml` — MISMO 3.4 loan-application sample. The v1 adapter covers UAD 2.6 and 3.6.
 
 The MISMO VA Form 26-1805 file passes parse and round trip, but it is not a
@@ -45,7 +48,8 @@ They are not part of the reproducible corpus:
 
 - `output46207.xml` — a la mode UAD 2.6 vendor sample. No public URL was found.
 - `output40160.xml`, `output62804.xml`, `output72757.xml` — legacy a la mode
-  `FORMINFO` files. They are not UAD or MISMO.
+  `FORMINFO` files. They are not UAD or MISMO. See `docs/legacy-forminfo.md`
+  for the research and the recommendation.
 - `anonymized/SF1_Appraisal_v1.4.xml` — an anonymized copy of a GSE sample.
 
 ## License

@@ -43,9 +43,6 @@ function matches(rel, include) {
 }
 
 function expectedFor(source, rel) {
-  if (source.id === 'gse-appendix-d') {
-    return /(?:AU1_|CR1_|CR2_)/.test(rel) ? 'unsupported' : 'pass';
-  }
   if (source.id === '247apps-uad-mismo') {
     return rel.endsWith('xml_v3.4_2019.xml') ? 'unsupported' : 'pass';
   }
@@ -53,9 +50,6 @@ function expectedFor(source, rel) {
 }
 
 function reasonFor(source, rel) {
-  if (source.id === 'gse-appendix-d' && /(?:AU1_|CR1_|CR2_)/.test(rel)) {
-    return 'Appraisal update or completion report; v1 covers the URAR only.';
-  }
   if (source.id === '247apps-uad-mismo' && rel.endsWith('xml_v3.4_2019.xml')) {
     return 'MISMO 3.4 loan-application sample; v1 covers UAD 2.6 and 3.6.';
   }

@@ -418,17 +418,39 @@ export function parseUad36(xml, options = {}) {
       }
     }
 
-    const primary = data.improvements.structures[0];
-    for (const defect of findAllWhere(getChild(subject, 'PROPERTY_DEFECT'), (node) => node.name === 'DEFECT')) {
-      const structural = toBoolean(read(defect, 'DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator', consumed));
-      const entry = {
-        component: read(defect, 'DEFECT_DETAIL/DefectComponentLabelType', consumed),
-        severity: structural === true ? 'Structural' : 'Cosmetic',
-        description: read(defect, 'DEFECT_DETAIL/DefectItemDescription', consumed),
-        costToRepair: toNumber(read(defect, 'DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount', consumed))
-      };
-      if (primary) primary.defects.push(entry);
-      else data.improvements.structures.push({ structureType: 'PrimaryDwelling', defects: [entry] });
+    const defectNodes = findAllWhere(subject, (node) => node.name === 'DEFECT');
+    if (defectNodes.length) {
+      let primary = data.improvements.structures[0];
+      if (!primary) {
+        primary = {
+          structureType: 'PrimaryDwelling',
+          yearBuilt: null,
+          glaSqFt: null,
+          totalRooms: null,
+          bedrooms: null,
+          bathrooms: null,
+          conditionRating: '',
+          qualityRating: '',
+          defects: []
+        };
+        data.improvements.structures.push(primary);
+      }
+      if (!Array.isArray(primary.defects)) primary.defects = [];
+      for (const defect of defectNodes) {
+        const structural = toBoolean(read(defect, 'DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator', consumed));
+        const component = read(defect, 'DEFECT_DETAIL/DefectComponentLabelType', consumed);
+        const description = read(defect, 'DEFECT_DETAIL/DefectItemDescription', consumed);
+        const costToRepair = toNumber(read(defect, 'DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount', consumed));
+        // A restored completion block can leave a DEFECT node with only its
+        // completion-specific fields. Do not turn that into an empty defect.
+        if (!component && !description && structural === null && costToRepair === null) continue;
+        primary.defects.push({
+          component,
+          severity: structural === true ? 'Structural' : 'Cosmetic',
+          description,
+          costToRepair
+        });
+      }
     }
 
     data.assignment.contract.salePrice = toNumber(

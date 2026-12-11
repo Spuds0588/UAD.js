@@ -143,12 +143,29 @@ test('a namespace-prefixed 3.6 root parses like the default namespace', () => {
   assert.equal(again.data.subject.address.street, plain.data.subject.address.street);
 });
 
-test('a 3.6 update report is detected and refused for URAR output', () => {
+test('a 3.6 update report keeps its document type', () => {
   const parsed = parseUad(readFixture('uad36-update.xml'), QUIET);
   assert.equal(parsed.formType, 'AppraisalUpdate');
   assert.match(parsed.report.notes.join(' '), /ValuationUpdate/);
-  assert.throws(() => composeUad(parsed.data, { target: '3.6', ...QUIET }), /URAR only/);
+  const { xml } = composeUad(parsed.data, { target: '3.6', ...QUIET });
+  assert.match(xml, /<DocumentType>ValuationUpdate<\/DocumentType>/);
+  assert.match(xml, /Synthetic update comment/);
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.formType, 'AppraisalUpdate');
   assert.throws(() => composeUad(parsed.data, { target: '2.6', ...QUIET }), /unsupported UAD 2\.6 form/);
+});
+
+test('a 3.6 completion report keeps its document type and defects', () => {
+  const parsed = parseUad(readFixture('uad36-completion.xml'), QUIET);
+  assert.equal(parsed.formType, 'CompletionReport');
+  assert.equal(parsed.data.improvements.structures.length, 1);
+  assert.equal(parsed.data.improvements.structures[0].defects.length, 2);
+  const { xml } = composeUad(parsed.data, { target: '3.6', ...QUIET });
+  assert.match(xml, /<DocumentType>ValuationCompletion<\/DocumentType>/);
+  assert.match(xml, /Synthetic completion item/);
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.formType, 'CompletionReport');
+  assert.equal(again.data.improvements.structures[0].defects.length, 2);
 });
 
 test('3.6 property type selects the 2.6 form', () => {

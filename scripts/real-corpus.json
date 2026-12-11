@@ -15,9 +15,9 @@
       "include": ["**/*.xml"],
       "exercises": "URAR, condo, manufactured home, 2- to 4-unit, update and completion reports; the full UAD 3.6 data set.",
       "expected": {
-        "pass": 12,
-        "unsupported": 3,
-        "reason": "The update and completion reports are outside the v1 URAR-only scope."
+        "pass": 15,
+        "unsupported": 0,
+        "reason": "The update and completion reports keep their own document types."
       }
     },
     {

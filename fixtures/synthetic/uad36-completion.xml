@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.mismo.org/residential/2009/schemas" xmlns:gse="http://www.datamodelextension.org" MISMOReferenceModelIdentifier="3.6.0366">
+	<DOCUMENT_SETS>
+		<DOCUMENT_SET>
+			<DOCUMENTS>
+				<DOCUMENT>
+					<DOCUMENT_CLASSIFICATION>
+						<DOCUMENT_CLASSES>
+							<DOCUMENT_CLASS>
+								<DocumentType>ValuationCompletion</DocumentType>
+							</DOCUMENT_CLASS>
+						</DOCUMENT_CLASSES>
+					</DOCUMENT_CLASSIFICATION>
+					<DEAL_SETS>
+						<DEAL_SET>
+							<DEALS>
+								<DEAL>
+									<SERVICES>
+										<SERVICE>
+											<VALUATION>
+												<VALUATION_RESPONSE>
+													<VALUATION_ANALYSES>
+														<VALUATION_ANALYSIS>
+															<PROPERTIES>
+																<PROPERTY ValuationUseType="SubjectProperty">
+																	<ADDRESS>
+																		<AddressLineText>1 Synthetic Completion Way</AddressLineText>
+																		<CityName>Exampleville</CityName>
+																		<StateCode>VA</StateCode>
+																		<PostalCode>22000</PostalCode>
+																	</ADDRESS>
+																	<PROPERTY_DEFECT>
+																		<DEFECTS>
+																			<DEFECT>
+																				<DEFECT_DETAIL>
+																					<CompletionReportNewDefectIndicator>false</CompletionReportNewDefectIndicator>
+																					<DefectComponentLabelType>MechanicalSystem</DefectComponentLabelType>
+																					<DefectItemAffectsSoundnessStructuralIntegrityIndicator>false</DefectItemAffectsSoundnessStructuralIntegrityIndicator>
+																					<DefectItemDescription>No hot water.</DefectItemDescription>
+																					<DefectItemRecommendedActionCompletedIndicator>true</DefectItemRecommendedActionCompletedIndicator>
+																				</DEFECT_DETAIL>
+																			</DEFECT>
+																		</DEFECTS>
+																	</PROPERTY_DEFECT>
+																	<PROPERTY_DEFECT>
+																		<DEFECTS>
+																			<DEFECT>
+																				<DEFECT_DETAIL>
+																					<CompletionReportNewDefectIndicator>true</CompletionReportNewDefectIndicator>
+																					<DefectComponentLabelType>Flooring</DefectComponentLabelType>
+																					<DefectItemAffectsSoundnessStructuralIntegrityIndicator>false</DefectItemAffectsSoundnessStructuralIntegrityIndicator>
+																					<DefectItemDescription>Water damage to carpet.</DefectItemDescription>
+																					<DefectItemRecommendedActionCompletedIndicator>false</DefectItemRecommendedActionCompletedIndicator>
+																				</DEFECT_DETAIL>
+																			</DEFECT>
+																		</DEFECTS>
+																	</PROPERTY_DEFECT>
+																</PROPERTY>
+															</PROPERTIES>
+															<VALUATION_REPORT>
+																<VALUATION_REPORT_DETAIL>
+																	<ValuationReportContentIdentifier>Synthetic Completion Report</ValuationReportContentIdentifier>
+																</VALUATION_REPORT_DETAIL>
+																<VALUATION_COMPLETION>
+																	<SUBJECT_TO_COMPLETION_ITEMS>
+																		<SUBJECT_TO_COMPLETION_ITEM>
+																			<SUBJECT_TO_COMPLETION_ITEM_DETAIL>
+																				<CompletionItemDescription>Synthetic completion item.</CompletionItemDescription>
+																			</SUBJECT_TO_COMPLETION_ITEM_DETAIL>
+																		</SUBJECT_TO_COMPLETION_ITEM>
+																	</SUBJECT_TO_COMPLETION_ITEMS>
+																	<VALUATION_COMPLETION_DETAIL>
+																		<AppraisalCompletionReportEffectiveDate>2026-01-12</AppraisalCompletionReportEffectiveDate>
+																	</VALUATION_COMPLETION_DETAIL>
+																</VALUATION_COMPLETION>
+															</VALUATION_REPORT>
+														</VALUATION_ANALYSIS>
+													</VALUATION_ANALYSES>
+												</VALUATION_RESPONSE>
+											</VALUATION>
+										</SERVICE>
+									</SERVICES>
+								</DEAL>
+							</DEALS>
+						</DEAL_SET>
+					</DEAL_SETS>
+				</DOCUMENT>
+			</DOCUMENTS>
+		</DOCUMENT_SET>
+	</DOCUMENT_SETS>
+</MESSAGE>
