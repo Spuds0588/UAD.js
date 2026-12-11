@@ -4,7 +4,7 @@
 > **Docs:** <https://spuds0588.github.io/UAD.js/docs/> — public functions, data model, coverage and questions
 > **Author:** [Corey Burns (Spuds0588)](https://github.com/Spuds0588) · [LinkedIn](https://www.linkedin.com/in/coreytburns) · [Linktree](https://linktr.ee/CoreyBurns) — open to consulting on MISMO / UAD / UCD integrations
 
-Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML, including older MISMO 3.0–3.5 appraisal responses, in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
+Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML, including older MISMO 3.3–3.5 appraisal responses, in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
 
 `uad.js` is the sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js). It is built for the transition window: UAD 3.6 has been required since **November 2, 2026**, and UAD 2.6 retires **June 28, 2027**.
 
@@ -12,7 +12,7 @@ Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML, including older
 
 Version 1.0.0. All roadmap phases are complete: the canonical model, both
 parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D,
-the anonymized testbed, and the live demo. MISMO 3.0–3.5 appraisal responses
+the anonymized testbed, and the live demo. MISMO 3.3–3.5 appraisal responses
 are a post-v1.0 addition and upgrade to UAD 3.6. Open items are listed in
 `TODO.md` under "Pending items".
 
@@ -37,7 +37,7 @@ npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
 npm run dev     # local copy of the demo page
 ```
 
-`npm test` runs nine suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the 2.6 forms, older MISMO 3.0–3.5 appraisal responses, and the real-world regression guards.
+`npm test` runs nine suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the 2.6 forms, older MISMO 3.3–3.5 appraisal responses, and the real-world regression guards.
 
 ## For AI coding agents
 
@@ -102,7 +102,7 @@ import { detectUadFormat } from 'uad.js';
 detectUadFormat(xmlString); // '3.6' | '3.5'..'3.0' | '2.6' | 'custom' | 'unknown'
 ```
 
-### Older MISMO 3.0–3.5
+### Older MISMO 3.3–3.5
 
 A MISMO 3.3–3.5 `MESSAGE` that contains an appraisal `VALUATION_RESPONSE` is
 detected as its exact version, for example `3.4`. The 3.0–3.2 schemas do not
@@ -113,6 +113,11 @@ and 3.6 are read with path fallbacks; anything still unmapped stays in
 `unmappedFields` and is restored on 3.6 output. A 3.x message without an
 appraisal response stays unsupported. 3.6-only fields may be blank after the
 upgrade.
+
+The synthetic fixtures cover the three real older appraisal layouts: a 3.3
+small income property with a rent schedule (Form 1025), a 3.4 single family
+home (Form 1004), and a 3.5 manufactured home (Form 1004C). Each one upgrades
+to 3.6 and converts to its matching 2.6 form.
 
 ### Detect the 2.6 form
 
@@ -266,11 +271,11 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
 | Appraisal update / completion | yes (document type + blocks) | yes (1004D update and completion; blocks, defects and skipped approaches) |
 | 2.6 form adapters | URAR, AppraisalUpdate, CompletionReport | 1004, 1073, 1025, 1004C, 1004MC, 1004D |
-| MISMO 3.0–3.5 appraisal input | upgrades on parse | converts through the 3.6 model |
+| MISMO 3.3–3.5 appraisal input | upgrades on parse | converts through the 3.6 model |
 
 Known gaps:
 
-- A MISMO 3.0–3.5 upgrade starts from an older schema. Fields that only exist in
+- A MISMO 3.3–3.5 upgrade starts from an older schema. Fields that only exist in
   3.6 (for example newer UAD codes or containers) are blank until they are
   filled in.
 - A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output, because
@@ -344,7 +349,7 @@ parses and converts, so it is safe to use for local checks. Do not commit it.
 - `llms.txt` — short pointer file for LLM tools.
 - `TODO.md` — the live plan and known gaps.
 - `HISTORY.md` — the build log and hard-won MISMO path insights.
-- `fixtures/synthetic/` — 100% synthetic UAD 2.6 and 3.6 files.
+- `fixtures/synthetic/` — 100% synthetic UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 files.
 
 ## License
 

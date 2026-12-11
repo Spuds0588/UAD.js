@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAD.js — Convert UAD 2.6, 3.6 and MISMO 3.0–3.5 Appraisal XML</title>
-  <meta name="description" content="Open-source JavaScript library to parse, compose and convert UAD 2.6 and 3.6 appraisal XML, including older MISMO 3.0–3.5 files, in browsers, Web Workers and Node.js. MIT, runs locally, no server." />
+  <title>UAD.js — Convert UAD 2.6, 3.6 and MISMO 3.3–3.5 Appraisal XML</title>
+  <meta name="description" content="Open-source JavaScript library to parse, compose and convert UAD 2.6 and 3.6 appraisal XML, including older MISMO 3.3–3.5 files, in browsers, Web Workers and Node.js. MIT, runs locally, no server." />
   <meta name="keywords" content="UAD XML, UAD 3.6, UAD 2.6, convert appraisal XML, URAR, MISMO, appraisal XML, JavaScript XML parser, Form 1004, Form 1004D, web worker, Node.js" />
   <meta name="author" content="Corey Burns (Spuds0588)" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
@@ -466,7 +466,7 @@ self.onmessage = (event) =&gt; {
       setProgress(25, 'Detecting format');
       const source = UadJS.detectUadFormat(text);
       if (source !== '2.6' && source !== '3.6' && !/^3\.[0-5]$/.test(source)) {
-        throw new Error('This file is not UAD 2.6, UAD 3.6 or a MISMO 3.0–3.5 appraisal response. Supported: 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D, 3.6 URAR, update and completion reports, and MISMO 3.0–3.5 appraisal responses.');
+        throw new Error('This file is not UAD 2.6, UAD 3.6 or a MISMO 3.3–3.5 appraisal response. Supported: 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D, 3.6 URAR, update and completion reports, and MISMO 3.3–3.5 appraisal responses.');
       }
       logLine('ok', `[detect] UAD ${source}`);
       await paint();

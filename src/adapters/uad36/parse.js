@@ -522,7 +522,9 @@ export function parseUad36(xml, options = {}) {
           );
           const leaseTerm = read(unit, 'PROPERTY_UNIT_DETAIL/LeaseTerm', consumed);
           const label = read(unit, 'PROPERTY_UNIT_DETAIL/UnitIdentifier', consumed);
-          if (monthlyRent !== null || leaseTerm || label) {
+          // A unit label alone is not a rent row. Older files put a unit
+          // identifier on the only dwelling, including a manufactured home.
+          if (monthlyRent !== null || leaseTerm) {
             data.subject.rentSchedule.push({ unit: label, monthlyRent, leaseTerm });
           }
         }

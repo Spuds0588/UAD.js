@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns="http://mismo.org/residential/2009/schemas"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  MISMOReferenceModelIdentifier="3.3.0.B299">
+  <DEAL_SETS>
+    <DEAL_SET>
+      <DEALS>
+        <DEAL>
+          <SERVICES>
+            <SERVICE>
+              <VALUATION>
+                <VALUATION_RESPONSE>
+                  <PARTIES>
+                    <PARTY>
+                      <LEGAL_ENTITY>
+                        <LEGAL_ENTITY_DETAIL>
+                          <FullName>Synthetic Lender LLC</FullName>
+                        </LEGAL_ENTITY_DETAIL>
+                      </LEGAL_ENTITY>
+                      <ROLES>
+                        <ROLE>
+                          <ROLE_DETAIL>
+                            <PartyRoleType>Lender</PartyRoleType>
+                          </ROLE_DETAIL>
+                        </ROLE>
+                      </ROLES>
+                    </PARTY>
+                    <PARTY>
+                      <INDIVIDUAL>
+                        <NAME>
+                          <FullName>Dana Appraiser</FullName>
+                        </NAME>
+                      </INDIVIDUAL>
+                      <ROLES>
+                        <ROLE>
+                          <ROLE_DETAIL>
+                            <PartyRoleType>Appraiser</PartyRoleType>
+                          </ROLE_DETAIL>
+                        </ROLE>
+                      </ROLES>
+                      <LICENSES>
+                        <LICENSE>
+                          <LICENSE_DETAIL>
+                            <LicenseIdentifier>CR-330022</LicenseIdentifier>
+                            <LicenseIssuingAuthorityStateCode>VA</LicenseIssuingAuthorityStateCode>
+                          </LICENSE_DETAIL>
+                        </LICENSE>
+                      </LICENSES>
+                    </PARTY>
+                  </PARTIES>
+                  <PROPERTIES>
+                    <PROPERTY ValuationUseType="SubjectProperty">
+                      <ADDRESS>
+                        <AddressLineText>456 Rental Row</AddressLineText>
+                        <CityName>Exampleville</CityName>
+                        <StateCode>VA</StateCode>
+                        <PostalCode>22002</PostalCode>
+                        <CountyName>Example</CountyName>
+                      </ADDRESS>
+                      <SALES_CONTRACTS>
+                        <SALES_CONTRACT>
+                          <SALES_CONTRACT_DETAIL>
+                            <SalesContractAmount>615000</SalesContractAmount>
+                            <SalesContractDate>2026-01-15</SalesContractDate>
+                            <ArmsLengthIndicator>true</ArmsLengthIndicator>
+                          </SALES_CONTRACT_DETAIL>
+                        </SALES_CONTRACT>
+                      </SALES_CONTRACTS>
+                      <NEIGHBORHOOD>
+                        <NEIGHBORHOOD_DETAIL>
+                          <NeighborhoodName>Example Rental District</NeighborhoodName>
+                        </NEIGHBORHOOD_DETAIL>
+                      </NEIGHBORHOOD>
+                      <SITE>
+                        <SITE_SIZE_LAYOUT>
+                          <LotSizeAreaNumber UnitOfMeasureType="SquareFeet">6000</LotSizeAreaNumber>
+                        </SITE_SIZE_LAYOUT>
+                        <SITE_ZONING>
+                          <SITE_ZONING_DETAIL>
+                            <SiteZoningClassificationIdentifier>R3</SiteZoningClassificationIdentifier>
+                            <SiteZoningComplianceType>Legal</SiteZoningComplianceType>
+                          </SITE_ZONING_DETAIL>
+                        </SITE_ZONING>
+                      </SITE>
+                      <PROPERTY_DETAIL>
+                        <PropertyUnitCount>3</PropertyUnitCount>
+                        <PropertyStructureBuiltYear>1974</PropertyStructureBuiltYear>
+                        <GrossLivingAreaSquareFeetNumber>2400</GrossLivingAreaSquareFeetNumber>
+                        <PropertyConditionDescription>Average condition for age.</PropertyConditionDescription>
+                      </PROPERTY_DETAIL>
+                      <PROPERTY_UNITS>
+                        <PROPERTY_UNIT>
+                          <PROPERTY_UNIT_DETAIL>
+                            <BedroomCount>2</BedroomCount>
+                            <BathroomNumber>1</BathroomNumber>
+                            <TotalRoomCount>5</TotalRoomCount>
+                            <UnitIdentifier>Unit A</UnitIdentifier>
+                            <MonthlyRentAmount>1850</MonthlyRentAmount>
+                            <LeaseTerm>12 months</LeaseTerm>
+                          </PROPERTY_UNIT_DETAIL>
+                        </PROPERTY_UNIT>
+                        <PROPERTY_UNIT>
+                          <PROPERTY_UNIT_DETAIL>
+                            <BedroomCount>2</BedroomCount>
+                            <BathroomNumber>1</BathroomNumber>
+                            <TotalRoomCount>5</TotalRoomCount>
+                            <UnitIdentifier>Unit B</UnitIdentifier>
+                            <MonthlyRentAmount>1750</MonthlyRentAmount>
+                            <LeaseTerm>12 months</LeaseTerm>
+                          </PROPERTY_UNIT_DETAIL>
+                        </PROPERTY_UNIT>
+                        <PROPERTY_UNIT>
+                          <PROPERTY_UNIT_DETAIL>
+                            <BedroomCount>2</BedroomCount>
+                            <BathroomNumber>1</BathroomNumber>
+                            <TotalRoomCount>5</TotalRoomCount>
+                            <UnitIdentifier>Unit C</UnitIdentifier>
+                            <MonthlyRentAmount>1650</MonthlyRentAmount>
+                            <LeaseTerm>12 months</LeaseTerm>
+                          </PROPERTY_UNIT_DETAIL>
+                        </PROPERTY_UNIT>
+                      </PROPERTY_UNITS>
+                      <IMPROVEMENT>
+                        <STRUCTURE>
+                          <STRUCTURE_ANALYSES>
+                            <STRUCTURE_ANALYSIS>
+                              <STRUCTURE_ANALYSIS_DETAIL>
+                                <OverallConditionRatingIdentifier>C4</OverallConditionRatingIdentifier>
+                                <OverallQualityRatingIdentifier>Q4</OverallQualityRatingIdentifier>
+                              </STRUCTURE_ANALYSIS_DETAIL>
+                            </STRUCTURE_ANALYSIS>
+                          </STRUCTURE_ANALYSES>
+                        </STRUCTURE>
+                      </IMPROVEMENT>
+                      <REPAIR>
+                        <REPAIR_ITEMS>
+                          <REPAIR_ITEM>
+                            <RepairItemDescription>Replace roof shingles</RepairItemDescription>
+                            <RepairItemCostAmount>8500</RepairItemCostAmount>
+                          </REPAIR_ITEM>
+                        </REPAIR_ITEMS>
+                      </REPAIR>
+                    </PROPERTY>
+                    <PROPERTY ValuationUseType="SalesComparable">
+                      <ADDRESS>
+                        <AddressLineText>12 Rental Row</AddressLineText>
+                        <CityName>Exampleville</CityName>
+                        <StateCode>VA</StateCode>
+                        <PostalCode>22002</PostalCode>
+                      </ADDRESS>
+                      <PROPERTY_DETAIL>
+                        <PropertyStructureBuiltYear>1978</PropertyStructureBuiltYear>
+                        <GrossLivingAreaSquareFeetNumber>2350</GrossLivingAreaSquareFeetNumber>
+                      </PROPERTY_DETAIL>
+                      <SALES_HISTORIES>
+                        <SALES_HISTORY>
+                          <OwnershipTransferTransactionAmount>598000</OwnershipTransferTransactionAmount>
+                          <OwnershipTransferDate>2025-12-02</OwnershipTransferDate>
+                          <OwnershipTransferTransactionType>Sale</OwnershipTransferTransactionType>
+                        </SALES_HISTORY>
+                      </SALES_HISTORIES>
+                      <COMPARABLE>
+                        <COMPARABLE_DETAIL>
+                          <ComparableIdentifier>1</ComparableIdentifier>
+                          <SalePriceTotalAdjustmentAmount>14000</SalePriceTotalAdjustmentAmount>
+                          <AdjustedSalesPriceAmount>612000</AdjustedSalesPriceAmount>
+                        </COMPARABLE_DETAIL>
+                      </COMPARABLE>
+                    </PROPERTY>
+                    <PROPERTY ValuationUseType="SalesComparable">
+                      <ADDRESS>
+                        <AddressLineText>31 Income Ave</AddressLineText>
+                        <CityName>Exampleville</CityName>
+                        <StateCode>VA</StateCode>
+                        <PostalCode>22004</PostalCode>
+                      </ADDRESS>
+                      <PROPERTY_DETAIL>
+                        <PropertyStructureBuiltYear>1981</PropertyStructureBuiltYear>
+                        <GrossLivingAreaSquareFeetNumber>2500</GrossLivingAreaSquareFeetNumber>
+                      </PROPERTY_DETAIL>
+                      <SALES_HISTORIES>
+                        <SALES_HISTORY>
+                          <OwnershipTransferTransactionAmount>625000</OwnershipTransferTransactionAmount>
+                          <OwnershipTransferDate>2026-01-08</OwnershipTransferDate>
+                          <OwnershipTransferTransactionType>Sale</OwnershipTransferTransactionType>
+                        </SALES_HISTORY>
+                      </SALES_HISTORIES>
+                      <COMPARABLE>
+                        <COMPARABLE_DETAIL>
+                          <ComparableIdentifier>2</ComparableIdentifier>
+                          <SalePriceTotalAdjustmentAmount>-9000</SalePriceTotalAdjustmentAmount>
+                          <AdjustedSalesPriceAmount>616000</AdjustedSalesPriceAmount>
+                        </COMPARABLE_DETAIL>
+                      </COMPARABLE>
+                    </PROPERTY>
+                  </PROPERTIES>
+                  <VALUATION_REPORT>
+                    <VALUATION_REPORT_DETAIL>
+                      <AppraisalReportEffectiveDate>2026-02-05</AppraisalReportEffectiveDate>
+                      <AppraiserFileIdentifier>SYN-33-1025</AppraiserFileIdentifier>
+                    </VALUATION_REPORT_DETAIL>
+                    <APPROACH_TO_VALUE>
+                      <SALES_COMPARISON_APPROACH>
+                        <SalesComparisonCommentDescription>Two similar three-unit sales support the value.</SalesComparisonCommentDescription>
+                        <ValueIndicatedBySalesComparisonAmount>612000</ValueIndicatedBySalesComparisonAmount>
+                      </SALES_COMPARISON_APPROACH>
+                    </APPROACH_TO_VALUE>
+                    <VALUATION_RECONCILIATION>
+                      <VALUATION_RECONCILIATION_DETAIL>
+                        <OpinionOfValueAmount>612000</OpinionOfValueAmount>
+                        <ValuationReconciliationSummaryCommentDescription>Rental income supports the value.</ValuationReconciliationSummaryCommentDescription>
+                      </VALUATION_RECONCILIATION_DETAIL>
+                    </VALUATION_RECONCILIATION>
+                  </VALUATION_REPORT>
+                </VALUATION_RESPONSE>
+              </VALUATION>
+            </SERVICE>
+          </SERVICES>
+        </DEAL>
+      </DEALS>
+    </DEAL_SET>
+  </DEAL_SETS>
+</MESSAGE>

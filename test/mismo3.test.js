@@ -16,6 +16,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const readFixture = (name) => readFileSync(join(HERE, '..', 'fixtures', 'synthetic', name), 'utf8');
 const QUIET = { silent: true };
 const XML = readFixture('uad34-urar-basic.xml');
+const XML_33 = readFixture('uad33-1025-basic.xml');
+const XML_35 = readFixture('uad35-1004c-basic.xml');
 
 test('a MISMO 3.4 appraisal response is detected and parsed', () => {
   assert.equal(detectUadFormat(XML), '3.4');
@@ -69,6 +71,86 @@ test('a MISMO 3.4 appraisal response is detected and parsed', () => {
   assert.ok(legacyOnly, 'the 3.4-only field is captured');
   assert.equal(legacyOnly.value, 'Well maintained.');
   assert.equal(legacyOnly.format, '3.4');
+});
+
+test('a MISMO 3.3 small income property response keeps its units and rents', () => {
+  assert.equal(detectUadFormat(XML_33), '3.3');
+  const parsed = parseUad(XML_33, QUIET);
+
+  assert.equal(parsed.sourceFormat, '3.3');
+  assert.equal(parsed.data.subject.unitCount, 3);
+  assert.deepEqual(parsed.data.subject.rentSchedule, [
+    { unit: 'Unit A', monthlyRent: 1850, leaseTerm: '12 months' },
+    { unit: 'Unit B', monthlyRent: 1750, leaseTerm: '12 months' },
+    { unit: 'Unit C', monthlyRent: 1650, leaseTerm: '12 months' }
+  ]);
+  assert.equal(parsed.data.assignment.contract.salePrice, 615000);
+  assert.equal(parsed.data.site.areaSqFt, 6000);
+  assert.equal(parsed.data.improvements.structures[0].yearBuilt, 1974);
+  assert.equal(parsed.data.improvements.structures[0].glaSqFt, 2400);
+  assert.equal(parsed.data.improvements.structures[0].conditionRating, 'C4');
+  assert.equal(parsed.data.improvements.structures[0].defects[0].costToRepair, 8500);
+  assert.equal(parsed.data.salesComparison.comparables[1].adjustedSalePrice, 616000);
+  assert.equal(parsed.data.reconciliation.indicatedValue, 612000);
+  assert.equal(parsed.data.metadata.effectiveDate, '2026-02-05');
+
+  const up = convertUad(XML_33, { target: '3.6', ...QUIET });
+  assert.equal(up.report.dropped.length, 0);
+  const again = parseUad(up.xml, QUIET);
+  assert.equal(again.data.subject.unitCount, 3);
+  assert.deepEqual(again.data.subject.rentSchedule, parsed.data.subject.rentSchedule);
+  assert.equal(again.data.reconciliation.indicatedValue, 612000);
+
+  // A three-unit source selects UAD 2.6 Form 1025, including its rent schedule.
+  const down = convertUad(XML_33, { target: '2.6', ...QUIET });
+  assert.equal(down.report.formType, '1025');
+  assert.match(down.xml, /AppraisalFormType="FNM1025"/);
+  assert.match(down.xml, /_UnitCount="3"/);
+  assert.match(down.xml, /_MonthlyRentAmount="1850"/);
+
+  const back = parseUad(down.xml, QUIET);
+  assert.equal(back.formType, '1025');
+  assert.equal(back.data.subject.unitCount, 3);
+  assert.deepEqual(back.data.subject.rentSchedule, parsed.data.subject.rentSchedule);
+});
+
+test('a MISMO 3.5 manufactured-home response converts to Form 1004C', () => {
+  assert.equal(detectUadFormat(XML_35), '3.5');
+  const parsed = parseUad(XML_35, QUIET);
+
+  assert.equal(parsed.sourceFormat, '3.5');
+  assert.equal(parsed.data.subject.propertyType, 'ManufacturedHome');
+  assert.deepEqual(parsed.data.subject.manufactured, {
+    hudTag: 'HUD-VA-350033',
+    serialNumber: 'SN-350033',
+    titleNumber: 'VA-350033',
+    foundationType: 'Permanent'
+  });
+  // 0.25 acres is written as square feet in the model.
+  assert.equal(parsed.data.site.areaSqFt, 10890);
+  assert.equal(parsed.data.improvements.structures[0].glaSqFt, 1456);
+  assert.equal(parsed.data.improvements.structures[0].conditionRating, 'C2');
+  assert.equal(parsed.data.improvements.structures[0].qualityRating, 'Q3');
+  assert.equal(parsed.data.reconciliation.indicatedValue, 158000);
+  assert.equal(parsed.data.metadata.effectiveDate, '2026-04-02');
+
+  const up = convertUad(XML_35, { target: '3.6', ...QUIET });
+  assert.equal(up.report.dropped.length, 0);
+  assert.match(up.xml, /PriorSaleCommentDescription/);
+  const again = parseUad(up.xml, QUIET);
+  assert.deepEqual(again.data.subject.manufactured, parsed.data.subject.manufactured);
+  assert.equal(again.data.subject.propertyType, 'ManufacturedHome');
+  assert.equal(again.data.reconciliation.indicatedValue, 158000);
+
+  // A manufactured home selects UAD 2.6 Form 1004C and keeps its HUD data.
+  const down = convertUad(XML_35, { target: '2.6', ...QUIET });
+  assert.equal(down.report.formType, '1004C');
+  assert.match(down.xml, /AppraisalFormType="FNM1004C"/);
+  assert.match(down.xml, /_HUDTagIdentifier="HUD-VA-350033"/);
+
+  const back = parseUad(down.xml, QUIET);
+  assert.equal(back.formType, '1004C');
+  assert.deepEqual(back.data.subject.manufactured, parsed.data.subject.manufactured);
 });
 
 test('MISMO 3.0 and 3.5 appraisal responses keep their exact version', () => {

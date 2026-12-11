@@ -51,7 +51,7 @@ function expectedFor(source, rel) {
 
 function reasonFor(source, rel) {
   if (source.id === '247apps-uad-mismo' && rel.endsWith('xml_v3.4_2019.xml')) {
-    return 'MISMO 3.4 loan-application sample with no VALUATION_RESPONSE; MISMO 3.0-3.5 support covers appraisal responses only.';
+    return 'MISMO 3.4 loan-application sample with no VALUATION_RESPONSE; MISMO 3.3-3.5 support covers appraisal responses only.';
   }
   if (source.id === 'mismo-va-1805') {
     return 'MISMO 3.6 VA Form 26-1805 sample; parses and round-trips, but is not a UAD URAR.';

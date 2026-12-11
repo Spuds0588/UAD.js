@@ -3,6 +3,31 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Synthetic 3.3 and 3.5 appraisal packets
+
+Added two committed synthetic older files so the 3.x support is tested on more
+than one layout and more than one property type:
+
+- `uad33-1025-basic.xml` is a MISMO 3.3 three-unit small income property with
+  three rents and a roof repair. It uses the 3.3 layout: the opinion of value
+  and the report effective date are in different blocks from 3.4, and the
+  property units sit directly under `PROPERTY`.
+- `uad35-1004c-basic.xml` is a MISMO 3.5 manufactured home. The HUD tag,
+  serial number, title number and foundation are under `PROPERTY`, the lot is
+  0.25 acres, and a `VALUATION_ANALYSES` block sits inside `VALUATION_REPORT`.
+
+With the existing 3.4 fixture, the three files cover the real older appraisal
+layouts and all three non-URAR 2.6 forms: 3.3 to Form 1025, 3.4 to Form 1004,
+and 3.5 to Form 1004C. Each file also upgrades to UAD 3.6 and parses back.
+
+The 3.5 file found one defect. The parser made a rent-schedule row from the
+unit label alone, so a manufactured home with one unit called "Main" gained a
+rent row with no rent. That row then spilled to the 1004C addendum. The parser
+now adds a rent row only when a monthly rent or a lease term exists.
+
+Verified: `npm test` 60 pass, 0 fail. `npm run build` clean. The local 3.x
+testbed is unchanged and still passes.
+
 ## 2026-12-11 — Local MISMO 3.x testbed
 
 Built a gitignored 3.x set under `fixtures/private/mismo3`. It holds 3.3 and 3.5

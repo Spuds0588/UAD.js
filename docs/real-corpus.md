@@ -36,7 +36,7 @@ completion blocks. The completion report defects from multiple
 
 The one unsupported file is documented, not skipped:
 
-- `xml_v3.4_2019.xml` — MISMO 3.4 loan-application sample. MISMO 3.0–3.5 support
+- `xml_v3.4_2019.xml` — MISMO 3.4 loan-application sample. MISMO 3.3–3.5 support
   covers appraisal responses with a `VALUATION_RESPONSE`, not loan applications.
 
 The MISMO VA Form 26-1805 file passes parse and round trip, but it is not a

@@ -185,7 +185,9 @@ Phase 6.
   reconciliation summaries and direct approach fields).
 - [x] 2026-12-11 — Upgrade to UAD 3.6 and convert to UAD 2.6, restoring 3.x
   unmapped fields on 3.6 output and spilling them on 2.6 output.
-- [x] 2026-12-11 — Synthetic 3.4 fixture and five tests; 56 tests green.
+- [x] 2026-12-11 — Synthetic 3.3, 3.4 and 3.5 fixtures. They cover a small
+  income property (Form 1025), a single family home (Form 1004) and a
+  manufactured home (Form 1004C); eight tests; 60 tests green.
 
 ## Pending items (not done)
 

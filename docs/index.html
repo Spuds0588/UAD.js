@@ -302,7 +302,7 @@ console.log(report.message);
       <ul>
         <li><strong>Loss is reported, never silent.</strong> Each call returns dropped, combined and missing fields plus a one-line message.</li>
         <li><strong>Addendum spillover is on by default.</strong> ADUs, extra structures, defects, commentary and unmapped fields that 2.6 cannot hold are appended to the 1004 Additional Features comment.</li>
-        <li><strong>Unknown fields are kept.</strong> Both parsers capture unmapped leaves with a rebuildable path, and the composer restores them. This includes fields that moved between MISMO 3.0–3.5 and 3.6.</li>
+        <li><strong>Unknown fields are kept.</strong> Both parsers capture unmapped leaves with a rebuildable path, and the composer restores them. This includes fields that moved between MISMO 3.3–3.5 and 3.6.</li>
         <li><strong>Update and completion reports.</strong> UAD 3.6 update and completion reports and UAD 2.6 Form 1004D parse and compose with their narratives, defects and skipped approach sections.</li>
         <li><strong>Attachments stay opaque.</strong> Base64 payloads move into <code>attachments[]</code> and back, untouched.</li>
         <li><strong>Web Worker and Node safe.</strong> No DOM APIs and no Node built-ins in <code>src/</code>. A test scans the source to enforce it.</li>
@@ -334,9 +334,14 @@ console.log(report.message);
           <tr><td>Embedded Base64 documents</td><td class="yes">Yes</td><td class="yes">Yes (REPORT/EMBEDDED_FILE)</td></tr>
           <tr><td>Appraisal update and completion</td><td class="yes">Yes (document type + blocks)</td><td class="yes">1004D update and completion</td></tr>
           <tr><td>2.6 form adapters</td><td class="yes">URAR, update, completion</td><td class="yes">1004, 1073, 1025, 1004C, 1004MC, 1004D</td></tr>
-          <tr><td>MISMO 3.0–3.5 appraisal input</td><td class="yes">Upgrades on parse</td><td class="yes">Through the 3.6 model</td></tr>
+          <tr><td>MISMO 3.3–3.5 appraisal input</td><td class="yes">Upgrades on parse</td><td class="yes">Through the 3.6 model</td></tr>
         </tbody>
       </table>
+      <p class="note" style="margin-top:16px">
+        Synthetic older files cover MISMO 3.3 (small income property, Form 1025), 3.4
+        (single family, Form 1004) and 3.5 (manufactured home, Form 1004C). Each one upgrades
+        to UAD 3.6 and converts to its matching UAD 2.6 form.
+      </p>
       <p class="note" style="margin-top:16px">
         Known gaps: a 2.6 to 3.6 conversion cannot embed the document in the 3.6 output, because
         UAD 3.6 delivers documents as separate files. The payload stays in
@@ -367,7 +372,7 @@ console.log(report.message);
       </details>
       <details>
         <summary>Which appraisal forms are supported?</summary>
-        <p>UAD 3.6 URAR, appraisal update and completion reports. UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D update and completion reports. Other forms are out of scope.</p>
+        <p>UAD 3.6 URAR, appraisal update and completion reports. UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D update and completion reports. MISMO 3.3–3.5 appraisal responses upgrade to UAD 3.6; the 3.0–3.2 schemas do not define a valuation response. Other forms are out of scope.</p>
       </details>
       <details>
         <summary>Can I use uad.js in a Web Worker?</summary>
