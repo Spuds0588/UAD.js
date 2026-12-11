@@ -178,8 +178,8 @@ enums (`Over75Percent`, `MM/YY` dates, `2.1` bathrooms) at the format edge.
 
 Version 0.2.0 adds the property-type, condo, manufactured-home, rent-schedule,
 market-trend and primary grid-column fields to the model. The 3.6 adapter maps
-them (Phase 5.2). The 2.6 adapter spills them to the addendum until Phase 5.3
-maps the ones the 1004 grid can hold.
+them (Phase 5.2). The 2.6 adapter maps the ones a Form 1004 can hold (Phase
+5.3) and spills the rest to the addendum.
 
 ## The TranslationReport
 
@@ -209,9 +209,9 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Contract price/date/arms length | yes | yes |
 | Parties, appraiser license | yes | yes |
 | Site, zoning, neighborhood | yes | yes |
-| Property type, units, condo/HOA, manufactured | yes | spills to addendum |
+| Property type, units, condo/HOA, manufactured | yes | type + condo/HOA; units and manufactured spill |
 | Rent schedule (2-4 unit) | yes | spills to addendum |
-| Primary comparable grid columns | yes | spills to addendum |
+| Primary comparable grid columns | yes | yes |
 | Improvements, GLA, rooms, baths | yes (multi-structure) | first structure |
 | ADU structures | yes | spills to addendum |
 | Defects + repair cost | yes | spills to addendum |
@@ -232,16 +232,21 @@ Known gaps:
   does not name are not carried. This is stated in `report.notes`.
 - A 2.6 sale date is `MM/YY`, so the model keeps `YYYY-MM` and the day is lost.
 - Only Form 1004 is supported for 2.6 output in v1.0. 3.6 output covers the URAR.
-- `neighborhood.marketTrend` is model-only: the URAR does not carry the 1004MC
-  market-trend block. It is Phase 6 work.
-- Comparable `dataSource` and `verificationSource` are not mapped: MISMO 3.6
-  links them through `DATA_SOURCE` relationships, which the v1 model does not
+- `neighborhood.marketTrend` is model-only: neither the URAR nor the 1004
+  carries the 1004MC market-trend block. It is Phase 6 work.
+- Comparable `dataSource` and `verificationSource` are not mapped: both formats
+  link them through `DATA_SOURCE` relationships, which the v1 model does not
   carry.
+- A 2.6 output spills `subject.unitCount` (the 1004 is a one-unit form),
+  `subject.manufactured.*` (1004C), `subject.rentSchedule.*` (1025/1007), and
+  `subject.propertyType` when it is `MultiFamily`.
 - Some 3.6 paths are best-effort and need a vendor file to confirm:
   `PROPERTY_DETAIL/PropertyType`, `PropertyUnitCount`, the PROJECT HOA fields,
   the MANUFACTURED_HOME fields, the rent schedule, and comparable
   garage/basement/location. A value at a different path is still captured as an
-  unmapped field, so it is not lost.
+  unmapped field, so it is not lost. The 2.6 sale type, view and location paths
+  are confirmed from the UAD 2.6 specification; the other 2.6 grid attributes
+  are best-effort.
 
 No compliance validation is performed. `uad.js` reports structural
 differences; it never rejects a valid appraisal edit with GSE business rules.

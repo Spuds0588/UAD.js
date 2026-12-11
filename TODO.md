@@ -94,8 +94,17 @@ where the doc puts them.
 
 ### 5.3 2.6 Form 1004 mapping expansion
 
-- [ ] Map the new fields that Form 1004 can hold; spill the rest to the addendum.
-- [ ] Spillover and round-trip tests.
+- [x] 2026-12-11 — Map property type, project/condo data, and the primary grid
+  columns (sale type, bedrooms, bathrooms, year built, lot size, garage,
+  finished basement, view, location) from the 1004.
+- [x] 2026-12-11 — Composer writes them back; 2.6 -> model -> 2.6 round-trip
+  test added.
+- [x] 2026-12-11 — Spill group shrunk to what a 1004 cannot hold.
+- [ ] Still spilled: `subject.unitCount` (the 1004 is a one-unit form),
+  `subject.manufactured.*` (1004C), `subject.rentSchedule.*` (1025/1007),
+  `neighborhood.marketTrend.*` (1004MC), comparable `dataSource` /
+  `verificationSource` (relationship-based), and `subject.propertyType` when it
+  is `MultiFamily`.
 
 ### 5.4 Anonymized real-world testbed
 

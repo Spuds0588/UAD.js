@@ -13,8 +13,12 @@ import { formatSpilloverText } from '../../../utils/spillover.js';
 import {
   BUILT_UP_36_TO_26,
   COMPARISON_DETAIL_PATH,
+  COMPARISON_LOCATION_DETAIL_PATH,
+  COMPARISON_VIEW_DETAIL_PATH,
   FORM_1004,
   PATHS,
+  PROPERTY_TYPE_36_TO_26,
+  PROPERTY_TYPE_PATH,
   formatBathroomCount,
   isSpillOnlyStructure,
   toShortDate
@@ -119,13 +123,9 @@ function collectSpillover(data) {
     if (value !== null && value !== undefined && value !== '') phase5.push({ path, value });
   };
   const subject = data?.subject || {};
-  addPhase5('subject.propertyType', subject.propertyType);
+  // The 1004 is a one-unit form, so a multi-family property type has no field.
+  if (subject.propertyType === 'MultiFamily') addPhase5('subject.propertyType', subject.propertyType);
   addPhase5('subject.unitCount', subject.unitCount);
-  addPhase5('subject.condo.projectName', subject.condo?.projectName);
-  addPhase5('subject.condo.hoaDues', subject.condo?.hoaDues);
-  addPhase5('subject.condo.hoaPeriod', subject.condo?.hoaPeriod);
-  addPhase5('subject.condo.unitsInProject', subject.condo?.unitsInProject);
-  addPhase5('subject.condo.projectPhase', subject.condo?.projectPhase);
   addPhase5('subject.manufactured.hudTag', subject.manufactured?.hudTag);
   addPhase5('subject.manufactured.serialNumber', subject.manufactured?.serialNumber);
   addPhase5('subject.manufactured.titleNumber', subject.manufactured?.titleNumber);
@@ -144,19 +144,7 @@ function collectSpillover(data) {
     ? data.salesComparison.comparables
     : []
   ).entries()) {
-    for (const key of [
-      'saleType',
-      'dataSource',
-      'verificationSource',
-      'bedrooms',
-      'bathrooms',
-      'yearBuilt',
-      'lotSizeSqFt',
-      'garageSpaces',
-      'basementFinishedSqFt',
-      'view',
-      'location'
-    ]) {
+    for (const key of ['dataSource', 'verificationSource']) {
       addPhase5(`salesComparison.comparables[${index}].${key}`, comparable?.[key]);
     }
   }
@@ -231,6 +219,26 @@ export function composeUad26(data, options = {}) {
   writePath(ensure(root, PATHS.legalDescription), '@_TextDescription', data?.subject?.legalDescription);
   writePath(ensure(root, PATHS.parcel), '@GSEAssessorsParcelIdentifier', data?.subject?.parcelId);
 
+  const propertyType26 = PROPERTY_TYPE_36_TO_26[data?.subject?.propertyType];
+  if (propertyType26) {
+    const propertyType = ensure(root, PROPERTY_TYPE_PATH);
+    propertyType.attrs.GSE_PropertyType = propertyType26;
+    if (data.subject.propertyType === 'PUD') propertyType.attrs.GSE_PUDIndicator = 'Y';
+  }
+
+  const condo = data?.subject?.condo || {};
+  const hasCondo = [condo.projectName, condo.hoaDues, condo.hoaPeriod, condo.unitsInProject, condo.projectPhase].some(
+    (value) => value !== null && value !== undefined && value !== ''
+  );
+  if (hasCondo) {
+    const project = ensure(property, 'PROJECT');
+    writePath(project, '@_Name', condo.projectName);
+    writeNumber(project, '@_HomeownersAssociationDuesAmount', condo.hoaDues);
+    writePath(project, '@_HomeownersAssociationDuesPeriodType', condo.hoaPeriod);
+    writeNumber(project, '@_ProjectDwellingUnitCount', condo.unitsInProject);
+    writePath(project, '@_ProjectPhaseIdentifier', condo.projectPhase);
+  }
+
   const contract = ensure(root, PATHS.salesContract);
   writeNumber(contract, '@_Amount', data?.assignment?.contract?.salePrice);
   writePath(contract, '@_Date', data?.assignment?.contract?.contractDate);
@@ -293,6 +301,20 @@ export function composeUad26(data, options = {}) {
     const detail = ensure(node, COMPARISON_DETAIL_PATH);
     writePath(detail, '@GSEOverallConditionType', comparable?.condition);
     writePath(detail, '@GSEQualityOfConstructionRatingType', comparable?.quality);
+    writePath(detail, '@GSESaleType', comparable?.saleType);
+    writeNumber(detail, '@GSEBedroomCount', comparable?.bedrooms);
+    if (comparable?.bathrooms !== null && comparable?.bathrooms !== undefined && comparable.bathrooms !== '') {
+      const full = Math.floor(Number(comparable.bathrooms));
+      const half = Number(comparable.bathrooms) - full >= 0.5 ? 1 : 0;
+      writePath(detail, '@GSEFullBathroomCount', String(full));
+      if (half) writePath(detail, '@GSEHalfBathroomCount', String(half));
+    }
+    writeNumber(detail, '@GSEYearBuilt', comparable?.yearBuilt);
+    writeNumber(detail, '@GSELotSizeArea', comparable?.lotSizeSqFt);
+    writeNumber(detail, '@GSEGarageCarportCount', comparable?.garageSpaces);
+    writeNumber(detail, '@GSEBasementFinishedArea', comparable?.basementFinishedSqFt);
+    writePath(ensure(node, COMPARISON_VIEW_DETAIL_PATH), '@GSEViewType', comparable?.view);
+    writePath(ensure(node, COMPARISON_LOCATION_DETAIL_PATH), '@GSELocationType', comparable?.location);
     writePath(ensure(node, SHORT_DATE_EXTENSION), '@GSEShortDateDescription', toShortDate(comparable?.saleDate));
   });
 

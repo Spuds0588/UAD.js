@@ -83,6 +83,9 @@ README that leads with the live demo and the author links.
   no placeholder (UAD 3.6 delivers documents as separate files), so the
   composer records a `report.notes` entry and leaves the payload in
   `attachments[]`. Never drop it silently.
+- **2.6 grid containers.** Sale type lives on `COMPARISON_DETAIL`; view and
+  location have their own extension containers. Do not put them on
+  `COMPARABLE_SALE`.
 - **Values stay strings.** Money, ratings, and padded identifiers are never
   coerced to JS numbers; only true measurements become numbers in the model.
 

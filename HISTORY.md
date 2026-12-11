@@ -3,6 +3,33 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 5.3: the 1004 carries what it can hold
+
+The 2.6 parser and composer now map the 0.2.0 fields a Form 1004 can hold:
+property type, project/condo data, and the primary comparable grid columns
+(sale type, bedrooms, bathrooms, year built, lot size, garage, finished
+basement, view, location). A 2.6 -> model -> 2.6 round trip keeps them, and a
+3.6 -> 2.6 -> 3.6 round trip keeps everything a 1004 can hold.
+
+Insights:
+
+- The 2.6 sale type is `COMPARISON_DETAIL@GSESaleType`, not an attribute of
+  `COMPARABLE_SALE`. View and location have their own extension containers
+  (`COMPARISON_VIEW_DETAIL`, `COMPARISON_LOCATION_DETAIL`).
+- The 1004 is a one-unit form, so `subject.unitCount` has no field. 1004C holds
+  the manufactured-home data and 1025/1007 hold the rent schedule; both stay in
+  the spill group.
+- Comparable data sources are relationship-based in 2.6 too, so `dataSource`
+  and `verificationSource` stay unset.
+- The spill group now contains only those fields. The 3.6 spill test asserts
+  the smaller set instead of being deleted.
+- The 5.2 3.6 paths were not contradicted by this work. The 2.6 sale type, view
+  and location paths are confirmed from the UAD 2.6 specification; the other
+  2.6 grid attributes are best-effort and named in TODO.md.
+
+Tests: 33 pass (2 new: the 2.6 round trip and the 3.6 -> 2.6 -> 3.6 check).
+Build clean.
+
 ## 2026-12-11 — Phase 5.2: the URAR carries the 0.2.0 fields
 
 The 3.6 parser now reads property type, unit count, project/condo data,

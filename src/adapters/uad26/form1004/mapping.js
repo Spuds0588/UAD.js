@@ -19,6 +19,34 @@ export const FORM_1004 = {
 export const COMPARISON_DETAIL_PATH =
   'COMPARISON_DETAIL_EXTENSION/COMPARISON_DETAIL_EXTENSION_SECTION/COMPARISON_DETAIL_EXTENSION_SECTION_DATA/COMPARISON_DETAIL';
 
+/** Subject property type lives in the UAD property extension. */
+export const PROPERTY_TYPE_PATH =
+  'PROPERTY/PROPERTY_EXTENSION/PROPERTY_EXTENSION_SECTION/PROPERTY_EXTENSION_SECTION_DATA/PROPERTY_TYPE';
+
+/** Comparable view and location live in their own extension containers. */
+export const COMPARISON_VIEW_DETAIL_PATH =
+  'COMPARISON_VIEW_DETAIL_EXTENSION/COMPARISON_VIEW_DETAIL_EXTENSION_SECTION/COMPARISON_VIEW_DETAIL_EXTENSION_SECTION_DATA/COMPARISON_VIEW_DETAIL';
+export const COMPARISON_LOCATION_DETAIL_PATH =
+  'COMPARISON_LOCATION_DETAIL_EXTENSION/COMPARISON_LOCATION_DETAIL_EXTENSION_SECTION/COMPARISON_LOCATION_DETAIL_EXTENSION_SECTION_DATA/COMPARISON_LOCATION_DETAIL';
+
+/** UAD 2.6 GSE property type <-> canonical 3.6 property type. */
+export const PROPERTY_TYPE_26_TO_36 = {
+  Detached: 'SingleFamily',
+  Attached: 'SingleFamily',
+  Condominium: 'Condo',
+  Cooperative: 'Cooperative',
+  PUD: 'PUD',
+  ManufacturedHome: 'ManufacturedHome'
+};
+
+export const PROPERTY_TYPE_36_TO_26 = {
+  SingleFamily: 'Detached',
+  Condo: 'Condominium',
+  Cooperative: 'Cooperative',
+  PUD: 'PUD',
+  ManufacturedHome: 'ManufacturedHome'
+};
+
 export const PATHS = {
   report: 'REPORT',
   lender: 'PARTIES/LENDER',

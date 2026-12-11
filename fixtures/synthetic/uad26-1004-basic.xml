@@ -19,6 +19,14 @@
 		</APPRAISER>
 	</PARTIES>
 	<PROPERTY _StreetAddress="123 Synthetic Way" _City="Exampleville" _State="VA" _PostalCode="22000" _County="Example">
+		<PROPERTY_EXTENSION>
+			<PROPERTY_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+				<PROPERTY_EXTENSION_SECTION_DATA>
+					<PROPERTY_TYPE GSE_PropertyType="PUD" GSE_PUDIndicator="Y"/>
+				</PROPERTY_EXTENSION_SECTION_DATA>
+			</PROPERTY_EXTENSION_SECTION>
+		</PROPERTY_EXTENSION>
+		<PROJECT _Name="Example Commons" _HomeownersAssociationDuesAmount="275" _HomeownersAssociationDuesPeriodType="Monthly" _ProjectDwellingUnitCount="48" _ProjectPhaseIdentifier="Phase 2"/>
 		<_LEGAL_DESCRIPTION _Type="Other" _TypeOtherDescription="LongLegal" _TextDescription="Lot 4, Example Subdivision"/>
 		<_IDENTIFICATION>
 			<PROPERTY_IDENTIFICATION_EXTENSION>
@@ -52,7 +60,7 @@
 				<COMPARISON_DETAIL_EXTENSION>
 					<COMPARISON_DETAIL_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
 						<COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
-							<COMPARISON_DETAIL GSEOverallConditionType="C3" GSEQualityOfConstructionRatingType="Q4"/>
+							<COMPARISON_DETAIL GSEOverallConditionType="C3" GSEQualityOfConstructionRatingType="Q4" GSESaleType="ArmsLengthSale" GSEBedroomCount="3" GSEFullBathroomCount="2" GSEHalfBathroomCount="1" GSEYearBuilt="2003" GSELotSizeArea="6000" GSEGarageCarportCount="2" GSEBasementFinishedArea="400"/>
 						</COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
 					</COMPARISON_DETAIL_EXTENSION_SECTION>
 				</COMPARISON_DETAIL_EXTENSION>
@@ -63,6 +71,20 @@
 						</COMPARISON_DATE_EXTENSION_SECTION_DATA>
 					</COMPARISON_DATE_EXTENSION_SECTION>
 				</COMPARISON_DATE_EXTENSION>
+				<COMPARISON_VIEW_DETAIL_EXTENSION>
+					<COMPARISON_VIEW_DETAIL_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_VIEW_DETAIL_EXTENSION_SECTION_DATA>
+							<COMPARISON_VIEW_DETAIL _SequenceIdentifier="1" GSEViewType="Neutral"/>
+						</COMPARISON_VIEW_DETAIL_EXTENSION_SECTION_DATA>
+					</COMPARISON_VIEW_DETAIL_EXTENSION_SECTION>
+				</COMPARISON_VIEW_DETAIL_EXTENSION>
+				<COMPARISON_LOCATION_DETAIL_EXTENSION>
+					<COMPARISON_LOCATION_DETAIL_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+						<COMPARISON_LOCATION_DETAIL_EXTENSION_SECTION_DATA>
+							<COMPARISON_LOCATION_DETAIL GSELocationType="Neutral"/>
+						</COMPARISON_LOCATION_DETAIL_EXTENSION_SECTION_DATA>
+					</COMPARISON_LOCATION_DETAIL_EXTENSION_SECTION>
+				</COMPARISON_LOCATION_DETAIL_EXTENSION>
 			</COMPARABLE_SALE>
 			<COMPARABLE_SALE PropertySequenceIdentifier="2" PropertySalesAmount="505000" SalePriceTotalAdjustmentAmount="-12000" AdjustedSalesPriceAmount="493000">
 				<ADDRESS _StreetAddress="27 Example Pl" _City="Exampleville" _State="VA" _PostalCode="22002"/>

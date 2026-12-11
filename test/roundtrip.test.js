@@ -277,14 +277,72 @@ test('expanded 3.6 fixture round-trips the 0.2.0 fields', () => {
   assert.deepEqual(second.salesComparison.comparables[0], data.salesComparison.comparables[0]);
 });
 
-test('expanded 3.6 fields spill to the 1004 addendum instead of vanishing', () => {
+test('expanded 3.6 fields spill only what a 1004 cannot hold', () => {
   const { xml, report } = convertUad(XML_36_EXPANDED, { target: '2.6', ...QUIET });
 
   assert.equal(report.dropped.length, 0);
-  assert.ok(
-    report.combined.some((entry) => entry.note.includes('0.2.0 model')),
-    'the unmapped 0.2.0 fields are reported as a spill group'
-  );
+  const spill = report.combined.find((entry) => entry.note.includes('0.2.0 model'));
+  assert.ok(spill, 'the remaining 0.2.0 fields are reported as a spill group');
+  assert.ok(spill.sourcePaths.includes('subject.manufactured.hudTag'));
+  assert.ok(spill.sourcePaths.includes('subject.rentSchedule[0].unit'));
+  assert.ok(!spill.sourcePaths.includes('subject.condo.projectName'), 'project name is mapped');
+  assert.ok(!spill.sourcePaths.includes('salesComparison.comparables[0].bedrooms'), 'grid columns are mapped');
   assert.ok(xml.includes('HUD-VA-000123'), 'the manufactured-home tag reaches the addendum');
-  assert.ok(xml.includes('Example Commons'), 'the project name reaches the addendum');
+  assert.ok(xml.includes('_Name="Example Commons"'), 'the project name is written to the 2.6 project');
+});
+
+test('expanded 2.6 fixture round-trips the 0.2.0 fields', () => {
+  const first = parseUad(XML_26, QUIET).data;
+
+  assert.equal(first.subject.propertyType, 'PUD');
+  assert.deepEqual(first.subject.condo, {
+    projectName: 'Example Commons',
+    hoaDues: 275,
+    hoaPeriod: 'Monthly',
+    unitsInProject: 48,
+    projectPhase: 'Phase 2'
+  });
+
+  const comp = first.salesComparison.comparables[0];
+  assert.equal(comp.saleType, 'ArmsLengthSale');
+  assert.equal(comp.bedrooms, 3);
+  assert.equal(comp.bathrooms, 2.5);
+  assert.equal(comp.yearBuilt, 2003);
+  assert.equal(comp.lotSizeSqFt, 6000);
+  assert.equal(comp.garageSpaces, 2);
+  assert.equal(comp.basementFinishedSqFt, 400);
+  assert.equal(comp.view, 'Neutral');
+  assert.equal(comp.location, 'Neutral');
+
+  const { xml } = composeUad(first, { target: '2.6', ...QUIET });
+  const second = parseUad(xml, QUIET).data;
+
+  assert.equal(second.subject.propertyType, 'PUD');
+  assert.deepEqual(second.subject.condo, first.subject.condo);
+  assert.deepEqual(second.salesComparison.comparables[0], first.salesComparison.comparables[0]);
+});
+
+test('3.6 -> 2.6 -> 3.6 keeps everything a 1004 can hold', () => {
+  const first = parseUad(XML_36_EXPANDED, QUIET).data;
+  const { xml } = convertUad(XML_36_EXPANDED, { target: '2.6', ...QUIET });
+  const second = parseUad(xml, QUIET).data;
+
+  assert.equal(second.subject.propertyType, first.subject.propertyType);
+  assert.deepEqual(second.subject.condo, first.subject.condo);
+
+  const a = first.salesComparison.comparables[0];
+  const b = second.salesComparison.comparables[0];
+  for (const key of [
+    'saleType',
+    'bedrooms',
+    'bathrooms',
+    'yearBuilt',
+    'lotSizeSqFt',
+    'garageSpaces',
+    'basementFinishedSqFt',
+    'view',
+    'location'
+  ]) {
+    assert.equal(b[key], a[key], key);
+  }
 });

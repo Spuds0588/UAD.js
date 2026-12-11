@@ -55,7 +55,7 @@ export function uad36Defaults() {
       address: { street: '', unit: '', city: '', state: '', zip: '', county: '' },
       legalDescription: '',
       parcelId: '',
-      // 'SingleFamily' | 'Condo' | 'PUD' | 'MultiFamily' | 'ManufacturedHome'
+      // 'SingleFamily' | 'Condo' | 'Cooperative' | 'PUD' | 'MultiFamily' | 'ManufacturedHome'
       propertyType: '',
       unitCount: null,
       condo: { projectName: '', hoaDues: null, hoaPeriod: '', unitsInProject: null, projectPhase: '' },

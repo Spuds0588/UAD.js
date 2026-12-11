@@ -23,8 +23,12 @@ import { createLogger } from '../../../utils/logger.js';
 import {
   BUILT_UP_26_TO_36,
   COMPARISON_DETAIL_PATH,
+  COMPARISON_LOCATION_DETAIL_PATH,
+  COMPARISON_VIEW_DETAIL_PATH,
   FORM_1004,
   PATHS,
+  PROPERTY_TYPE_26_TO_36,
+  PROPERTY_TYPE_PATH,
   fromShortDate,
   parseBathroomCount
 } from './mapping.js';
@@ -144,6 +148,24 @@ export function parseUad26(xml, options = {}) {
   readRoot(`${PATHS.legalDescription}@_TypeOtherDescription`);
   data.subject.legalDescription = readRoot(`${PATHS.legalDescription}@_TextDescription`);
   data.subject.parcelId = readRoot(`${PATHS.parcel}@GSEAssessorsParcelIdentifier`);
+  const propertyType26 = readRoot(`${PROPERTY_TYPE_PATH}@GSE_PropertyType`);
+  data.subject.propertyType = PROPERTY_TYPE_26_TO_36[propertyType26] || propertyType26;
+  if (!data.subject.propertyType && readRoot(`${PROPERTY_TYPE_PATH}@GSE_PUDIndicator`) === 'Y') {
+    data.subject.propertyType = 'PUD';
+  }
+
+  const project = getChild(getChild(root, 'PROPERTY'), 'PROJECT');
+  if (project) {
+    data.subject.condo.projectName = read(project, '@_Name', consumed, consumedAttributes);
+    data.subject.condo.hoaDues = toNumber(
+      read(project, '@_HomeownersAssociationDuesAmount', consumed, consumedAttributes)
+    );
+    data.subject.condo.hoaPeriod = read(project, '@_HomeownersAssociationDuesPeriodType', consumed, consumedAttributes);
+    data.subject.condo.unitsInProject = toNumber(
+      read(project, '@_ProjectDwellingUnitCount', consumed, consumedAttributes)
+    );
+    data.subject.condo.projectPhase = read(project, '@_ProjectPhaseIdentifier', consumed, consumedAttributes);
+  }
 
   data.assignment.contract.salePrice = toNumber(readRoot(`${PATHS.salesContract}@_Amount`));
   data.assignment.contract.contractDate = readRoot(`${PATHS.salesContract}@_Date`);
@@ -197,6 +219,12 @@ export function parseUad26(xml, options = {}) {
     if (!sequence || sequence === '0') continue;
     const address = getChild(comparable, 'ADDRESS');
     if (address) consumed.add(address);
+    const fullBaths = toNumber(
+      read(comparable, `${COMPARISON_DETAIL_PATH}@GSEFullBathroomCount`, consumed, consumedAttributes)
+    );
+    const halfBaths = toNumber(
+      read(comparable, `${COMPARISON_DETAIL_PATH}@GSEHalfBathroomCount`, consumed, consumedAttributes)
+    );
     data.salesComparison.comparables.push(createComparable({
       index: Number(sequence),
       address: {
@@ -222,6 +250,25 @@ export function parseUad26(xml, options = {}) {
       quality: readFirst(comparable, qualityPaths, consumed, consumedAttributes),
       netAdjustment: toNumber(attrOf(comparable, 'SalePriceTotalAdjustmentAmount')),
       adjustedSalePrice: toNumber(attrOf(comparable, 'AdjustedSalesPriceAmount')),
+      saleType: read(comparable, `${COMPARISON_DETAIL_PATH}@GSESaleType`, consumed, consumedAttributes),
+      bedrooms: toNumber(
+        read(comparable, `${COMPARISON_DETAIL_PATH}@GSEBedroomCount`, consumed, consumedAttributes)
+      ),
+      bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
+      yearBuilt: toNumber(
+        read(comparable, `${COMPARISON_DETAIL_PATH}@GSEYearBuilt`, consumed, consumedAttributes)
+      ),
+      lotSizeSqFt: toNumber(
+        read(comparable, `${COMPARISON_DETAIL_PATH}@GSELotSizeArea`, consumed, consumedAttributes)
+      ),
+      garageSpaces: toNumber(
+        read(comparable, `${COMPARISON_DETAIL_PATH}@GSEGarageCarportCount`, consumed, consumedAttributes)
+      ),
+      basementFinishedSqFt: toNumber(
+        read(comparable, `${COMPARISON_DETAIL_PATH}@GSEBasementFinishedArea`, consumed, consumedAttributes)
+      ),
+      view: read(comparable, `${COMPARISON_VIEW_DETAIL_PATH}@GSEViewType`, consumed, consumedAttributes),
+      location: read(comparable, `${COMPARISON_LOCATION_DETAIL_PATH}@GSELocationType`, consumed, consumedAttributes),
       proximityMiles: null,
       weight: ''
     }));
