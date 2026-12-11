@@ -18,6 +18,11 @@ test guidance and issue-reporting rules, and asks it to remove or replace PII
 before it posts a synthetic reproduction. `llms.txt` points LLM tools at the
 guide, and the README links to both.
 
+Verified after the push: `npm test` 51/51, `npm run build` clean, and the
+GitHub Pages build is live with the install section, the agent section and the
+`llms.txt` file. The rendered page showed the copy prompt and the footer author
+block. The copy button wrote the prompt to the clipboard.
+
 ## 2026-12-11 — UAD 2.6 Form 1004D update and completion reports
 
 Added UAD 2.6 Form 1004D (`FNM1004D` / `FNM442`) update and completion support.
