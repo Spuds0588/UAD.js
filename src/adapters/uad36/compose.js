@@ -247,53 +247,6 @@ export function composeUad36(data, options = {}) {
     writePath(detail, 'PropertyLocationType', comparable?.location);
   });
 
-  // Comparable data sources: write the DATA_SOURCE entries and the arcs.
-  const responsePath = UAD36_ANALYSIS_PATH.replace(/\/VALUATION_ANALYSIS$/, '');
-  let relationshipIndex = 0;
-  const sourcedComparables = comparables.filter(
-    (comparable) => comparable?.dataSource || comparable?.verificationSource
-  );
-  if (sourcedComparables.length > 0) {
-    let dataSources = getChild(analysis, 'DATA_SOURCES');
-    if (!dataSources) {
-      dataSources = makeElement('DATA_SOURCES');
-      analysis.children.unshift(dataSources);
-    }
-    const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
-    let sourceIndex = 0;
-    const addSource = (comparable, index, type, suffix) => {
-      if (!type) return;
-      const label = `DATA_SOURCE_Comp${index + 1}_${suffix}`;
-      const source = ensure(dataSources, `DATA_SOURCE[${sourceIndex}]`);
-      source.attrs['xlink:label'] = label;
-      writePath(source, 'DataSourceType', type);
-      const relationship = ensure(relationships, `RELATIONSHIP[${relationshipIndex}]`);
-      relationship.attrs['xlink:arcrole'] =
-        'urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY';
-      relationship.attrs['xlink:from'] = label;
-      relationship.attrs['xlink:to'] = `PROPERTY_SALESCOMP${index + 1}`;
-      sourceIndex += 1;
-      relationshipIndex += 1;
-    };
-    comparables.forEach((comparable, index) => {
-      addSource(comparable, index, comparable?.dataSource, 'DataSource');
-      addSource(comparable, index, comparable?.verificationSource, 'Verification');
-    });
-  }
-
-  // Other relationship arcs (signatory, defect) are kept as-is.
-  const extraRelationships = Array.isArray(data?.relationships) ? data.relationships : [];
-  if (extraRelationships.length > 0) {
-    const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
-    for (const relationship of extraRelationships) {
-      const element = ensure(relationships, `RELATIONSHIP[${relationshipIndex}]`);
-      element.attrs['xlink:arcrole'] = relationship.arcrole;
-      element.attrs['xlink:from'] = relationship.from;
-      element.attrs['xlink:to'] = relationship.to;
-      relationshipIndex += 1;
-    }
-  }
-
   // Parties.
   const writeParty = (role, build) => {
     const party = makeElement('PARTY');
@@ -421,6 +374,52 @@ export function composeUad36(data, options = {}) {
     }
   }
   if (restored) addNote(report, `Restored ${restored} unmapped 3.6 field(s) at their original paths.`);
+
+  // Comparable data sources: write the DATA_SOURCE entries and the arcs after
+  // the unmapped restore, so restored paths cannot overwrite them.
+  const responsePath = UAD36_ANALYSIS_PATH.replace(/\/VALUATION_ANALYSIS$/, '');
+  const sourcedComparables = comparables.filter(
+    (comparable) => comparable?.dataSource || comparable?.verificationSource
+  );
+  if (sourcedComparables.length > 0) {
+    let dataSources = getChild(analysis, 'DATA_SOURCES');
+    if (!dataSources) {
+      dataSources = makeElement('DATA_SOURCES');
+      analysis.children.unshift(dataSources);
+    }
+    const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
+    const addSource = (comparable, index, type, suffix) => {
+      if (!type) return;
+      const label = `DATA_SOURCE_Comp${index + 1}_${suffix}`;
+      const source = makeElement('DATA_SOURCE');
+      source.attrs['xlink:label'] = label;
+      dataSources.children.push(source);
+      writePath(source, 'DataSourceType', type);
+      const relationship = makeElement('RELATIONSHIP');
+      relationship.attrs['xlink:arcrole'] =
+        'urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY';
+      relationship.attrs['xlink:from'] = label;
+      relationship.attrs['xlink:to'] = `PROPERTY_SALESCOMP${index + 1}`;
+      relationships.children.push(relationship);
+    };
+    comparables.forEach((comparable, index) => {
+      addSource(comparable, index, comparable?.dataSource, 'DataSource');
+      addSource(comparable, index, comparable?.verificationSource, 'Verification');
+    });
+  }
+
+  // Other relationship arcs (signatory, defect) are kept as-is.
+  const extraRelationships = Array.isArray(data?.relationships) ? data.relationships : [];
+  if (extraRelationships.length > 0) {
+    const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
+    for (const relationship of extraRelationships) {
+      const element = makeElement('RELATIONSHIP');
+      element.attrs['xlink:arcrole'] = relationship.arcrole;
+      element.attrs['xlink:from'] = relationship.from;
+      element.attrs['xlink:to'] = relationship.to;
+      relationships.children.push(element);
+    }
+  }
 
   if (fromOtherFormats.length && options.spilloverToAddendum !== false) {
     const text = formatSpilloverText(fromOtherFormats);

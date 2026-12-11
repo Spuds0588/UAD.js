@@ -477,7 +477,9 @@ export function parseUad36(xml, options = {}) {
     consumed.add(commentary);
     const title = childText(commentary, 'ValuationAnalysisCategoryType') || 'General Addendum';
     const text = childText(commentary, 'ValuationCommentText');
-    if (text) data.addenda.push({ title, text });
+    // Keep a commentary with no text so its position and any unmapped
+    // children (for example ValueMarketabilityImpactType) survive a round trip.
+    data.addenda.push({ title, text: text || '' });
   }
 
   // ---- unmapped capture ---------------------------------------------------

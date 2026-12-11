@@ -3,6 +3,24 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Real-world testbed: GSE Appendix D and two fixes
+
+Downloaded the current GSE Appendix D-1, D-2 and D-3 packages and added the
+15 XML files to the local, gitignored testbed. The testbed now runs 38 real
+files: 28 pass, 10 unsupported, 0 fail. The 200-document synthetic suite still
+passes 200/200.
+
+The real files found two defects, now fixed:
+
+- Comparable data-source entries were overwritten by the unmapped restore.
+  The composer now writes the derived DATA_SOURCE entries and arcs after the
+  restore and appends new elements.
+- A commentary with no text (ZoningCompliance) was dropped, so its position
+  and ValueMarketabilityImpactType changed on round trip. The parser now
+  keeps the empty commentary.
+
+Verified: 46 public tests pass, build clean.
+
 ## 2026-12-11 — Local breadth suite: 200 documents
 
 Ran a local, gitignored breadth suite of 200 generated documents. It covers
