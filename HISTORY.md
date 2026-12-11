@@ -3,6 +3,31 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 5.2: the URAR carries the 0.2.0 fields
+
+The 3.6 parser now reads property type, unit count, project/condo data,
+manufactured-home data, the rent schedule, and the primary comparable grid
+columns. The composer writes them back, so a 3.6 -> model -> 3.6 round trip
+keeps them. A new fixture, `uad36-urar-expanded.xml`, exercises every field.
+
+Insights:
+
+- MISMO 3.6 keeps comparable data sources in `DATA_SOURCE` containers linked by
+  xlink, not inside the comparable. The v1 model has no relationship data, so
+  `dataSource` and `verificationSource` stay unset and are recorded as a gap.
+- The URAR does not carry the 1004MC market-trend block, so
+  `neighborhood.marketTrend` stays model-only until Phase 6.
+- Several paths are best-effort (property type, unit count, HOA dues,
+  manufactured detail, rent schedule, garage/basement/location). If a vendor
+  file uses a different path, the value is still captured as an unmapped field
+  and restored, so the failure mode is "not mapped", never "lost".
+- The 2.6 composer now spills the new fields as one group, so a 3.6 -> 2.6
+  conversion reports them instead of dropping them silently. 5.3 maps the ones
+  the 1004 grid can hold.
+
+Tests: 31 pass (2 new: the expanded round trip and the 2.6 spill of the new
+fields). Build clean.
+
 ## 2026-12-11 — Phase 5 starts: scope lock and model expansion (0.2.0)
 
 The master dev doc gives Phase 5 only a heading ("Field Expansion & Anonymized

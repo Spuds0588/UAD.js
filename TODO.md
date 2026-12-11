@@ -80,8 +80,17 @@ where the doc puts them.
 
 ### 5.2 3.6 parse/compose expansion
 
-- [ ] Map the new fields from the URAR; composer writes them back.
-- [ ] Expanded synthetic 3.6 fixture and round-trip test.
+- [x] 2026-12-11 — Map the new fields from the URAR; composer writes them back.
+- [x] 2026-12-11 — Expanded synthetic fixture `uad36-urar-expanded.xml` and a
+  round-trip test that asserts every value survives.
+- [x] 2026-12-11 — 2.6 composer spills the new fields as one group until 5.3
+  maps the ones the 1004 grid can hold.
+- [ ] Left unset on purpose: `neighborhood.marketTrend` (the URAR has no 1004MC
+  block; Phase 6) and comparable `dataSource` / `verificationSource` (MISMO 3.6
+  links them through `DATA_SOURCE` relationships, which the v1 model lacks).
+- [ ] Best-effort paths to confirm with a vendor file: `PROPERTY_DETAIL/PropertyType`,
+  `PropertyUnitCount`, the PROJECT HOA fields, the MANUFACTURED_HOME fields,
+  the rent schedule, and comparable garage/basement/location.
 
 ### 5.3 2.6 Form 1004 mapping expansion
 

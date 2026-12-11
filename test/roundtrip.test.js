@@ -12,6 +12,7 @@ import { composeUad, convertUad, detectUadFormat, parseUad } from '../src/index.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const readFixture = (name) => readFileSync(join(HERE, '..', 'fixtures', 'synthetic', name), 'utf8');
 const XML_36 = readFixture('uad36-urar-basic.xml');
+const XML_36_EXPANDED = readFixture('uad36-urar-expanded.xml');
 const XML_26 = readFixture('uad26-1004-basic.xml');
 const QUIET = { silent: true };
 
@@ -66,7 +67,7 @@ test('parses a UAD 3.6 URAR into the canonical record', () => {
   assert.equal(data.improvements.structures[0].defects[0].severity, 'Structural');
 
   assert.equal(data.salesComparison.comparables.length, 2);
-  assert.equal(data.salesComparison.comparables[0].saleType, '');
+  assert.equal(data.salesComparison.comparables[0].saleType, 'Sale');
   assert.equal(data.salesComparison.comparables[0].view, '');
   assert.equal(data.salesComparison.comparables[0].garageSpaces, null);
   assert.equal(data.salesComparison.comparables[0].salePrice, 472500);
@@ -228,4 +229,62 @@ test('base64 payloads are extracted and rehydrated untouched', () => {
 
   const { xml } = composeUad(parsed.data, { target: '3.6', attachments: parsed.attachments, ...QUIET });
   assert.ok(xml.includes(payload), 'payload must be rehydrated into the output XML');
+});
+
+test('expanded 3.6 fixture round-trips the 0.2.0 fields', () => {
+  const first = parseUad(XML_36_EXPANDED, QUIET);
+  const data = first.data;
+
+  assert.equal(data.subject.propertyType, 'ManufacturedHome');
+  assert.equal(data.subject.unitCount, 2);
+  assert.deepEqual(data.subject.condo, {
+    projectName: 'Example Commons',
+    hoaDues: 275,
+    hoaPeriod: 'Monthly',
+    unitsInProject: 48,
+    projectPhase: 'Phase 2'
+  });
+  assert.deepEqual(data.subject.manufactured, {
+    hudTag: 'HUD-VA-000123',
+    serialNumber: 'SN-445566',
+    titleNumber: 'VA-778899',
+    foundationType: 'Permanent'
+  });
+  assert.deepEqual(data.subject.rentSchedule, [
+    { unit: 'Unit A', monthlyRent: 1450, leaseTerm: '12 months' },
+    { unit: 'Unit B', monthlyRent: 1250, leaseTerm: '12 months' }
+  ]);
+
+  const comp = data.salesComparison.comparables[0];
+  assert.equal(comp.saleType, 'Sale');
+  assert.equal(comp.bedrooms, 3);
+  assert.equal(comp.bathrooms, 2.5);
+  assert.equal(comp.yearBuilt, 2003);
+  assert.equal(comp.lotSizeSqFt, 6000);
+  assert.equal(comp.garageSpaces, 2);
+  assert.equal(comp.basementFinishedSqFt, 400);
+  assert.equal(comp.view, 'Residential');
+  assert.equal(comp.location, 'Similar');
+
+  const { xml } = composeUad(data, { target: '3.6', ...QUIET });
+  const second = parseUad(xml, QUIET).data;
+
+  assert.equal(second.subject.propertyType, 'ManufacturedHome');
+  assert.equal(second.subject.unitCount, 2);
+  assert.deepEqual(second.subject.condo, data.subject.condo);
+  assert.deepEqual(second.subject.manufactured, data.subject.manufactured);
+  assert.deepEqual(second.subject.rentSchedule, data.subject.rentSchedule);
+  assert.deepEqual(second.salesComparison.comparables[0], data.salesComparison.comparables[0]);
+});
+
+test('expanded 3.6 fields spill to the 1004 addendum instead of vanishing', () => {
+  const { xml, report } = convertUad(XML_36_EXPANDED, { target: '2.6', ...QUIET });
+
+  assert.equal(report.dropped.length, 0);
+  assert.ok(
+    report.combined.some((entry) => entry.note.includes('0.2.0 model')),
+    'the unmapped 0.2.0 fields are reported as a spill group'
+  );
+  assert.ok(xml.includes('HUD-VA-000123'), 'the manufactured-home tag reaches the addendum');
+  assert.ok(xml.includes('Example Commons'), 'the project name reaches the addendum');
 });

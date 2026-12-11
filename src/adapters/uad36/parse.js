@@ -197,6 +197,17 @@ export function parseUad36(xml, options = {}) {
     data.subject.parcelId =
       read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier', consumed) ||
       read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier', consumed);
+    data.subject.propertyType = read(subject, 'PROPERTY_DETAIL/PropertyType', consumed);
+    data.subject.unitCount = toNumber(read(subject, 'PROPERTY_DETAIL/PropertyUnitCount', consumed));
+
+    const project = getChild(subject, 'PROJECT');
+    if (project) {
+      data.subject.condo.projectName = read(project, 'PROJECT_DETAIL/ProjectName', consumed);
+      data.subject.condo.unitsInProject = toNumber(read(project, 'PROJECT_DETAIL/ProjectDwellingUnitCount', consumed));
+      data.subject.condo.hoaDues = toNumber(read(project, 'PROJECT_DETAIL/HomeownersAssociationDuesAmount', consumed));
+      data.subject.condo.hoaPeriod = read(project, 'PROJECT_DETAIL/HomeownersAssociationDuesPeriodType', consumed);
+      data.subject.condo.projectPhase = read(project, 'PROJECT_DETAIL/ProjectPhaseIdentifier', consumed);
+    }
 
     const site = getChild(subject, 'SITE');
     data.site.areaSqFt = toNumber(read(site, 'SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed));
@@ -233,6 +244,41 @@ export function parseUad36(xml, options = {}) {
         qualityRating: read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed),
         defects: []
       });
+
+      // Manufactured-home and rent-schedule data live on the primary dwelling.
+      if (data.improvements.structures.length === 1) {
+        const manufactured = getChild(improvement, 'MANUFACTURED_HOME');
+        if (manufactured) {
+          data.subject.manufactured.hudTag = read(
+            manufactured,
+            'MANUFACTURED_HOME_DETAIL/ManufacturedHomeHUDTagIdentifier',
+            consumed
+          );
+          data.subject.manufactured.serialNumber = read(
+            manufactured,
+            'MANUFACTURED_HOME_DETAIL/ManufacturedHomeSerialNumberIdentifier',
+            consumed
+          );
+          data.subject.manufactured.titleNumber = read(
+            manufactured,
+            'MANUFACTURED_HOME_DETAIL/ManufacturedHomeTitleIdentifier',
+            consumed
+          );
+          data.subject.manufactured.foundationType = read(
+            manufactured,
+            'MANUFACTURED_HOME_DETAIL/ManufacturedHomeFoundationType',
+            consumed
+          );
+        }
+        for (const unit of getChildren(getChild(improvement, 'PROPERTY_UNITS'), 'PROPERTY_UNIT')) {
+          const monthlyRent = toNumber(read(unit, 'PROPERTY_UNIT_DETAIL/MonthlyRentAmount', consumed));
+          const leaseTerm = read(unit, 'PROPERTY_UNIT_DETAIL/LeaseTerm', consumed);
+          const label = read(unit, 'PROPERTY_UNIT_DETAIL/UnitIdentifier', consumed);
+          if (monthlyRent !== null || leaseTerm || label) {
+            data.subject.rentSchedule.push({ unit: label, monthlyRent, leaseTerm });
+          }
+        }
+      }
     }
 
     const primary = data.improvements.structures[0];
@@ -267,6 +313,12 @@ export function parseUad36(xml, options = {}) {
   // ---- comparables --------------------------------------------------------
   comps.forEach((property, index) => {
     consumed.add(property);
+    const fullBaths = toNumber(
+      read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed)
+    );
+    const halfBaths = toNumber(
+      read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed)
+    );
     data.salesComparison.comparables.push(createComparable({
       index:
         toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ?? index + 1,
@@ -280,9 +332,24 @@ export function parseUad36(xml, options = {}) {
         read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionAmount', consumed)
       ),
       saleDate: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferDate', consumed),
+      saleType: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionType', consumed),
       glaSqFt: toNumber(
         read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
       ),
+      bedrooms: toNumber(read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount', consumed)),
+      bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
+      yearBuilt: toNumber(
+        read(property, 'IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)
+      ),
+      lotSizeSqFt: toNumber(read(property, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed)),
+      garageSpaces: toNumber(
+        read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/GarageCarportCount', consumed)
+      ),
+      basementFinishedSqFt: toNumber(
+        read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitFinishedBelowGradeAreaMeasure', consumed)
+      ),
+      view: read(property, 'SITE/SITE_VIEWS/SITE_VIEW/ViewType', consumed),
+      location: read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyLocationType', consumed),
       condition: read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed),
       quality: read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed),
       netAdjustment: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount', consumed)),

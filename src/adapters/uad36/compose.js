@@ -85,6 +85,22 @@ export function composeUad36(data, options = {}) {
     writePath(identification, 'ParcelIdentifier', data.subject.parcelId);
   }
 
+  writePath(subject, 'PROPERTY_DETAIL/PropertyType', data?.subject?.propertyType);
+  writeNumber(subject, 'PROPERTY_DETAIL/PropertyUnitCount', data?.subject?.unitCount);
+
+  const condo = data?.subject?.condo || {};
+  const hasCondo = [condo.projectName, condo.hoaDues, condo.hoaPeriod, condo.unitsInProject, condo.projectPhase].some(
+    (value) => value !== null && value !== undefined && value !== ''
+  );
+  if (hasCondo) {
+    const projectDetail = ensure(subject, 'PROJECT/PROJECT_DETAIL');
+    writePath(projectDetail, 'ProjectName', condo.projectName);
+    writeNumber(projectDetail, 'ProjectDwellingUnitCount', condo.unitsInProject);
+    writeNumber(projectDetail, 'HomeownersAssociationDuesAmount', condo.hoaDues);
+    writePath(projectDetail, 'HomeownersAssociationDuesPeriodType', condo.hoaPeriod);
+    writePath(projectDetail, 'ProjectPhaseIdentifier', condo.projectPhase);
+  }
+
   writeNumber(subject, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', data?.site?.areaSqFt);
   writePath(subject, 'SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier', data?.site?.zoningCode);
   writePath(subject, 'SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType', data?.site?.zoningCompliance);
@@ -126,6 +142,34 @@ export function composeUad36(data, options = {}) {
       writePath(unitDetail, 'FullBathroomCount', String(full));
       if (half) writePath(unitDetail, 'HalfBathroomCount', String(half));
     }
+
+    if (index === 0) {
+      const manufactured = data?.subject?.manufactured || {};
+      const hasManufactured = [
+        manufactured.hudTag,
+        manufactured.serialNumber,
+        manufactured.titleNumber,
+        manufactured.foundationType
+      ].some((value) => value !== null && value !== undefined && value !== '');
+      if (hasManufactured) {
+        const detail = ensure(improvement, 'MANUFACTURED_HOME/MANUFACTURED_HOME_DETAIL');
+        writePath(detail, 'ManufacturedHomeHUDTagIdentifier', manufactured.hudTag);
+        writePath(detail, 'ManufacturedHomeSerialNumberIdentifier', manufactured.serialNumber);
+        writePath(detail, 'ManufacturedHomeTitleIdentifier', manufactured.titleNumber);
+        writePath(detail, 'ManufacturedHomeFoundationType', manufactured.foundationType);
+      }
+    }
+  });
+
+  const rentSchedule = Array.isArray(data?.subject?.rentSchedule) ? data.subject.rentSchedule : [];
+  rentSchedule.forEach((entry, index) => {
+    const unitDetail = ensure(
+      subject,
+      `IMPROVEMENTS/IMPROVEMENT[0]/PROPERTY_UNITS/PROPERTY_UNIT[${index}]/PROPERTY_UNIT_DETAIL`
+    );
+    writePath(unitDetail, 'UnitIdentifier', entry?.unit);
+    writeNumber(unitDetail, 'MonthlyRentAmount', entry?.monthlyRent);
+    writePath(unitDetail, 'LeaseTerm', entry?.leaseTerm);
   });
 
   const primaryDefects = structures[0]?.defects || [];
@@ -160,16 +204,37 @@ export function composeUad36(data, options = {}) {
     writePath(property, 'ADDRESS/CityName', comparable?.address?.city);
     writePath(property, 'ADDRESS/StateCode', comparable?.address?.state);
     writePath(property, 'ADDRESS/PostalCode', comparable?.address?.zip);
+    const unitDetail = ensure(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL');
     writeNumber(
       property,
       'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure',
       comparable?.glaSqFt
     );
-    writePath(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', comparable?.condition);
-    writePath(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', comparable?.quality);
+    writeNumber(
+      property,
+      'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitFinishedBelowGradeAreaMeasure',
+      comparable?.basementFinishedSqFt
+    );
+    writePath(unitDetail, 'InteriorConditionRatingCode', comparable?.condition);
+    writePath(unitDetail, 'InteriorQualityRatingCode', comparable?.quality);
+    writeNumber(unitDetail, 'BedroomCount', comparable?.bedrooms);
+    writeNumber(unitDetail, 'GarageCarportCount', comparable?.garageSpaces);
+    if (comparable?.bathrooms !== null && comparable?.bathrooms !== undefined && comparable.bathrooms !== '') {
+      const full = Math.floor(Number(comparable.bathrooms));
+      const half = Number(comparable.bathrooms) - full >= 0.5 ? 1 : 0;
+      writePath(unitDetail, 'FullBathroomCount', String(full));
+      if (half) writePath(unitDetail, 'HalfBathroomCount', String(half));
+    }
+    writeNumber(
+      property,
+      'IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear',
+      comparable?.yearBuilt
+    );
+    writeNumber(property, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', comparable?.lotSizeSqFt);
+    writePath(property, 'SITE/SITE_VIEWS/SITE_VIEW/ViewType', comparable?.view);
 
     const sale = ensure(property, 'SALES_HISTORIES/SALES_HISTORY');
-    writePath(sale, 'OwnershipTransferTransactionType', 'Sale');
+    writePath(sale, 'OwnershipTransferTransactionType', comparable?.saleType || 'Sale');
     writeNumber(sale, 'OwnershipTransferTransactionAmount', comparable?.salePrice);
     writePath(sale, 'OwnershipTransferDate', comparable?.saleDate);
 
@@ -179,6 +244,7 @@ export function composeUad36(data, options = {}) {
     writeNumber(detail, 'AdjustedSalesPriceAmount', comparable?.adjustedSalePrice);
     writeNumber(detail, 'ProximityToSubjectDistanceLinearMeasure', comparable?.proximityMiles);
     writePath(detail, 'ComparableWeightType', comparable?.weight);
+    writePath(detail, 'PropertyLocationType', comparable?.location);
   });
 
   // Parties.

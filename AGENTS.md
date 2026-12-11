@@ -55,6 +55,13 @@ README that leads with the live demo and the author links.
 - **No silent data loss.** Every field dropped, coerced, spilled, or merged
   MUST be recorded in `TranslationReport` (`dropped`, `combined`, `missing`,
   `notes`) and reflected in `report.message`.
+- **A new model field needs a target story.** When a parser starts mapping a
+  field, the target composer must either write it or spill/report it. A model
+  field that no composer writes is a silent loss.
+- **Best-effort paths are allowed, but must be named.** If a MISMO path is not
+  confirmed against a vendor file, record it in `TODO.md` as best-effort. The
+  unmapped capture keeps the value when the path is wrong, so the failure mode
+  is "not mapped", never "lost".
 - **Unmapped capture.** Both parsers record unmapped leaves in
   `data.unmappedFields` as `{ path, label, value, format }`. Paths are
   relative to the format root (`VALUATION_ANALYSIS` for 3.6,

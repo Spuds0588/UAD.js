@@ -112,6 +112,62 @@ function collectSpillover(data) {
     });
   }
 
+  // 0.2.0 model fields that Form 1004 has no mapping for yet. They spill now
+  // and 5.3 maps the ones the 1004 grid can hold.
+  const phase5 = [];
+  const addPhase5 = (path, value) => {
+    if (value !== null && value !== undefined && value !== '') phase5.push({ path, value });
+  };
+  const subject = data?.subject || {};
+  addPhase5('subject.propertyType', subject.propertyType);
+  addPhase5('subject.unitCount', subject.unitCount);
+  addPhase5('subject.condo.projectName', subject.condo?.projectName);
+  addPhase5('subject.condo.hoaDues', subject.condo?.hoaDues);
+  addPhase5('subject.condo.hoaPeriod', subject.condo?.hoaPeriod);
+  addPhase5('subject.condo.unitsInProject', subject.condo?.unitsInProject);
+  addPhase5('subject.condo.projectPhase', subject.condo?.projectPhase);
+  addPhase5('subject.manufactured.hudTag', subject.manufactured?.hudTag);
+  addPhase5('subject.manufactured.serialNumber', subject.manufactured?.serialNumber);
+  addPhase5('subject.manufactured.titleNumber', subject.manufactured?.titleNumber);
+  addPhase5('subject.manufactured.foundationType', subject.manufactured?.foundationType);
+  for (const [index, entry] of (Array.isArray(subject.rentSchedule) ? subject.rentSchedule : []).entries()) {
+    addPhase5(`subject.rentSchedule[${index}].unit`, entry?.unit);
+    addPhase5(`subject.rentSchedule[${index}].monthlyRent`, entry?.monthlyRent);
+    addPhase5(`subject.rentSchedule[${index}].leaseTerm`, entry?.leaseTerm);
+  }
+  const marketTrend = data?.neighborhood?.marketTrend || {};
+  addPhase5('neighborhood.marketTrend.months', marketTrend.months);
+  addPhase5('neighborhood.marketTrend.medianSalePrice', marketTrend.medianSalePrice);
+  addPhase5('neighborhood.marketTrend.daysOnMarket', marketTrend.daysOnMarket);
+  addPhase5('neighborhood.marketTrend.supplyMonths', marketTrend.supplyMonths);
+  for (const [index, comparable] of (Array.isArray(data?.salesComparison?.comparables)
+    ? data.salesComparison.comparables
+    : []
+  ).entries()) {
+    for (const key of [
+      'saleType',
+      'dataSource',
+      'verificationSource',
+      'bedrooms',
+      'bathrooms',
+      'yearBuilt',
+      'lotSizeSqFt',
+      'garageSpaces',
+      'basementFinishedSqFt',
+      'view',
+      'location'
+    ]) {
+      addPhase5(`salesComparison.comparables[${index}].${key}`, comparable?.[key]);
+    }
+  }
+  if (phase5.length) {
+    groups.push({
+      sourcePaths: phase5.map((entry) => entry.path),
+      note: `${phase5.length} field(s) from the 0.2.0 model have no UAD 2.6 mapping yet and were appended to the addendum`,
+      entries: phase5
+    });
+  }
+
   const fromOtherFormats = (Array.isArray(data?.unmappedFields) ? data.unmappedFields : []).filter(
     (field) => field?.format !== '2.6'
   );
