@@ -29,8 +29,14 @@ the tests, and the live site. Found and fixed:
    of the model JSON.
 8. **Dead code removed.** `appendToAddendum` was exported but never used.
 
-Verified: `npm test` 28 tests, 28 pass, 0 fail. Build clean. Both conversions
-re-checked on the live page after the push.
+Verified: `npm test` 28 tests, 28 pass, 0 fail; `npm run build` clean (102.50 kB
+es / 80.23 kB umd / 80.05 kB iife). Live page
+https://spuds0588.github.io/UAD.js/ (Pages status `built`, commit `3329aff`):
+3.6 -> 2.6 gives `Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 1
+combined/spilled to addendum, 0 missing.` with the address, the ADU spill, GLA
+and value in the output; 2.6 -> 3.6 gives `Converted UAD 2.6 -> UAD 3.6 (URAR):
+0 dropped, 0 combined/spilled to addendum, 0 missing.` with the address, GLA and
+value in the output.
 
 Known limitation recorded, not fixed: the 3.6 composer writes `xlink:label` on
 comparable properties but emits no `RELATIONSHIPS` arcs, because the v1 model

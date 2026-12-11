@@ -7,7 +7,7 @@ Phase 5 and 6 are explicitly post-v1.
 ## Phase 0 — Repository and test harness
 
 - [x] 2026-12-11 — `package.json` (ESM, `fast-xml-parser` dependency, Vite dev/build).
-- [x] 2026-12-11 — Node native test runner wired to four suites.
+- [x] 2026-12-11 — Node native test runner wired to five suites.
 - [x] 2026-12-11 — `.gitignore` (`node_modules/`, `fixtures/private/`, logs).
 - [x] 2026-12-11 — Synthetic fixtures for UAD 3.6 URAR and UAD 2.6 Form 1004.
 - [x] 2026-12-11 — `AGENTS.md`, `TODO.md`, `HISTORY.md`.
