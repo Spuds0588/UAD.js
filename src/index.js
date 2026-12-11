@@ -60,7 +60,8 @@ export function parseUad(xml, options = {}) {
  */
 export function composeUad(data, options = {}) {
   const target = options.target || '3.6';
-  if (target === '3.6') return composeUad36(data, { ...options, formType: options.formType || 'URAR' });
+  // 3.6 output is always the URAR; `formType` only selects the 2.6 form.
+  if (target === '3.6') return composeUad36(data, { ...options, formType: 'URAR' });
   if (target === '2.6') {
     const formType = options.formType || data?.metadata?.formType || '1004';
     // 'URAR' is the 3.6 name of the same form as 2.6 Form 1004.

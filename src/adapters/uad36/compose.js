@@ -5,7 +5,7 @@
  * `unmappedFields` during parsing are put back by their recorded path, so a
  * 3.6 -> 3.6 round trip keeps every domain value.
  */
-import { buildXml, makeElement, readPath, rehydrateBase64, writePath } from '../../xml/codec.js';
+import { buildXml, makeElement, rehydrateBase64, writePath } from '../../xml/codec.js';
 import { addDropped, addCombined, addMissing, addNote, createReport, finalizeReport } from '../../model/report.js';
 import { createLogger } from '../../utils/logger.js';
 import { formatSpilloverText } from '../../utils/spillover.js';
@@ -70,7 +70,6 @@ export function composeUad36(data, options = {}) {
 
   const root = baseDocument();
   const analysis = ensure(root, UAD36_ANALYSIS_PATH);
-  const value = (path, fallback = '') => readPath(analysis, path) || fallback;
 
   const subject = attrs(analysis, 'PROPERTIES/PROPERTY', { ValuationUseType: 'SubjectProperty' });
   writePath(subject, 'ADDRESS/AddressLineText', data?.subject?.address?.street);
@@ -335,16 +334,34 @@ export function composeUad36(data, options = {}) {
     }
   }
 
-  // Required targets that the record left blank.
-  if (!value('PROPERTIES/PROPERTY/ADDRESS/AddressLineText')) {
-    addMissing(report, { targetPath: 'PROPERTIES/PROPERTY/ADDRESS/AddressLineText' });
+  // Required targets that the record left blank. Paths are model paths, the
+  // same shape the master dev doc uses for `missing`.
+  if (!data?.subject?.address?.street) {
+    addMissing(report, { targetPath: 'subject.address.street' });
   }
   if (data?.reconciliation?.indicatedValue === null || data?.reconciliation?.indicatedValue === undefined) {
-    addMissing(report, { targetPath: 'VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount', severity: 'error' });
+    addMissing(report, { targetPath: 'reconciliation.indicatedValue', severity: 'error' });
   }
 
-  const xml = rehydrateBase64(buildXml(root), options.attachments || []);
+  const attachments = Array.isArray(options.attachments) ? options.attachments : [];
+  const xml = buildXml(root);
+  // UAD 3.6 delivers documents as separate files, so an attachment that has no
+  // placeholder in the tree cannot be embedded. Say so instead of losing it.
+  const unembedded = attachments.filter(
+    (attachment) => attachment?.placeholder && !xml.includes(attachment.placeholder)
+  );
+  if (unembedded.length) {
+    addNote(
+      report,
+      `${unembedded.length} attachment(s) were not embedded in the 3.6 output; UAD 3.6 delivers documents as separate files. They remain in attachments[].`
+    );
+  }
+
+  const outXml = rehydrateBase64(xml, attachments);
   finalizeReport(report);
   logger.info(`UAD 3.6 composed: ${report.message}`);
-  return { xml, report };
+  if (report.combined.length) {
+    logger.debug(`spilled: ${report.combined.map((entry) => entry.sourcePaths.join(', ')).join(' | ')}`);
+  }
+  return { xml: outXml, report };
 }

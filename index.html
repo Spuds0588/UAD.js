@@ -231,7 +231,7 @@
       <div class="stat"><b>2.6 ↔ 3.6</b><small>Both directions, one model</small></div>
       <div class="stat"><b>0</b><small>DOM or Node-only APIs in <code>src/</code></small></div>
       <div class="stat"><b>100%</b><small>Synthetic fixtures, no real data</small></div>
-      <div class="stat"><b>23</b><small>Tests: round trip, telemetry, worker guard</small></div>
+      <div class="stat"><b>28</b><small>Tests: round trip, telemetry, worker guard, stress</small></div>
     </div>
   </div>
 </section>
@@ -352,7 +352,7 @@ const { xml, report } = convertUad(xmlString, {
 const out = composeUad(data, { target: '3.6', attachments });
 
 console.log(report.message);
-// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 3 spilled to addendum, 0 combined, 0 missing.</code></pre>
+// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 5 combined/spilled to addendum, 0 missing.</code></pre>
     <p class="note">
       Plain <code>&lt;script&gt;</code> tag instead? Use
       <code>dist/uad.iife.js</code> and call <code>UadJS.convertUad(...)</code>.

@@ -1,30 +1,30 @@
-var Bt = {}, lt = {};
+var kt = {}, pt = {};
 (function(e) {
-  const t = ":A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD", n = t + "\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040", r = "[" + t + "][" + n + "]*", s = new RegExp("^" + r + "$"), i = function(f, c) {
+  const t = ":A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD", n = t + "\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040", s = "[" + t + "][" + n + "]*", r = new RegExp("^" + s + "$"), i = function(f, u) {
     const E = [];
-    let A = c.exec(f);
-    for (; A; ) {
-      const R = [];
-      R.startIndex = c.lastIndex - A[0].length;
-      const P = A.length;
-      for (let g = 0; g < P; g++)
-        R.push(A[g]);
-      E.push(R), A = c.exec(f);
+    let h = u.exec(f);
+    for (; h; ) {
+      const _ = [];
+      _.startIndex = u.lastIndex - h[0].length;
+      const O = h.length;
+      for (let L = 0; L < O; L++)
+        _.push(h[L]);
+      E.push(_), h = u.exec(f);
     }
     return E;
-  }, u = function(f) {
-    const c = s.exec(f);
-    return !(c === null || typeof c > "u");
+  }, c = function(f) {
+    const u = r.exec(f);
+    return !(u === null || typeof u > "u");
   };
   e.isExist = function(f) {
     return typeof f < "u";
   }, e.isEmptyObject = function(f) {
     return Object.keys(f).length === 0;
-  }, e.merge = function(f, c, E) {
-    if (c) {
-      const A = Object.keys(c), R = A.length;
-      for (let P = 0; P < R; P++)
-        E === "strict" ? f[A[P]] = [c[A[P]]] : f[A[P]] = c[A[P]];
+  }, e.merge = function(f, u, E) {
+    if (u) {
+      const h = Object.keys(u), _ = h.length;
+      for (let O = 0; O < _; O++)
+        E === "strict" ? f[h[O]] = [u[h[O]]] : f[h[O]] = u[h[O]];
     }
   }, e.getValue = function(f) {
     return e.isExist(f) ? f : "";
@@ -41,25 +41,25 @@ var Bt = {}, lt = {};
     "__lookupGetter__",
     "__lookupSetter__"
   ], o = ["__proto__", "constructor", "prototype"];
-  e.isName = u, e.getAllMatches = i, e.nameRegexp = r, e.DANGEROUS_PROPERTY_NAMES = l, e.criticalProperties = o;
-})(lt);
-const Ot = lt, an = {
+  e.isName = c, e.getAllMatches = i, e.nameRegexp = s, e.DANGEROUS_PROPERTY_NAMES = l, e.criticalProperties = o;
+})(pt);
+const Pt = pt, An = {
   allowBooleanAttributes: !1,
   //A tag can have attributes without any value
   unpairedTags: []
 };
-Bt.validate = function(e, t) {
-  t = Object.assign({}, an, t);
+kt.validate = function(e, t) {
+  t = Object.assign({}, An, t);
   const n = [];
-  let r = !1, s = !1;
+  let s = !1, r = !1;
   e[0] === "\uFEFF" && (e = e.substr(1));
   for (let i = 0; i < e.length; i++)
     if (e[i] === "<" && e[i + 1] === "?") {
-      if (i += 2, i = wt(e, i), i.err) return i;
+      if (i += 2, i = Vt(e, i), i.err) return i;
     } else if (e[i] === "<") {
-      let u = i;
+      let c = i;
       if (i++, e[i] === "!") {
-        i = Ut(e, i);
+        i = Ft(e, i);
         continue;
       } else {
         let l = !1;
@@ -68,91 +68,91 @@ Bt.validate = function(e, t) {
         for (; i < e.length && e[i] !== ">" && e[i] !== " " && e[i] !== "	" && e[i] !== `
 ` && e[i] !== "\r"; i++)
           o += e[i];
-        if (o = o.trim(), o[o.length - 1] === "/" && (o = o.substring(0, o.length - 1), i--), !In(o)) {
+        if (o = o.trim(), o[o.length - 1] === "/" && (o = o.substring(0, o.length - 1), i--), !On(o)) {
           let E;
-          return o.trim().length === 0 ? E = "Invalid space after '<'." : E = "Tag '" + o + "' is an invalid name.", M("InvalidTag", E, F(e, i));
+          return o.trim().length === 0 ? E = "Invalid space after '<'." : E = "Tag '" + o + "' is an invalid name.", y("InvalidTag", E, v(e, i));
         }
-        const f = An(e, i);
+        const f = mn(e, i);
         if (f === !1)
-          return M("InvalidAttr", "Attributes for '" + o + "' have open quote.", F(e, i));
-        let c = f.value;
-        if (i = f.index, c[c.length - 1] === "/") {
-          const E = i - c.length;
-          c = c.substring(0, c.length - 1);
-          const A = Dt(c, t);
-          if (A === !0)
-            r = !0;
+          return y("InvalidAttr", "Attributes for '" + o + "' have open quote.", v(e, i));
+        let u = f.value;
+        if (i = f.index, u[u.length - 1] === "/") {
+          const E = i - u.length;
+          u = u.substring(0, u.length - 1);
+          const h = xt(u, t);
+          if (h === !0)
+            s = !0;
           else
-            return M(A.err.code, A.err.msg, F(e, E + A.err.line));
+            return y(h.err.code, h.err.msg, v(e, E + h.err.line));
         } else if (l)
           if (f.tagClosed) {
-            if (c.trim().length > 0)
-              return M("InvalidTag", "Closing tag '" + o + "' can't have attributes or invalid starting.", F(e, u));
+            if (u.trim().length > 0)
+              return y("InvalidTag", "Closing tag '" + o + "' can't have attributes or invalid starting.", v(e, c));
             if (n.length === 0)
-              return M("InvalidTag", "Closing tag '" + o + "' has not been opened.", F(e, u));
+              return y("InvalidTag", "Closing tag '" + o + "' has not been opened.", v(e, c));
             {
               const E = n.pop();
               if (o !== E.tagName) {
-                let A = F(e, E.tagStartPos);
-                return M(
+                let h = v(e, E.tagStartPos);
+                return y(
                   "InvalidTag",
-                  "Expected closing tag '" + E.tagName + "' (opened in line " + A.line + ", col " + A.col + ") instead of closing tag '" + o + "'.",
-                  F(e, u)
+                  "Expected closing tag '" + E.tagName + "' (opened in line " + h.line + ", col " + h.col + ") instead of closing tag '" + o + "'.",
+                  v(e, c)
                 );
               }
-              n.length == 0 && (s = !0);
+              n.length == 0 && (r = !0);
             }
-          } else return M("InvalidTag", "Closing tag '" + o + "' doesn't have proper closing.", F(e, i));
+          } else return y("InvalidTag", "Closing tag '" + o + "' doesn't have proper closing.", v(e, i));
         else {
-          const E = Dt(c, t);
+          const E = xt(u, t);
           if (E !== !0)
-            return M(E.err.code, E.err.msg, F(e, i - c.length + E.err.line));
-          if (s === !0)
-            return M("InvalidXml", "Multiple possible root nodes found.", F(e, i));
-          t.unpairedTags.indexOf(o) !== -1 || n.push({ tagName: o, tagStartPos: u }), r = !0;
+            return y(E.err.code, E.err.msg, v(e, i - u.length + E.err.line));
+          if (r === !0)
+            return y("InvalidXml", "Multiple possible root nodes found.", v(e, i));
+          t.unpairedTags.indexOf(o) !== -1 || n.push({ tagName: o, tagStartPos: c }), s = !0;
         }
         for (i++; i < e.length; i++)
           if (e[i] === "<")
             if (e[i + 1] === "!") {
-              i++, i = Ut(e, i);
+              i++, i = Ft(e, i);
               continue;
             } else if (e[i + 1] === "?") {
-              if (i = wt(e, ++i), i.err) return i;
+              if (i = Vt(e, ++i), i.err) return i;
             } else
               break;
           else if (e[i] === "&") {
-            const E = mn(e, i);
+            const E = Nn(e, i);
             if (E == -1)
-              return M("InvalidChar", "char '&' is not expected.", F(e, i));
+              return y("InvalidChar", "char '&' is not expected.", v(e, i));
             i = E;
-          } else if (s === !0 && !bt(e[i]))
-            return M("InvalidXml", "Extra text at the end", F(e, i));
+          } else if (r === !0 && !Dt(e[i]))
+            return y("InvalidXml", "Extra text at the end", v(e, i));
         e[i] === "<" && i--;
       }
     } else {
-      if (bt(e[i]))
+      if (Dt(e[i]))
         continue;
-      return M("InvalidChar", "char '" + e[i] + "' is not expected.", F(e, i));
+      return y("InvalidChar", "char '" + e[i] + "' is not expected.", v(e, i));
     }
-  if (r) {
+  if (s) {
     if (n.length == 1)
-      return M("InvalidTag", "Unclosed tag '" + n[0].tagName + "'.", F(e, n[0].tagStartPos));
+      return y("InvalidTag", "Unclosed tag '" + n[0].tagName + "'.", v(e, n[0].tagStartPos));
     if (n.length > 0)
-      return M("InvalidXml", "Invalid '" + JSON.stringify(n.map((i) => i.tagName), null, 4).replace(/\r?\n/g, "") + "' found.", { line: 1, col: 1 });
-  } else return M("InvalidXml", "Start tag expected.", 1);
+      return y("InvalidXml", "Invalid '" + JSON.stringify(n.map((i) => i.tagName), null, 4).replace(/\r?\n/g, "") + "' found.", { line: 1, col: 1 });
+  } else return y("InvalidXml", "Start tag expected.", 1);
   return !0;
 };
-function bt(e) {
+function Dt(e) {
   return e === " " || e === "	" || e === `
 ` || e === "\r";
 }
-function wt(e, t) {
+function Vt(e, t) {
   const n = t;
   for (; t < e.length; t++)
     if (e[t] == "?" || e[t] == " ") {
-      const r = e.substr(n, t - n);
-      if (t > 5 && r === "xml")
-        return M("InvalidXml", "XML declaration allowed only at the start of the document.", F(e, t));
+      const s = e.substr(n, t - n);
+      if (t > 5 && s === "xml")
+        return y("InvalidXml", "XML declaration allowed only at the start of the document.", v(e, t));
       if (e[t] == "?" && e[t + 1] == ">") {
         t++;
         break;
@@ -161,7 +161,7 @@ function wt(e, t) {
     }
   return t;
 }
-function Ut(e, t) {
+function Ft(e, t) {
   if (e.length > t + 5 && e[t + 1] === "-" && e[t + 2] === "-") {
     for (t += 3; t < e.length; t++)
       if (e[t] === "-" && e[t + 1] === "-" && e[t + 2] === ">") {
@@ -184,45 +184,45 @@ function Ut(e, t) {
   }
   return t;
 }
-const En = '"', Tn = "'";
-function An(e, t) {
-  let n = "", r = "", s = !1;
+const Tn = '"', hn = "'";
+function mn(e, t) {
+  let n = "", s = "", r = !1;
   for (; t < e.length; t++) {
-    if (e[t] === En || e[t] === Tn)
-      r === "" ? r = e[t] : r !== e[t] || (r = "");
-    else if (e[t] === ">" && r === "") {
-      s = !0;
+    if (e[t] === Tn || e[t] === hn)
+      s === "" ? s = e[t] : s !== e[t] || (s = "");
+    else if (e[t] === ">" && s === "") {
+      r = !0;
       break;
     }
     n += e[t];
   }
-  return r !== "" ? !1 : {
+  return s !== "" ? !1 : {
     value: n,
     index: t,
-    tagClosed: s
+    tagClosed: r
   };
 }
-const dn = new RegExp(`(\\s*)([^\\s=]+)(\\s*=)?(\\s*(['"])(([\\s\\S])*?)\\5)?`, "g");
-function Dt(e, t) {
-  const n = Ot.getAllMatches(e, dn), r = {};
-  for (let s = 0; s < n.length; s++) {
-    if (n[s][1].length === 0)
-      return M("InvalidAttr", "Attribute '" + n[s][2] + "' has no space in starting.", nt(n[s]));
-    if (n[s][3] !== void 0 && n[s][4] === void 0)
-      return M("InvalidAttr", "Attribute '" + n[s][2] + "' is without value.", nt(n[s]));
-    if (n[s][3] === void 0 && !t.allowBooleanAttributes)
-      return M("InvalidAttr", "boolean attribute '" + n[s][2] + "' is not allowed.", nt(n[s]));
-    const i = n[s][2];
-    if (!gn(i))
-      return M("InvalidAttr", "Attribute '" + i + "' is an invalid name.", nt(n[s]));
-    if (!r.hasOwnProperty(i))
-      r[i] = 1;
+const gn = new RegExp(`(\\s*)([^\\s=]+)(\\s*=)?(\\s*(['"])(([\\s\\S])*?)\\5)?`, "g");
+function xt(e, t) {
+  const n = Pt.getAllMatches(e, gn), s = {};
+  for (let r = 0; r < n.length; r++) {
+    if (n[r][1].length === 0)
+      return y("InvalidAttr", "Attribute '" + n[r][2] + "' has no space in starting.", ot(n[r]));
+    if (n[r][3] !== void 0 && n[r][4] === void 0)
+      return y("InvalidAttr", "Attribute '" + n[r][2] + "' is without value.", ot(n[r]));
+    if (n[r][3] === void 0 && !t.allowBooleanAttributes)
+      return y("InvalidAttr", "boolean attribute '" + n[r][2] + "' is not allowed.", ot(n[r]));
+    const i = n[r][2];
+    if (!Sn(i))
+      return y("InvalidAttr", "Attribute '" + i + "' is an invalid name.", ot(n[r]));
+    if (!s.hasOwnProperty(i))
+      s[i] = 1;
     else
-      return M("InvalidAttr", "Attribute '" + i + "' is repeated.", nt(n[s]));
+      return y("InvalidAttr", "Attribute '" + i + "' is repeated.", ot(n[r]));
   }
   return !0;
 }
-function hn(e, t) {
+function In(e, t) {
   let n = /\d/;
   for (e[t] === "x" && (t++, n = /[\da-fA-F]/); t < e.length; t++) {
     if (e[t] === ";")
@@ -232,11 +232,11 @@ function hn(e, t) {
   }
   return -1;
 }
-function mn(e, t) {
+function Nn(e, t) {
   if (t++, e[t] === ";")
     return -1;
   if (e[t] === "#")
-    return t++, hn(e, t);
+    return t++, In(e, t);
   let n = 0;
   for (; t < e.length; t++, n++)
     if (!(e[t].match(/\w/) && n < 20)) {
@@ -246,7 +246,7 @@ function mn(e, t) {
     }
   return t;
 }
-function M(e, t, n) {
+function y(e, t, n) {
   return {
     err: {
       code: e,
@@ -256,13 +256,13 @@ function M(e, t, n) {
     }
   };
 }
-function gn(e) {
-  return Ot.isName(e);
+function Sn(e) {
+  return Pt.isName(e);
 }
-function In(e) {
-  return Ot.isName(e);
+function On(e) {
+  return Pt.isName(e);
 }
-function F(e, t) {
+function v(e, t) {
   const n = e.substring(0, t).split(/\r?\n/);
   return {
     line: n.length,
@@ -270,11 +270,11 @@ function F(e, t) {
     col: n[n.length - 1].length + 1
   };
 }
-function nt(e) {
+function ot(e) {
   return e.startIndex + e[1].length;
 }
-var Rt = {};
-const { DANGEROUS_PROPERTY_NAMES: jt, criticalProperties: Nn } = lt, Gt = (e) => jt.includes(e) ? "__" + e : e, Ht = {
+var _t = {};
+const { DANGEROUS_PROPERTY_NAMES: Xt, criticalProperties: Rn } = pt, qt = (e) => Xt.includes(e) ? "__" + e : e, zt = {
   preserveOrder: !1,
   attributeNamePrefix: "@_",
   attributesGroupName: !1,
@@ -320,22 +320,22 @@ const { DANGEROUS_PROPERTY_NAMES: jt, criticalProperties: Nn } = lt, Gt = (e) =>
   captureMetaData: !1,
   maxNestedTags: 100,
   strictReservedNames: !0,
-  onDangerousProperty: Gt
+  onDangerousProperty: qt
 };
-function Sn(e, t) {
+function Cn(e, t) {
   if (typeof e != "string")
     return;
   const n = e.toLowerCase();
-  if (jt.some((r) => n === r.toLowerCase()))
+  if (Xt.some((s) => n === s.toLowerCase()))
     throw new Error(
       `[SECURITY] Invalid ${t}: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`
     );
-  if (Nn.some((r) => n === r.toLowerCase()))
+  if (Rn.some((s) => n === s.toLowerCase()))
     throw new Error(
       `[SECURITY] Invalid ${t}: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`
     );
 }
-function kt(e) {
+function Zt(e) {
   return typeof e == "boolean" ? {
     enabled: e,
     // true or false
@@ -354,23 +354,23 @@ function kt(e) {
     maxEntityCount: Math.max(1, e.maxEntityCount ?? 1e3),
     allowedTags: e.allowedTags ?? null,
     tagFilter: e.tagFilter ?? null
-  } : kt(!0);
+  } : Zt(!0);
 }
-const On = function(e) {
-  const t = Object.assign({}, Ht, e), n = [
+const Pn = function(e) {
+  const t = Object.assign({}, zt, e), n = [
     { value: t.attributeNamePrefix, name: "attributeNamePrefix" },
     { value: t.attributesGroupName, name: "attributesGroupName" },
     { value: t.textNodeName, name: "textNodeName" },
     { value: t.cdataPropName, name: "cdataPropName" },
     { value: t.commentPropName, name: "commentPropName" }
   ];
-  for (const { value: r, name: s } of n)
-    r && Sn(r, s);
-  return t.onDangerousProperty === null && (t.onDangerousProperty = Gt), t.processEntities = kt(t.processEntities), t;
+  for (const { value: s, name: r } of n)
+    s && Cn(s, r);
+  return t.onDangerousProperty === null && (t.onDangerousProperty = qt), t.processEntities = Zt(t.processEntities), t;
 };
-Rt.buildOptions = On;
-Rt.defaultOptions = Ht;
-class Rn {
+_t.buildOptions = Pn;
+_t.defaultOptions = zt;
+class _n {
   constructor(t) {
     this.tagname = t, this.child = [], this[":@"] = {};
   }
@@ -381,45 +381,45 @@ class Rn {
     t.tagname === "__proto__" && (t.tagname = "#__proto__"), t[":@"] && Object.keys(t[":@"]).length > 0 ? this.child.push({ [t.tagname]: t.child, ":@": t[":@"] }) : this.child.push({ [t.tagname]: t.child });
   }
 }
-var Cn = Rn;
-const Xt = lt;
-let Pn = class {
+var yn = _n;
+const Wt = pt;
+let Ln = class {
   constructor(t) {
     this.suppressValidationErr = !t, this.options = t || {};
   }
   readDocType(t, n) {
-    const r = /* @__PURE__ */ Object.create(null);
-    let s = 0;
+    const s = /* @__PURE__ */ Object.create(null);
+    let r = 0;
     if (t[n + 3] === "O" && t[n + 4] === "C" && t[n + 5] === "T" && t[n + 6] === "Y" && t[n + 7] === "P" && t[n + 8] === "E") {
       n = n + 9;
-      let i = 1, u = !1, l = !1, o = "";
+      let i = 1, c = !1, l = !1, o = "";
       for (; n < t.length; n++)
         if (t[n] === "<" && !l) {
-          if (u && ie(t, "!ENTITY", n)) {
+          if (c && oe(t, "!ENTITY", n)) {
             n += 7;
-            let f, c;
-            if ([f, c, n] = this.readEntityExp(t, n + 1, this.suppressValidationErr), c.indexOf("&") === -1) {
-              if (this.options.enabled !== !1 && this.options.maxEntityCount != null && s >= this.options.maxEntityCount)
+            let f, u;
+            if ([f, u, n] = this.readEntityExp(t, n + 1, this.suppressValidationErr), u.indexOf("&") === -1) {
+              if (this.options.enabled !== !1 && this.options.maxEntityCount != null && r >= this.options.maxEntityCount)
                 throw new Error(
-                  `Entity count (${s + 1}) exceeds maximum allowed (${this.options.maxEntityCount})`
+                  `Entity count (${r + 1}) exceeds maximum allowed (${this.options.maxEntityCount})`
                 );
               const E = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              r[f] = {
+              s[f] = {
                 regx: RegExp(`&${E};`, "g"),
-                val: c
-              }, s++;
+                val: u
+              }, r++;
             }
-          } else if (u && ie(t, "!ELEMENT", n)) {
+          } else if (c && oe(t, "!ELEMENT", n)) {
             n += 8;
             const { index: f } = this.readElementExp(t, n + 1);
             n = f;
-          } else if (u && ie(t, "!ATTLIST", n))
+          } else if (c && oe(t, "!ATTLIST", n))
             n += 8;
-          else if (u && ie(t, "!NOTATION", n)) {
+          else if (c && oe(t, "!NOTATION", n)) {
             n += 9;
             const { index: f } = this.readNotationExp(t, n + 1, this.suppressValidationErr);
             n = f;
-          } else if (ie(t, "!--", n))
+          } else if (oe(t, "!--", n))
             l = !0;
           else
             throw new Error("Invalid DOCTYPE");
@@ -427,96 +427,96 @@ let Pn = class {
         } else if (t[n] === ">") {
           if (l ? t[n - 1] === "-" && t[n - 2] === "-" && (l = !1, i--) : i--, i === 0)
             break;
-        } else t[n] === "[" ? u = !0 : o += t[n];
+        } else t[n] === "[" ? c = !0 : o += t[n];
       if (i !== 0)
         throw new Error("Unclosed DOCTYPE");
     } else
       throw new Error("Invalid Tag instead of DOCTYPE");
-    return { entities: r, i: n };
+    return { entities: s, i: n };
   }
   readEntityExp(t, n) {
     n = Y(t, n);
-    let r = "";
+    let s = "";
     for (; n < t.length && !/\s/.test(t[n]) && t[n] !== '"' && t[n] !== "'"; )
-      r += t[n], n++;
-    if (rt(r), n = Y(t, n), !this.suppressValidationErr) {
+      s += t[n], n++;
+    if (lt(s), n = Y(t, n), !this.suppressValidationErr) {
       if (t.substring(n, n + 6).toUpperCase() === "SYSTEM")
         throw new Error("External entities are not supported");
       if (t[n] === "%")
         throw new Error("Parameter entities are not supported");
     }
-    let s = "";
-    if ([n, s] = this.readIdentifierVal(t, n, "entity"), this.options.enabled !== !1 && this.options.maxEntitySize != null && s.length > this.options.maxEntitySize)
+    let r = "";
+    if ([n, r] = this.readIdentifierVal(t, n, "entity"), this.options.enabled !== !1 && this.options.maxEntitySize != null && r.length > this.options.maxEntitySize)
       throw new Error(
-        `Entity "${r}" size (${s.length}) exceeds maximum allowed size (${this.options.maxEntitySize})`
+        `Entity "${s}" size (${r.length}) exceeds maximum allowed size (${this.options.maxEntitySize})`
       );
-    return n--, [r, s, n];
+    return n--, [s, r, n];
   }
   readNotationExp(t, n) {
     n = Y(t, n);
-    let r = "";
-    for (; n < t.length && !/\s/.test(t[n]); )
-      r += t[n], n++;
-    !this.suppressValidationErr && rt(r), n = Y(t, n);
-    const s = t.substring(n, n + 6).toUpperCase();
-    if (!this.suppressValidationErr && s !== "SYSTEM" && s !== "PUBLIC")
-      throw new Error(`Expected SYSTEM or PUBLIC, found "${s}"`);
-    n += s.length, n = Y(t, n);
-    let i = null, u = null;
-    if (s === "PUBLIC")
-      [n, i] = this.readIdentifierVal(t, n, "publicIdentifier"), n = Y(t, n), (t[n] === '"' || t[n] === "'") && ([n, u] = this.readIdentifierVal(t, n, "systemIdentifier"));
-    else if (s === "SYSTEM" && ([n, u] = this.readIdentifierVal(t, n, "systemIdentifier"), !this.suppressValidationErr && !u))
-      throw new Error("Missing mandatory system identifier for SYSTEM notation");
-    return { notationName: r, publicIdentifier: i, systemIdentifier: u, index: --n };
-  }
-  readIdentifierVal(t, n, r) {
     let s = "";
+    for (; n < t.length && !/\s/.test(t[n]); )
+      s += t[n], n++;
+    !this.suppressValidationErr && lt(s), n = Y(t, n);
+    const r = t.substring(n, n + 6).toUpperCase();
+    if (!this.suppressValidationErr && r !== "SYSTEM" && r !== "PUBLIC")
+      throw new Error(`Expected SYSTEM or PUBLIC, found "${r}"`);
+    n += r.length, n = Y(t, n);
+    let i = null, c = null;
+    if (r === "PUBLIC")
+      [n, i] = this.readIdentifierVal(t, n, "publicIdentifier"), n = Y(t, n), (t[n] === '"' || t[n] === "'") && ([n, c] = this.readIdentifierVal(t, n, "systemIdentifier"));
+    else if (r === "SYSTEM" && ([n, c] = this.readIdentifierVal(t, n, "systemIdentifier"), !this.suppressValidationErr && !c))
+      throw new Error("Missing mandatory system identifier for SYSTEM notation");
+    return { notationName: s, publicIdentifier: i, systemIdentifier: c, index: --n };
+  }
+  readIdentifierVal(t, n, s) {
+    let r = "";
     const i = t[n];
     if (i !== '"' && i !== "'")
       throw new Error(`Expected quoted string, found "${i}"`);
     for (n++; n < t.length && t[n] !== i; )
-      s += t[n], n++;
+      r += t[n], n++;
     if (t[n] !== i)
-      throw new Error(`Unterminated ${r} value`);
-    return n++, [n, s];
+      throw new Error(`Unterminated ${s} value`);
+    return n++, [n, r];
   }
   readElementExp(t, n) {
     n = Y(t, n);
-    let r = "";
-    for (; n < t.length && !/\s/.test(t[n]); )
-      r += t[n], n++;
-    if (!this.suppressValidationErr && !Xt.isName(r))
-      throw new Error(`Invalid element name: "${r}"`);
-    n = Y(t, n);
     let s = "";
-    if (t[n] === "E" && ie(t, "MPTY", n))
+    for (; n < t.length && !/\s/.test(t[n]); )
+      s += t[n], n++;
+    if (!this.suppressValidationErr && !Wt.isName(s))
+      throw new Error(`Invalid element name: "${s}"`);
+    n = Y(t, n);
+    let r = "";
+    if (t[n] === "E" && oe(t, "MPTY", n))
       n += 4;
-    else if (t[n] === "A" && ie(t, "NY", n))
+    else if (t[n] === "A" && oe(t, "NY", n))
       n += 2;
     else if (t[n] === "(") {
       for (n++; n < t.length && t[n] !== ")"; )
-        s += t[n], n++;
+        r += t[n], n++;
       if (t[n] !== ")")
         throw new Error("Unterminated content model");
     } else if (!this.suppressValidationErr)
       throw new Error(`Invalid Element Expression, found "${t[n]}"`);
     return {
-      elementName: r,
-      contentModel: s.trim(),
+      elementName: s,
+      contentModel: r.trim(),
       index: n
     };
   }
   readAttlistExp(t, n) {
     n = Y(t, n);
-    let r = "";
-    for (; n < t.length && !/\s/.test(t[n]); )
-      r += t[n], n++;
-    rt(r), n = Y(t, n);
     let s = "";
     for (; n < t.length && !/\s/.test(t[n]); )
       s += t[n], n++;
-    if (!rt(s))
-      throw new Error(`Invalid attribute name: "${s}"`);
+    lt(s), n = Y(t, n);
+    let r = "";
+    for (; n < t.length && !/\s/.test(t[n]); )
+      r += t[n], n++;
+    if (!lt(r))
+      throw new Error(`Invalid attribute name: "${r}"`);
     n = Y(t, n);
     let i = "";
     if (t.substring(n, n + 8).toUpperCase() === "NOTATION") {
@@ -528,7 +528,7 @@ let Pn = class {
         let o = "";
         for (; n < t.length && t[n] !== "|" && t[n] !== ")"; )
           o += t[n], n++;
-        if (o = o.trim(), !rt(o))
+        if (o = o.trim(), !lt(o))
           throw new Error(`Invalid notation name: "${o}"`);
         l.push(o), t[n] === "|" && (n++, n = Y(t, n));
       }
@@ -543,12 +543,12 @@ let Pn = class {
         throw new Error(`Invalid attribute type: "${i}"`);
     }
     n = Y(t, n);
-    let u = "";
-    return t.substring(n, n + 8).toUpperCase() === "#REQUIRED" ? (u = "#REQUIRED", n += 8) : t.substring(n, n + 7).toUpperCase() === "#IMPLIED" ? (u = "#IMPLIED", n += 7) : [n, u] = this.readIdentifierVal(t, n, "ATTLIST"), {
-      elementName: r,
-      attributeName: s,
+    let c = "";
+    return t.substring(n, n + 8).toUpperCase() === "#REQUIRED" ? (c = "#REQUIRED", n += 8) : t.substring(n, n + 7).toUpperCase() === "#IMPLIED" ? (c = "#IMPLIED", n += 7) : [n, c] = this.readIdentifierVal(t, n, "ATTLIST"), {
+      elementName: s,
+      attributeName: r,
       attributeType: i,
-      defaultValue: u,
+      defaultValue: c,
       index: n
     };
   }
@@ -558,18 +558,18 @@ const Y = (e, t) => {
     t++;
   return t;
 };
-function ie(e, t, n) {
-  for (let r = 0; r < t.length; r++)
-    if (t[r] !== e[n + r + 1]) return !1;
+function oe(e, t, n) {
+  for (let s = 0; s < t.length; s++)
+    if (t[s] !== e[n + s + 1]) return !1;
   return !0;
 }
-function rt(e) {
-  if (Xt.isName(e))
+function lt(e) {
+  if (Wt.isName(e))
     return e;
   throw new Error(`Invalid entity name ${e}`);
 }
-var _n = Pn;
-const yn = /^[-+]?0x[a-fA-F0-9]+$/, Ln = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, Mn = {
+var bn = Ln;
+const wn = /^[-+]?0x[a-fA-F0-9]+$/, Mn = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, Un = {
   hex: !0,
   // oct: false,
   leadingZeros: !0,
@@ -577,58 +577,58 @@ const yn = /^[-+]?0x[a-fA-F0-9]+$/, Ln = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, M
   eNotation: !0
   //skipLike: /regex/
 };
-function bn(e, t = {}) {
-  if (t = Object.assign({}, Mn, t), !e || typeof e != "string") return e;
+function $n(e, t = {}) {
+  if (t = Object.assign({}, Un, t), !e || typeof e != "string") return e;
   let n = e.trim();
   if (t.skipLike !== void 0 && t.skipLike.test(n)) return e;
   if (e === "0") return 0;
-  if (t.hex && yn.test(n))
-    return Un(n, 16);
+  if (t.hex && wn.test(n))
+    return Vn(n, 16);
   if (n.search(/[eE]/) !== -1) {
-    const r = n.match(/^([-\+])?(0*)([0-9]*(\.[0-9]*)?[eE][-\+]?[0-9]+)$/);
-    if (r) {
+    const s = n.match(/^([-\+])?(0*)([0-9]*(\.[0-9]*)?[eE][-\+]?[0-9]+)$/);
+    if (s) {
       if (t.leadingZeros)
-        n = (r[1] || "") + r[3];
-      else if (!(r[2] === "0" && r[3][0] === ".")) return e;
+        n = (s[1] || "") + s[3];
+      else if (!(s[2] === "0" && s[3][0] === ".")) return e;
       return t.eNotation ? Number(n) : e;
     } else
       return e;
   } else {
-    const r = Ln.exec(n);
-    if (r) {
-      const s = r[1], i = r[2];
-      let u = wn(r[3]);
-      if (!t.leadingZeros && i.length > 0 && s && n[2] !== ".") return e;
-      if (!t.leadingZeros && i.length > 0 && !s && n[1] !== ".") return e;
+    const s = Mn.exec(n);
+    if (s) {
+      const r = s[1], i = s[2];
+      let c = Dn(s[3]);
+      if (!t.leadingZeros && i.length > 0 && r && n[2] !== ".") return e;
+      if (!t.leadingZeros && i.length > 0 && !r && n[1] !== ".") return e;
       if (t.leadingZeros && i === e) return 0;
       {
         const l = Number(n), o = "" + l;
-        return o.search(/[eE]/) !== -1 ? t.eNotation ? l : e : n.indexOf(".") !== -1 ? o === "0" && u === "" || o === u || s && o === "-" + u ? l : e : i ? u === o || s + u === o ? l : e : n === o || n === s + o ? l : e;
+        return o.search(/[eE]/) !== -1 ? t.eNotation ? l : e : n.indexOf(".") !== -1 ? o === "0" && c === "" || o === c || r && o === "-" + c ? l : e : i ? c === o || r + c === o ? l : e : n === o || n === r + o ? l : e;
       }
     } else
       return e;
   }
 }
-function wn(e) {
+function Dn(e) {
   return e && e.indexOf(".") !== -1 && (e = e.replace(/0+$/, ""), e === "." ? e = "0" : e[0] === "." ? e = "0" + e : e[e.length - 1] === "." && (e = e.substr(0, e.length - 1))), e;
 }
-function Un(e, t) {
+function Vn(e, t) {
   if (parseInt) return parseInt(e, t);
   if (Number.parseInt) return Number.parseInt(e, t);
   if (window && window.parseInt) return window.parseInt(e, t);
   throw new Error("parseInt, Number.parseInt, window.parseInt are not supported");
 }
-var Dn = bn;
-function $n(e) {
+var Fn = $n;
+function xn(e) {
   return typeof e == "function" ? e : Array.isArray(e) ? (t) => {
     for (const n of e)
       if (typeof n == "string" && t === n || n instanceof RegExp && n.test(t))
         return !0;
   } : () => !1;
 }
-var xn = $n;
-const ft = lt, le = Cn, Vn = _n, Fn = Dn, vn = xn;
-let Yn = class {
+var vn = xn;
+const Et = pt, ce = yn, Yn = bn, jn = Fn, Bn = vn;
+let Gn = class {
   constructor(t) {
     if (this.options = t, this.currentNode = null, this.tagsNodeStack = [], this.docTypeEntities = {}, this.lastEntities = {
       apos: { regex: /&(apos|#39|#x27);/g, val: "'" },
@@ -649,35 +649,35 @@ let Yn = class {
       copyright: { regex: /&(copy|#169);/g, val: "©" },
       reg: { regex: /&(reg|#174);/g, val: "®" },
       inr: { regex: /&(inr|#8377);/g, val: "₹" },
-      num_dec: { regex: /&#([0-9]{1,7});/g, val: (n, r) => $t(r, 10, "&#") },
-      num_hex: { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (n, r) => $t(r, 16, "&#x") }
-    }, this.addExternalEntities = Bn, this.parseXml = Xn, this.parseTextData = jn, this.resolveNameSpace = Gn, this.buildAttributesMap = kn, this.isItStopNode = Wn, this.replaceEntitiesValue = zn, this.readStopNodeData = Jn, this.saveTextToParentTag = Zn, this.addChild = qn, this.ignoreAttributesFn = vn(this.options.ignoreAttributes), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.options.stopNodes && this.options.stopNodes.length > 0) {
+      num_dec: { regex: /&#([0-9]{1,7});/g, val: (n, s) => vt(s, 10, "&#") },
+      num_hex: { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (n, s) => vt(s, 16, "&#x") }
+    }, this.addExternalEntities = Hn, this.parseXml = Zn, this.parseTextData = kn, this.resolveNameSpace = Xn, this.buildAttributesMap = zn, this.isItStopNode = Kn, this.replaceEntitiesValue = Qn, this.readStopNodeData = ts, this.saveTextToParentTag = Jn, this.addChild = Wn, this.ignoreAttributesFn = Bn(this.options.ignoreAttributes), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.options.stopNodes && this.options.stopNodes.length > 0) {
       this.stopNodesExact = /* @__PURE__ */ new Set(), this.stopNodesWildcard = /* @__PURE__ */ new Set();
       for (let n = 0; n < this.options.stopNodes.length; n++) {
-        const r = this.options.stopNodes[n];
-        typeof r == "string" && (r.startsWith("*.") ? this.stopNodesWildcard.add(r.substring(2)) : this.stopNodesExact.add(r));
+        const s = this.options.stopNodes[n];
+        typeof s == "string" && (s.startsWith("*.") ? this.stopNodesWildcard.add(s.substring(2)) : this.stopNodesExact.add(s));
       }
     }
   }
 };
-function Bn(e) {
+function Hn(e) {
   const t = Object.keys(e);
   for (let n = 0; n < t.length; n++) {
-    const r = t[n], s = r.replace(/[.\-+*:]/g, "\\.");
-    this.lastEntities[r] = {
-      regex: new RegExp("&" + s + ";", "g"),
-      val: e[r]
+    const s = t[n], r = s.replace(/[.\-+*:]/g, "\\.");
+    this.lastEntities[s] = {
+      regex: new RegExp("&" + r + ";", "g"),
+      val: e[s]
     };
   }
 }
-function jn(e, t, n, r, s, i, u) {
-  if (e !== void 0 && (this.options.trimValues && !r && (e = e.trim()), e.length > 0)) {
-    u || (e = this.replaceEntitiesValue(e, t, n));
-    const l = this.options.tagValueProcessor(t, e, n, s, i);
-    return l == null ? e : typeof l != typeof e || l !== e ? l : this.options.trimValues ? gt(e, this.options.parseTagValue, this.options.numberParseOptions) : e.trim() === e ? gt(e, this.options.parseTagValue, this.options.numberParseOptions) : e;
+function kn(e, t, n, s, r, i, c) {
+  if (e !== void 0 && (this.options.trimValues && !s && (e = e.trim()), e.length > 0)) {
+    c || (e = this.replaceEntitiesValue(e, t, n));
+    const l = this.options.tagValueProcessor(t, e, n, r, i);
+    return l == null ? e : typeof l != typeof e || l !== e ? l : this.options.trimValues ? Ot(e, this.options.parseTagValue, this.options.numberParseOptions) : e.trim() === e ? Ot(e, this.options.parseTagValue, this.options.numberParseOptions) : e;
   }
 }
-function Gn(e) {
+function Xn(e) {
   if (this.options.removeNSPrefix) {
     const t = e.split(":"), n = e.charAt(0) === "/" ? "/" : "";
     if (t[0] === "xmlns")
@@ -686,20 +686,20 @@ function Gn(e) {
   }
   return e;
 }
-const Hn = new RegExp(`([^\\s=]+)\\s*(=\\s*(['"])([\\s\\S]*?)\\3)?`, "gm");
-function kn(e, t, n) {
+const qn = new RegExp(`([^\\s=]+)\\s*(=\\s*(['"])([\\s\\S]*?)\\3)?`, "gm");
+function zn(e, t, n) {
   if (this.options.ignoreAttributes !== !0 && typeof e == "string") {
-    const r = ft.getAllMatches(e, Hn), s = r.length, i = {};
-    for (let u = 0; u < s; u++) {
-      const l = this.resolveNameSpace(r[u][1]);
+    const s = Et.getAllMatches(e, qn), r = s.length, i = {};
+    for (let c = 0; c < r; c++) {
+      const l = this.resolveNameSpace(s[c][1]);
       if (this.ignoreAttributesFn(l, t))
         continue;
-      let o = r[u][4], f = this.options.attributeNamePrefix + l;
+      let o = s[c][4], f = this.options.attributeNamePrefix + l;
       if (l.length)
-        if (this.options.transformAttributeName && (f = this.options.transformAttributeName(f)), f = Kn(f, this.options), o !== void 0) {
+        if (this.options.transformAttributeName && (f = this.options.transformAttributeName(f)), f = ns(f, this.options), o !== void 0) {
           this.options.trimValues && (o = o.trim()), o = this.replaceEntitiesValue(o, n, t);
-          const c = this.options.attributeValueProcessor(l, o, t);
-          c == null ? i[f] = o : typeof c != typeof o || c !== o ? i[f] = c : i[f] = gt(
+          const u = this.options.attributeValueProcessor(l, o, t);
+          u == null ? i[f] = o : typeof u != typeof o || u !== o ? i[f] = u : i[f] = Ot(
             o,
             this.options.parseAttributeValue,
             this.options.numberParseOptions
@@ -709,307 +709,307 @@ function kn(e, t, n) {
     if (!Object.keys(i).length)
       return;
     if (this.options.attributesGroupName) {
-      const u = {};
-      return u[this.options.attributesGroupName] = i, u;
+      const c = {};
+      return c[this.options.attributesGroupName] = i, c;
     }
     return i;
   }
 }
-const Xn = function(e) {
+const Zn = function(e) {
   e = e.replace(/\r\n?/g, `
 `);
-  const t = new le("!xml");
-  let n = t, r = "", s = "";
+  const t = new ce("!xml");
+  let n = t, s = "", r = "";
   this.entityExpansionCount = 0, this.currentExpandedLength = 0;
-  const i = new Vn(this.options.processEntities);
-  for (let u = 0; u < e.length; u++)
-    if (e[u] === "<")
-      if (e[u + 1] === "/") {
-        const o = oe(e, ">", u, "Closing Tag is not closed.");
-        let f = e.substring(u + 2, o).trim();
+  const i = new Yn(this.options.processEntities);
+  for (let c = 0; c < e.length; c++)
+    if (e[c] === "<")
+      if (e[c + 1] === "/") {
+        const o = le(e, ">", c, "Closing Tag is not closed.");
+        let f = e.substring(c + 2, o).trim();
         if (this.options.removeNSPrefix) {
-          const A = f.indexOf(":");
-          A !== -1 && (f = f.substr(A + 1));
+          const h = f.indexOf(":");
+          h !== -1 && (f = f.substr(h + 1));
         }
-        this.options.transformTagName && (f = this.options.transformTagName(f)), n && (r = this.saveTextToParentTag(r, n, s));
-        const c = s.substring(s.lastIndexOf(".") + 1);
+        this.options.transformTagName && (f = this.options.transformTagName(f)), n && (s = this.saveTextToParentTag(s, n, r));
+        const u = r.substring(r.lastIndexOf(".") + 1);
         if (f && this.options.unpairedTags.indexOf(f) !== -1)
           throw new Error(`Unpaired tag can not be used as closing tag: </${f}>`);
         let E = 0;
-        c && this.options.unpairedTags.indexOf(c) !== -1 ? (E = s.lastIndexOf(".", s.lastIndexOf(".") - 1), this.tagsNodeStack.pop()) : E = s.lastIndexOf("."), s = s.substring(0, E), n = this.tagsNodeStack.pop(), r = "", u = o;
-      } else if (e[u + 1] === "?") {
-        let o = mt(e, u, !1, "?>");
+        u && this.options.unpairedTags.indexOf(u) !== -1 ? (E = r.lastIndexOf(".", r.lastIndexOf(".") - 1), this.tagsNodeStack.pop()) : E = r.lastIndexOf("."), r = r.substring(0, E), n = this.tagsNodeStack.pop(), s = "", c = o;
+      } else if (e[c + 1] === "?") {
+        let o = St(e, c, !1, "?>");
         if (!o) throw new Error("Pi Tag is not closed.");
-        if (r = this.saveTextToParentTag(r, n, s), !(this.options.ignoreDeclaration && o.tagName === "?xml" || this.options.ignorePiTags)) {
-          const f = new le(o.tagName);
-          f.add(this.options.textNodeName, ""), o.tagName !== o.tagExp && o.attrExpPresent && (f[":@"] = this.buildAttributesMap(o.tagExp, s, o.tagName)), this.addChild(n, f, s, u);
+        if (s = this.saveTextToParentTag(s, n, r), !(this.options.ignoreDeclaration && o.tagName === "?xml" || this.options.ignorePiTags)) {
+          const f = new ce(o.tagName);
+          f.add(this.options.textNodeName, ""), o.tagName !== o.tagExp && o.attrExpPresent && (f[":@"] = this.buildAttributesMap(o.tagExp, r, o.tagName)), this.addChild(n, f, r, c);
         }
-        u = o.closeIndex + 1;
-      } else if (e.substr(u + 1, 3) === "!--") {
-        const o = oe(e, "-->", u + 4, "Comment is not closed.");
+        c = o.closeIndex + 1;
+      } else if (e.substr(c + 1, 3) === "!--") {
+        const o = le(e, "-->", c + 4, "Comment is not closed.");
         if (this.options.commentPropName) {
-          const f = e.substring(u + 4, o - 2);
-          r = this.saveTextToParentTag(r, n, s), n.add(this.options.commentPropName, [{ [this.options.textNodeName]: f }]);
+          const f = e.substring(c + 4, o - 2);
+          s = this.saveTextToParentTag(s, n, r), n.add(this.options.commentPropName, [{ [this.options.textNodeName]: f }]);
         }
-        u = o;
-      } else if (e.substr(u + 1, 2) === "!D") {
-        const o = i.readDocType(e, u);
-        this.docTypeEntities = o.entities, u = o.i;
-      } else if (e.substr(u + 1, 2) === "![") {
-        const o = oe(e, "]]>", u, "CDATA is not closed.") - 2, f = e.substring(u + 9, o);
-        r = this.saveTextToParentTag(r, n, s);
-        let c = this.parseTextData(f, n.tagname, s, !0, !1, !0, !0);
-        c == null && (c = ""), this.options.cdataPropName ? n.add(this.options.cdataPropName, [{ [this.options.textNodeName]: f }]) : n.add(this.options.textNodeName, c), u = o + 2;
+        c = o;
+      } else if (e.substr(c + 1, 2) === "!D") {
+        const o = i.readDocType(e, c);
+        this.docTypeEntities = o.entities, c = o.i;
+      } else if (e.substr(c + 1, 2) === "![") {
+        const o = le(e, "]]>", c, "CDATA is not closed.") - 2, f = e.substring(c + 9, o);
+        s = this.saveTextToParentTag(s, n, r);
+        let u = this.parseTextData(f, n.tagname, r, !0, !1, !0, !0);
+        u == null && (u = ""), this.options.cdataPropName ? n.add(this.options.cdataPropName, [{ [this.options.textNodeName]: f }]) : n.add(this.options.textNodeName, u), c = o + 2;
       } else {
-        let o = mt(e, u, this.options.removeNSPrefix), f = o.tagName;
-        const c = o.rawTagName;
-        let E = o.tagExp, A = o.attrExpPresent, R = o.closeIndex;
+        let o = St(e, c, this.options.removeNSPrefix), f = o.tagName;
+        const u = o.rawTagName;
+        let E = o.tagExp, h = o.attrExpPresent, _ = o.closeIndex;
         if (this.options.transformTagName) {
-          const C = this.options.transformTagName(f);
-          E === f && (E = C), f = C;
+          const m = this.options.transformTagName(f);
+          E === f && (E = m), f = m;
         }
         if (this.options.strictReservedNames && (f === this.options.commentPropName || f === this.options.cdataPropName || f === this.options.textNodeName || f === this.options.attributesGroupName))
           throw new Error(`Invalid tag name: ${f}`);
-        n && r && n.tagname !== "!xml" && (r = this.saveTextToParentTag(r, n, s, !1));
-        const P = n;
-        P && this.options.unpairedTags.indexOf(P.tagname) !== -1 && (n = this.tagsNodeStack.pop(), s = s.substring(0, s.lastIndexOf("."))), f !== t.tagname && (s += s ? "." + f : f);
-        const g = u;
-        if (this.isItStopNode(this.stopNodesExact, this.stopNodesWildcard, s, f)) {
-          let C = "";
+        n && s && n.tagname !== "!xml" && (s = this.saveTextToParentTag(s, n, r, !1));
+        const O = n;
+        O && this.options.unpairedTags.indexOf(O.tagname) !== -1 && (n = this.tagsNodeStack.pop(), r = r.substring(0, r.lastIndexOf("."))), f !== t.tagname && (r += r ? "." + f : f);
+        const L = c;
+        if (this.isItStopNode(this.stopNodesExact, this.stopNodesWildcard, r, f)) {
+          let m = "";
           if (E.length > 0 && E.lastIndexOf("/") === E.length - 1)
-            f[f.length - 1] === "/" ? (f = f.substr(0, f.length - 1), s = s.substr(0, s.length - 1), E = f) : E = E.substr(0, E.length - 1), u = o.closeIndex;
+            f[f.length - 1] === "/" ? (f = f.substr(0, f.length - 1), r = r.substr(0, r.length - 1), E = f) : E = E.substr(0, E.length - 1), c = o.closeIndex;
           else if (this.options.unpairedTags.indexOf(f) !== -1)
-            u = o.closeIndex;
+            c = o.closeIndex;
           else {
-            const y = this.readStopNodeData(e, c, R + 1);
-            if (!y) throw new Error(`Unexpected end of ${c}`);
-            u = y.i, C = y.tagContent;
+            const V = this.readStopNodeData(e, u, _ + 1);
+            if (!V) throw new Error(`Unexpected end of ${u}`);
+            c = V.i, m = V.tagContent;
           }
-          const $ = new le(f);
-          f !== E && A && ($[":@"] = this.buildAttributesMap(E, s, f)), C && (C = this.parseTextData(C, f, s, !0, A, !0, !0)), s = s.substr(0, s.lastIndexOf(".")), $.add(this.options.textNodeName, C), this.addChild(n, $, s, g);
+          const b = new ce(f);
+          f !== E && h && (b[":@"] = this.buildAttributesMap(E, r, f)), m && (m = this.parseTextData(m, f, r, !0, h, !0, !0)), r = r.substr(0, r.lastIndexOf(".")), b.add(this.options.textNodeName, m), this.addChild(n, b, r, L);
         } else {
           if (E.length > 0 && E.lastIndexOf("/") === E.length - 1) {
-            if (f[f.length - 1] === "/" ? (f = f.substr(0, f.length - 1), s = s.substr(0, s.length - 1), E = f) : E = E.substr(0, E.length - 1), this.options.transformTagName) {
-              const $ = this.options.transformTagName(f);
-              E === f && (E = $), f = $;
+            if (f[f.length - 1] === "/" ? (f = f.substr(0, f.length - 1), r = r.substr(0, r.length - 1), E = f) : E = E.substr(0, E.length - 1), this.options.transformTagName) {
+              const b = this.options.transformTagName(f);
+              E === f && (E = b), f = b;
             }
-            const C = new le(f);
-            f !== E && A && (C[":@"] = this.buildAttributesMap(E, s, f)), this.addChild(n, C, s, g), s = s.substr(0, s.lastIndexOf("."));
+            const m = new ce(f);
+            f !== E && h && (m[":@"] = this.buildAttributesMap(E, r, f)), this.addChild(n, m, r, L), r = r.substr(0, r.lastIndexOf("."));
           } else if (this.options.unpairedTags.indexOf(f) !== -1) {
-            const C = new le(f);
-            f !== E && A && (C[":@"] = this.buildAttributesMap(E, s)), this.addChild(n, C, s, g), s = s.substr(0, s.lastIndexOf(".")), u = o.closeIndex;
+            const m = new ce(f);
+            f !== E && h && (m[":@"] = this.buildAttributesMap(E, r)), this.addChild(n, m, r, L), r = r.substr(0, r.lastIndexOf(".")), c = o.closeIndex;
             continue;
           } else {
-            const C = new le(f);
+            const m = new ce(f);
             if (this.tagsNodeStack.length > this.options.maxNestedTags)
               throw new Error("Maximum nested tags exceeded");
-            this.tagsNodeStack.push(n), f !== E && A && (C[":@"] = this.buildAttributesMap(E, s, f)), this.addChild(n, C, s), n = C;
+            this.tagsNodeStack.push(n), f !== E && h && (m[":@"] = this.buildAttributesMap(E, r, f)), this.addChild(n, m, r), n = m;
           }
-          r = "", u = R;
+          s = "", c = _;
         }
       }
     else
-      r += e[u];
+      s += e[c];
   return t.child;
 };
-function qn(e, t, n, r) {
-  this.options.captureMetaData || (r = void 0);
-  const s = this.options.updateTag(t.tagname, n, t[":@"]);
-  s === !1 || (typeof s == "string" && (t.tagname = s), e.addChild(t, r));
+function Wn(e, t, n, s) {
+  this.options.captureMetaData || (s = void 0);
+  const r = this.options.updateTag(t.tagname, n, t[":@"]);
+  r === !1 || (typeof r == "string" && (t.tagname = r), e.addChild(t, s));
 }
-const zn = function(e, t, n) {
+const Qn = function(e, t, n) {
   if (e.indexOf("&") === -1)
     return e;
-  const r = this.options.processEntities;
-  if (!r.enabled || r.allowedTags && !r.allowedTags.includes(t) || r.tagFilter && !r.tagFilter(t, n))
+  const s = this.options.processEntities;
+  if (!s.enabled || s.allowedTags && !s.allowedTags.includes(t) || s.tagFilter && !s.tagFilter(t, n))
     return e;
-  for (let s in this.docTypeEntities) {
-    const i = this.docTypeEntities[s], u = e.match(i.regx);
-    if (u) {
-      if (this.entityExpansionCount += u.length, r.maxTotalExpansions && this.entityExpansionCount > r.maxTotalExpansions)
+  for (let r in this.docTypeEntities) {
+    const i = this.docTypeEntities[r], c = e.match(i.regx);
+    if (c) {
+      if (this.entityExpansionCount += c.length, s.maxTotalExpansions && this.entityExpansionCount > s.maxTotalExpansions)
         throw new Error(
-          `Entity expansion limit exceeded: ${this.entityExpansionCount} > ${r.maxTotalExpansions}`
+          `Entity expansion limit exceeded: ${this.entityExpansionCount} > ${s.maxTotalExpansions}`
         );
       const l = e.length;
-      if (e = e.replace(i.regx, i.val), r.maxExpandedLength && (this.currentExpandedLength += e.length - l, this.currentExpandedLength > r.maxExpandedLength))
+      if (e = e.replace(i.regx, i.val), s.maxExpandedLength && (this.currentExpandedLength += e.length - l, this.currentExpandedLength > s.maxExpandedLength))
         throw new Error(
-          `Total expanded content size exceeded: ${this.currentExpandedLength} > ${r.maxExpandedLength}`
+          `Total expanded content size exceeded: ${this.currentExpandedLength} > ${s.maxExpandedLength}`
         );
     }
   }
   if (e.indexOf("&") === -1) return e;
-  for (const s of Object.keys(this.lastEntities)) {
-    const i = this.lastEntities[s], u = e.match(i.regex);
-    if (u && (this.entityExpansionCount += u.length, r.maxTotalExpansions && this.entityExpansionCount > r.maxTotalExpansions))
+  for (const r of Object.keys(this.lastEntities)) {
+    const i = this.lastEntities[r], c = e.match(i.regex);
+    if (c && (this.entityExpansionCount += c.length, s.maxTotalExpansions && this.entityExpansionCount > s.maxTotalExpansions))
       throw new Error(
-        `Entity expansion limit exceeded: ${this.entityExpansionCount} > ${r.maxTotalExpansions}`
+        `Entity expansion limit exceeded: ${this.entityExpansionCount} > ${s.maxTotalExpansions}`
       );
     e = e.replace(i.regex, i.val);
   }
   if (e.indexOf("&") === -1) return e;
   if (this.options.htmlEntities)
-    for (const s of Object.keys(this.htmlEntities)) {
-      const i = this.htmlEntities[s], u = e.match(i.regex);
-      if (u && (this.entityExpansionCount += u.length, r.maxTotalExpansions && this.entityExpansionCount > r.maxTotalExpansions))
+    for (const r of Object.keys(this.htmlEntities)) {
+      const i = this.htmlEntities[r], c = e.match(i.regex);
+      if (c && (this.entityExpansionCount += c.length, s.maxTotalExpansions && this.entityExpansionCount > s.maxTotalExpansions))
         throw new Error(
-          `Entity expansion limit exceeded: ${this.entityExpansionCount} > ${r.maxTotalExpansions}`
+          `Entity expansion limit exceeded: ${this.entityExpansionCount} > ${s.maxTotalExpansions}`
         );
       e = e.replace(i.regex, i.val);
     }
   return e = e.replace(this.ampEntity.regex, this.ampEntity.val), e;
 };
-function Zn(e, t, n, r) {
-  return e && (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(
+function Jn(e, t, n, s) {
+  return e && (s === void 0 && (s = t.child.length === 0), e = this.parseTextData(
     e,
     t.tagname,
     n,
     !1,
     t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1,
-    r
+    s
   ), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), e = ""), e;
 }
-function Wn(e, t, n, r) {
-  return !!(t && t.has(r) || e && e.has(n));
+function Kn(e, t, n, s) {
+  return !!(t && t.has(s) || e && e.has(n));
 }
-function Qn(e, t, n = ">") {
-  let r, s = "";
+function es(e, t, n = ">") {
+  let s, r = "";
   for (let i = t; i < e.length; i++) {
-    let u = e[i];
-    if (r)
-      u === r && (r = "");
-    else if (u === '"' || u === "'")
-      r = u;
-    else if (u === n[0])
+    let c = e[i];
+    if (s)
+      c === s && (s = "");
+    else if (c === '"' || c === "'")
+      s = c;
+    else if (c === n[0])
       if (n[1]) {
         if (e[i + 1] === n[1])
           return {
-            data: s,
+            data: r,
             index: i
           };
       } else
         return {
-          data: s,
+          data: r,
           index: i
         };
-    else u === "	" && (u = " ");
-    s += u;
+    else c === "	" && (c = " ");
+    r += c;
   }
 }
-function oe(e, t, n, r) {
-  const s = e.indexOf(t, n);
-  if (s === -1)
-    throw new Error(r);
-  return s + t.length - 1;
+function le(e, t, n, s) {
+  const r = e.indexOf(t, n);
+  if (r === -1)
+    throw new Error(s);
+  return r + t.length - 1;
 }
-function mt(e, t, n, r = ">") {
-  const s = Qn(e, t + 1, r);
-  if (!s) return;
-  let i = s.data;
-  const u = s.index, l = i.search(/\s/);
+function St(e, t, n, s = ">") {
+  const r = es(e, t + 1, s);
+  if (!r) return;
+  let i = r.data;
+  const c = r.index, l = i.search(/\s/);
   let o = i, f = !0;
   l !== -1 && (o = i.substring(0, l), i = i.substring(l + 1).trimStart());
-  const c = o;
+  const u = o;
   if (n) {
     const E = o.indexOf(":");
-    E !== -1 && (o = o.substr(E + 1), f = o !== s.data.substr(E + 1));
+    E !== -1 && (o = o.substr(E + 1), f = o !== r.data.substr(E + 1));
   }
   return {
     tagName: o,
     tagExp: i,
-    closeIndex: u,
+    closeIndex: c,
     attrExpPresent: f,
-    rawTagName: c
+    rawTagName: u
   };
 }
-function Jn(e, t, n) {
-  const r = n;
-  let s = 1;
+function ts(e, t, n) {
+  const s = n;
+  let r = 1;
   for (; n < e.length; n++)
     if (e[n] === "<")
       if (e[n + 1] === "/") {
-        const i = oe(e, ">", n, `${t} is not closed`);
-        if (e.substring(n + 2, i).trim() === t && (s--, s === 0))
+        const i = le(e, ">", n, `${t} is not closed`);
+        if (e.substring(n + 2, i).trim() === t && (r--, r === 0))
           return {
-            tagContent: e.substring(r, n),
+            tagContent: e.substring(s, n),
             i
           };
         n = i;
       } else if (e[n + 1] === "?")
-        n = oe(e, "?>", n + 1, "StopNode is not closed.");
+        n = le(e, "?>", n + 1, "StopNode is not closed.");
       else if (e.substr(n + 1, 3) === "!--")
-        n = oe(e, "-->", n + 3, "StopNode is not closed.");
+        n = le(e, "-->", n + 3, "StopNode is not closed.");
       else if (e.substr(n + 1, 2) === "![")
-        n = oe(e, "]]>", n, "StopNode is not closed.") - 2;
+        n = le(e, "]]>", n, "StopNode is not closed.") - 2;
       else {
-        const i = mt(e, n, ">");
-        i && ((i && i.tagName) === t && i.tagExp[i.tagExp.length - 1] !== "/" && s++, n = i.closeIndex);
+        const i = St(e, n, ">");
+        i && ((i && i.tagName) === t && i.tagExp[i.tagExp.length - 1] !== "/" && r++, n = i.closeIndex);
       }
 }
-function gt(e, t, n) {
+function Ot(e, t, n) {
   if (t && typeof e == "string") {
-    const r = e.trim();
-    return r === "true" ? !0 : r === "false" ? !1 : Fn(e, n);
+    const s = e.trim();
+    return s === "true" ? !0 : s === "false" ? !1 : jn(e, n);
   } else
-    return ft.isExist(e) ? e : "";
+    return Et.isExist(e) ? e : "";
 }
-function $t(e, t, n) {
-  const r = Number.parseInt(e, t);
-  return r >= 0 && r <= 1114111 ? String.fromCodePoint(r) : n + e + ";";
+function vt(e, t, n) {
+  const s = Number.parseInt(e, t);
+  return s >= 0 && s <= 1114111 ? String.fromCodePoint(s) : n + e + ";";
 }
-function Kn(e, t) {
-  if (ft.criticalProperties.includes(e))
+function ns(e, t) {
+  if (Et.criticalProperties.includes(e))
     throw new Error(`[SECURITY] Invalid name: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
-  return ft.DANGEROUS_PROPERTY_NAMES.includes(e) ? t.onDangerousProperty(e) : e;
+  return Et.DANGEROUS_PROPERTY_NAMES.includes(e) ? t.onDangerousProperty(e) : e;
 }
-var er = Yn, qt = {};
-function tr(e, t) {
-  return zt(e, t);
+var ss = Gn, Qt = {};
+function rs(e, t) {
+  return Jt(e, t);
 }
-function zt(e, t, n) {
-  let r;
-  const s = {};
+function Jt(e, t, n) {
+  let s;
+  const r = {};
   for (let i = 0; i < e.length; i++) {
-    const u = e[i], l = nr(u);
+    const c = e[i], l = is(c);
     let o = "";
     if (n === void 0 ? o = l : o = n + "." + l, l === t.textNodeName)
-      r === void 0 ? r = u[l] : r += "" + u[l];
+      s === void 0 ? s = c[l] : s += "" + c[l];
     else {
       if (l === void 0)
         continue;
-      if (u[l]) {
-        let f = zt(u[l], t, o);
-        const c = sr(f, t);
-        u[":@"] ? rr(f, u[":@"], o, t) : Object.keys(f).length === 1 && f[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? f = f[t.textNodeName] : Object.keys(f).length === 0 && (t.alwaysCreateTextNode ? f[t.textNodeName] = "" : f = ""), s[l] !== void 0 && s.hasOwnProperty(l) ? (Array.isArray(s[l]) || (s[l] = [s[l]]), s[l].push(f)) : t.isArray(l, o, c) ? s[l] = [f] : s[l] = f;
+      if (c[l]) {
+        let f = Jt(c[l], t, o);
+        const u = ls(f, t);
+        c[":@"] ? os(f, c[":@"], o, t) : Object.keys(f).length === 1 && f[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? f = f[t.textNodeName] : Object.keys(f).length === 0 && (t.alwaysCreateTextNode ? f[t.textNodeName] = "" : f = ""), r[l] !== void 0 && r.hasOwnProperty(l) ? (Array.isArray(r[l]) || (r[l] = [r[l]]), r[l].push(f)) : t.isArray(l, o, u) ? r[l] = [f] : r[l] = f;
       }
     }
   }
-  return typeof r == "string" ? r.length > 0 && (s[t.textNodeName] = r) : r !== void 0 && (s[t.textNodeName] = r), s;
+  return typeof s == "string" ? s.length > 0 && (r[t.textNodeName] = s) : s !== void 0 && (r[t.textNodeName] = s), r;
 }
-function nr(e) {
+function is(e) {
   const t = Object.keys(e);
   for (let n = 0; n < t.length; n++) {
-    const r = t[n];
-    if (r !== ":@") return r;
+    const s = t[n];
+    if (s !== ":@") return s;
   }
 }
-function rr(e, t, n, r) {
+function os(e, t, n, s) {
   if (t) {
-    const s = Object.keys(t), i = s.length;
-    for (let u = 0; u < i; u++) {
-      const l = s[u];
-      r.isArray(l, n + "." + l, !0, !0) ? e[l] = [t[l]] : e[l] = t[l];
+    const r = Object.keys(t), i = r.length;
+    for (let c = 0; c < i; c++) {
+      const l = r[c];
+      s.isArray(l, n + "." + l, !0, !0) ? e[l] = [t[l]] : e[l] = t[l];
     }
   }
 }
-function sr(e, t) {
-  const { textNodeName: n } = t, r = Object.keys(e).length;
-  return !!(r === 0 || r === 1 && (e[n] || typeof e[n] == "boolean" || e[n] === 0));
+function ls(e, t) {
+  const { textNodeName: n } = t, s = Object.keys(e).length;
+  return !!(s === 0 || s === 1 && (e[n] || typeof e[n] == "boolean" || e[n] === 0));
 }
-qt.prettify = tr;
-const { buildOptions: ir } = Rt, or = er, { prettify: lr } = qt, cr = Bt;
-let ur = class {
+Qt.prettify = rs;
+const { buildOptions: cs } = _t, us = ss, { prettify: fs } = Qt, ps = kt;
+let as = class {
   constructor(t) {
-    this.externalEntities = {}, this.options = ir(t);
+    this.externalEntities = {}, this.options = cs(t);
   }
   /**
    * Parse XML dats to JS object 
@@ -1023,14 +1023,14 @@ let ur = class {
       throw new Error("XML data is accepted in String or Bytes[] form.");
     if (n) {
       n === !0 && (n = {});
-      const i = cr.validate(t, n);
+      const i = ps.validate(t, n);
       if (i !== !0)
         throw Error(`${i.err.msg}:${i.err.line}:${i.err.col}`);
     }
-    const r = new or(this.options);
-    r.addExternalEntities(this.externalEntities);
-    const s = r.parseXml(t);
-    return this.options.preserveOrder || s === void 0 ? s : lr(s, this.options);
+    const s = new us(this.options);
+    s.addExternalEntities(this.externalEntities);
+    const r = s.parseXml(t);
+    return this.options.preserveOrder || r === void 0 ? r : fs(r, this.options);
   }
   /**
    * Add Entity which is not by default supported by this library
@@ -1047,229 +1047,220 @@ let ur = class {
     this.externalEntities[t] = n;
   }
 };
-var fr = ur;
-const pr = fr;
-var ar = {
-  XMLParser: pr
+var Es = as;
+const ds = Es;
+var As = {
+  XMLParser: ds
 };
-function fe(e, t = {}) {
-  const n = t.debug === !0, r = t.silent === !0, s = `[uad-js:${e}]`;
+function pe(e, t = {}) {
+  const n = t.debug === !0, s = t.silent === !0, r = `[uad-js:${e}]`;
   return {
     /** High-level lifecycle milestone. Always shown unless silent. */
     info(...i) {
-      r || console.log(s, ...i);
+      s || console.log(r, ...i);
     },
     /** Field-by-field detail. Only with `options.debug === true`. */
     debug(...i) {
-      !r && n && console.log(s, ...i);
+      !s && n && console.log(r, ...i);
     },
     /** Recoverable problem worth a warning. */
     warn(...i) {
-      r || console.warn(s, ...i);
+      s || console.warn(r, ...i);
     }
   };
 }
-const Er = fe("codec"), ue = "#text", xt = ":@", Vt = "#comment", Tr = "?xml", Zt = '<?xml version="1.0" encoding="UTF-8"?>', Wt = "@@UADJS_B64_", Ar = "@@", dr = /^([^[\]]+)(?:\[(\d+)\])?$/;
-function X(e, t = {}, n = "", r = []) {
-  return { name: e, attrs: { ...t }, text: n, children: r };
+const Ts = pe("codec"), fe = "#text", Yt = ":@", jt = "#comment", hs = "?xml", Kt = '<?xml version="1.0" encoding="UTF-8"?>', en = "@@UADJS_B64_", ms = "@@", gs = /^([^[\]]+)(?:\[(\d+)\])?$/;
+function X(e, t = {}, n = "", s = []) {
+  return { name: e, attrs: { ...t }, text: n, children: s };
 }
-function Qt(e) {
+function tn(e) {
   const t = [];
   let n = "";
-  for (const r of e) {
-    if (r === null || typeof r != "object") continue;
-    if (r[ue] !== void 0) {
-      const u = r[ue];
-      typeof u == "string" ? n += u : u && u[ue] !== void 0 && (n += String(u[ue]));
+  for (const s of e) {
+    if (s === null || typeof s != "object") continue;
+    if (s[fe] !== void 0) {
+      const c = s[fe];
+      typeof c == "string" ? n += c : c && c[fe] !== void 0 && (n += String(c[fe]));
       continue;
     }
-    if (r[Vt] !== void 0 || r[Tr] !== void 0) continue;
-    const s = Object.keys(r).find((u) => u !== xt && u !== ue && u !== Vt);
-    if (!s) continue;
-    const i = Qt(r[s] || []);
-    t.push(X(s, r[xt] || {}, i.text, i.elements));
+    if (s[jt] !== void 0 || s[hs] !== void 0) continue;
+    const r = Object.keys(s).find((c) => c !== Yt && c !== fe && c !== jt);
+    if (!r) continue;
+    const i = tn(s[r] || []);
+    t.push(X(r, s[Yt] || {}, i.text, i.elements));
   }
   return { elements: t, text: n };
 }
-function Jt(e) {
+function nn(e) {
   if (typeof e != "string" || e.trim() === "")
     throw new Error("uad.js: XML input must be a non-empty string.");
-  const n = new ar.XMLParser({
+  const n = new As.XMLParser({
     preserveOrder: !0,
     ignoreAttributes: !1,
     attributeNamePrefix: "",
-    textNodeName: ue,
+    textNodeName: fe,
     trimValues: !0,
     parseTagValue: !1,
     parseAttributeValue: !1,
     processEntities: !0,
     allowBooleanAttributes: !0
-  }).parse(e), s = Qt(n).elements[0];
-  if (!s) throw new Error("uad.js: malformed payload, no root element found.");
-  return { declaration: Zt, root: s };
+  }).parse(e), r = tn(n).elements[0];
+  if (!r) throw new Error("uad.js: malformed payload, no root element found.");
+  return { declaration: Kt, root: r };
 }
-const hr = { "&": "&amp;", "<": "&lt;", ">": "&gt;" }, mr = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-function gr(e) {
-  return String(e).replace(/[&<>]/g, (t) => hr[t]);
+const Is = { "&": "&amp;", "<": "&lt;", ">": "&gt;" }, Ns = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+function Ss(e) {
+  return String(e).replace(/[&<>]/g, (t) => Is[t]);
 }
-function Ir(e) {
-  return String(e).replace(/[&<>"]/g, (t) => mr[t]);
+function Os(e) {
+  return String(e).replace(/[&<>"]/g, (t) => Ns[t]);
 }
-function At(e) {
-  const t = Object.entries(e.attrs || {}).filter(([, n]) => n != null && n !== "").map(([n, r]) => ` ${n}="${Ir(r)}"`).join("");
+function gt(e) {
+  const t = Object.entries(e.attrs || {}).filter(([, n]) => n != null && n !== "").map(([n, s]) => ` ${n}="${Os(s)}"`).join("");
   return `<${e.name}${t}`;
 }
-function Kt(e, t, n, r) {
-  const s = r.repeat(t);
+function sn(e, t, n, s) {
+  const r = s.repeat(t);
   if (e.children && e.children.length > 0) {
-    n.push(`${s}${At(e)}>`);
-    for (const u of e.children) Kt(u, t + 1, n, r);
-    n.push(`${s}</${e.name}>`);
+    n.push(`${r}${gt(e)}>`);
+    for (const c of e.children) sn(c, t + 1, n, s);
+    n.push(`${r}</${e.name}>`);
     return;
   }
   const i = e.text === void 0 || e.text === null ? "" : String(e.text).trim();
   if (i === "") {
-    n.push(`${s}${At(e)}/>`);
+    n.push(`${r}${gt(e)}/>`);
     return;
   }
-  n.push(`${s}${At(e)}>${gr(i)}</${e.name}>`);
+  n.push(`${r}${gt(e)}>${Ss(i)}</${e.name}>`);
 }
-function en(e, t = {}) {
-  const n = t.declaration === void 0 ? Zt : t.declaration, r = t.pretty !== !1, s = [];
-  return n && s.push(n), Kt(e, 0, s, r ? "  " : ""), r ? `${s.join(`
+function rn(e, t = {}) {
+  const n = t.declaration === void 0 ? Kt : t.declaration, s = t.pretty !== !1, r = [];
+  return n && r.push(n), sn(e, 0, r, s ? "  " : ""), s ? `${r.join(`
 `)}
-` : s.join("");
+` : r.join("");
 }
-function Ct(e) {
+function yt(e) {
   return e && e.children || [];
 }
-function k(e, t) {
+function B(e, t) {
   return !e || !e.children ? null : e.children.find((n) => n.name === t) || null;
 }
-function Ft(e, t) {
+function Bt(e, t) {
   return !e || !e.children ? [] : e.children.filter((n) => n.name === t);
 }
-function ee(e, t) {
+function te(e, t) {
   if (!e) return null;
   if (e.name === t) return e;
-  for (const n of Ct(e)) {
-    const r = ee(n, t);
-    if (r) return r;
+  for (const n of yt(e)) {
+    const s = te(n, t);
+    if (s) return s;
   }
   return null;
 }
-function It(e, t, n = []) {
+function Rt(e, t, n = []) {
   if (!e) return n;
-  for (const r of Ct(e))
-    r.name === t && n.push(r), It(r, t, n);
+  for (const s of yt(e))
+    s.name === t && n.push(s), Rt(s, t, n);
   return n;
 }
-function ot(e, t, n = []) {
-  for (const r of Ct(e))
-    t(r) && n.push(r), ot(r, t, n);
+function ft(e, t, n = []) {
+  for (const s of yt(e))
+    t(s) && n.push(s), ft(s, t, n);
   return n;
 }
-function ct(e) {
+function ht(e) {
   return e ? (e.text === void 0 || e.text === null ? "" : String(e.text)).trim() : "";
 }
-function x(e, t) {
-  return ct(k(e, t));
+function D(e, t) {
+  return ht(B(e, t));
 }
-function H(e, t, n = "") {
+function k(e, t, n = "") {
   if (!e || !e.attrs) return n;
-  const r = e.attrs[t];
-  return r == null ? n : String(r);
+  const s = e.attrs[t];
+  return s == null ? n : String(s);
 }
-function Nr(e, t) {
+function Rs(e, t) {
   return e.text = t == null ? "" : String(t), e;
 }
-function tn(e, t) {
-  const n = dr.exec(t);
+function Cs(e, t) {
+  const n = gs.exec(t);
   return n ? { name: n[1], index: n[2] === void 0 ? 0 : Number(n[2]) } : null;
 }
-function Sr(e, t) {
-  const n = tn(e, t);
+function Ps(e, t) {
+  const n = Cs(e, t);
   if (!n) return null;
-  const r = e.children.filter((s) => s.name === n.name);
-  for (; r.length <= n.index; ) {
-    const s = X(n.name);
-    e.children.push(s), r.push(s);
+  const s = e.children.filter((r) => r.name === n.name);
+  for (; s.length <= n.index; ) {
+    const r = X(n.name);
+    e.children.push(r), s.push(r);
   }
-  return r[n.index];
+  return s[n.index];
 }
-function Et(e) {
+function Lt(e) {
   const t = e.lastIndexOf("@");
   return t === -1 ? { segments: e.split("/").filter(Boolean), attribute: null } : { segments: e.slice(0, t).split("/").filter(Boolean), attribute: e.slice(t + 1) };
 }
-function Or(e, t) {
-  const { segments: n, attribute: r } = Et(t);
-  let s = e;
-  for (const i of n) {
-    const u = tn(s, i);
-    if (!u || (s = s.children.filter((o) => o.name === u.name)[u.index], !s)) return null;
-  }
-  return r ? s.attrs[r] ?? null : ct(s);
-}
 function a(e, t, n) {
   if (n == null || String(n).trim() === "") return !1;
-  const { segments: r, attribute: s } = Et(t);
+  const { segments: s, attribute: r } = Lt(t);
   let i = e;
-  for (const u of r)
-    if (i = Sr(i, u), !i) return !1;
-  return s ? i.attrs[s] = String(n) : Nr(i, n), !0;
+  for (const c of s)
+    if (i = Ps(i, c), !i) return !1;
+  return r ? i.attrs[r] = String(n) : Rs(i, n), !0;
 }
-function Rr(e, t) {
-  const n = Math.max(0, t - 400), s = [...e.slice(n, t).matchAll(/<MIMETypeIdentifier>\s*([^<]+?)\s*<\/MIMETypeIdentifier>/g)];
-  return s.length ? s[s.length - 1][1] : "";
+function _s(e, t) {
+  const n = Math.max(0, t - 400), r = [...e.slice(n, t).matchAll(/<MIMETypeIdentifier>\s*([^<]+?)\s*<\/MIMETypeIdentifier>/g)];
+  return r.length ? r[r.length - 1][1] : "";
 }
-function nn(e, t = {}) {
-  const n = t.minBase64Length ?? 512, r = [], s = e.replace(/>([A-Za-z0-9+/=\s]{64,})</g, (i, u, l) => {
-    if (u.includes(" ")) return i;
-    const o = u.replace(/\s+/g, "");
+function on(e, t = {}) {
+  const n = t.minBase64Length ?? 512, s = [], r = e.replace(/>([A-Za-z0-9+/=\s]{64,})</g, (i, c, l) => {
+    if (c.includes(" ")) return i;
+    const o = c.replace(/\s+/g, "");
     if (o.length < n || o.length % 4 !== 0) return i;
     const f = (/([A-Za-z_][\w.:-]*)[^<>]*>\s*$/.exec(e.slice(Math.max(0, l - 200), l + 1)) || [])[1] || "";
     if (!(/[+/=]/.test(o) || /(Data|Document|Image|File|Base64|Embedded|Object)/i.test(f))) return i;
-    const E = r.length, A = `${Wt}${E}${Ar}`;
-    return r.push({
+    const E = s.length, h = `${en}${E}${ms}`;
+    return s.push({
       id: `attachment-${E + 1}`,
-      placeholder: A,
-      mimeType: Rr(e, l),
+      placeholder: h,
+      mimeType: _s(e, l),
       length: o.length,
       base64: o
-    }), `>${A}<`;
+    }), `>${h}<`;
   });
-  return r.length && Er.info(`extracted ${r.length} base64 attachment(s) from XML`), { xml: s, attachments: r };
+  return s.length && Ts.info(`extracted ${s.length} base64 attachment(s) from XML`), { xml: r, attachments: s };
 }
-function vt(e, t) {
-  const n = e.children.filter((r) => r.name === t.name);
+function Gt(e, t) {
+  const n = e.children.filter((s) => s.name === t.name);
   return n.length > 1 ? `${t.name}[${n.indexOf(t)}]` : t.name;
 }
-function rn(e, t, n = {}) {
-  const r = n.format || "", s = n.consumedAttributes || null, i = n.excludeAttribute || ((o) => o === "xmlns" || o.startsWith("xmlns:") || o.startsWith("xlink:")), u = [], l = (o, f) => {
+function ln(e, t, n = {}) {
+  const s = n.format || "", r = n.consumedAttributes || null, i = n.excludeAttribute || ((o) => o === "xmlns" || o.startsWith("xmlns:") || o.startsWith("xlink:")), c = [], l = (o, f) => {
     if (!t.has(o)) {
-      const c = s ? s.get(o) : null;
-      for (const [E, A] of Object.entries(o.attrs || {}))
-        i(E) || c && c.has(E) || u.push({ path: `${f}@${E}`, label: E, value: String(A), format: r });
+      const u = r ? r.get(o) : null;
+      for (const [E, h] of Object.entries(o.attrs || {}))
+        i(E) || u && u.has(E) || c.push({ path: `${f}@${E}`, label: E, value: String(h), format: s });
     }
     if (o.children.length === 0) {
-      const c = ct(o);
-      c && !t.has(o) && u.push({ path: f, label: o.name, value: c, format: r });
+      const u = ht(o);
+      u && !t.has(o) && c.push({ path: f, label: o.name, value: u, format: s });
       return;
     }
-    for (const c of o.children) l(c, `${f}/${vt(o, c)}`);
+    for (const u of o.children) l(u, `${f}/${Gt(o, u)}`);
   };
-  for (const o of e.children) l(o, vt(e, o));
-  return u;
+  for (const o of e.children) l(o, Gt(e, o));
+  return c;
 }
-function sn(e, t = []) {
+function cn(e, t = []) {
   if (!t || t.length === 0) return e;
   let n = e;
-  for (const r of t)
-    !r || !r.placeholder || (n = n.split(r.placeholder).join(r.base64));
+  for (const s of t)
+    !s || !s.placeholder || (n = n.split(s.placeholder).join(s.base64));
   return n;
 }
-const Yt = 120;
-function on(e) {
+const Ht = 120;
+function un(e) {
   let t;
   if (e == null) t = "";
   else if (typeof e == "object")
@@ -1280,9 +1271,9 @@ function on(e) {
     }
   else
     t = String(e);
-  return t = t.replace(/\s+/g, " ").trim(), t.length > Yt ? `${t.slice(0, Yt)}…` : t;
+  return t = t.replace(/\s+/g, " ").trim(), t.length > Ht ? `${t.slice(0, Ht)}…` : t;
 }
-function Tt(e = {}) {
+function mt(e = {}) {
   return {
     sourceFormat: e.sourceFormat ?? null,
     targetFormat: e.targetFormat ?? null,
@@ -1294,52 +1285,47 @@ function Tt(e = {}) {
     message: ""
   };
 }
-function Nt(e, { sourcePath: t, reason: n = "No target representation", value: r }) {
-  return e.dropped.push({ sourcePath: t, reason: n, valuePreview: on(r) }), e;
+function Ct(e, { sourcePath: t, reason: n = "No target representation", value: s }) {
+  return e.dropped.push({ sourcePath: t, reason: n, valuePreview: un(s) }), e;
 }
-function ln(e, { sourcePaths: t, targetPath: n, strategy: r = "addendum", note: s = "" }) {
-  return e.combined.push({ sourcePaths: [].concat(t), targetPath: n, strategy: r, note: s }), e;
+function fn(e, { sourcePaths: t, targetPath: n, strategy: s = "addendum", note: r = "" }) {
+  return e.combined.push({ sourcePaths: [].concat(t), targetPath: n, strategy: s, note: r }), e;
 }
-function pt(e, { targetPath: t, severity: n = "warn" }) {
+function dt(e, { targetPath: t, severity: n = "warn" }) {
   return e.missing.push({ targetPath: t, severity: n }), e;
 }
-function St(e, t) {
+function At(e, t) {
   return e.notes.push(String(t)), e;
 }
-function cn(e) {
-  const t = e.sourceFormat ? `UAD ${e.sourceFormat}` : "UAD source", n = e.targetFormat ? `UAD ${e.targetFormat}` : "UAD target", r = e.formType ? ` (${e.formType})` : "", s = e.combined.filter((l) => l.strategy === "addendum").length, i = e.combined.length - s, u = [
-    `${e.dropped.length} dropped`,
-    `${s} spilled to addendum`,
-    `${i} combined`,
-    `${e.missing.length} missing`
-  ];
-  return e.message = `Converted ${t} -> ${n}${r}: ${u.join(", ")}.`, e;
+function pn(e) {
+  const t = e.sourceFormat ? `UAD ${e.sourceFormat}` : "UAD source", n = e.targetFormat ? `UAD ${e.targetFormat}` : "UAD target", s = e.formType ? ` (${e.formType})` : "";
+  return e.message = `Converted ${t} -> ${n}${s}: ${e.dropped.length} dropped, ${e.combined.length} combined/spilled to addendum, ${e.missing.length} missing.`, e;
 }
-function Cr(e) {
+function ys(e) {
   return e == null ? !0 : typeof e == "string" ? e.trim() === "" : Array.isArray(e) ? e.length === 0 : !1;
 }
-const Pr = 2e3;
-function _r(e, t) {
-  if (Cr(t)) return !0;
+const Ls = 2e3;
+function bs(e, t) {
+  if (ys(t)) return !0;
   const n = String(t);
-  if (n.includes(Wt) || n.length > Pr) return !0;
-  const r = String(e).toLowerCase();
-  return !!(r.includes("xlink") || r.endsWith("mismoversionid") || r.endsWith(".base64") || r.endsWith(".placeholder") || r.endsWith(".mimetype"));
+  if (n.includes(en) || n.length > Ls) return !0;
+  const s = String(e).toLowerCase();
+  return !!(s.includes("xlink") || s.endsWith("mismoversionid") || s.endsWith(".base64") || s.endsWith(".placeholder") || s.endsWith(".mimetype"));
 }
-function yr(e) {
-  return (String(e).split(".").pop() || String(e)).replace(/\[\d+\]/g, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/^./, (r) => r.toUpperCase());
+function ws(e) {
+  return (String(e).split(".").pop() || String(e)).replace(/\[\d+\]/g, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/^./, (s) => s.toUpperCase());
 }
-function un(e) {
-  return e.filter((t) => !_r(t.path, t.value)).map((t) => `${yr(t.path)}: ${on(t.value)}`).join(`
+function an(e) {
+  return e.filter((t) => !bs(t.path, t.value)).map((t) => `${ws(t.path)}: ${un(t.value)}`).join(`
 `);
 }
-const J = {
+const ee = {
   formType: "1004",
   formTypeCode: "FNM1004",
   reportContentName: "Uniform Residential Appraisal Report",
   addendumType: "AdditionalFeatures",
   addendumCommentPath: "PROPERTY/PROPERTY_ANALYSIS@_Comment"
-}, at = "COMPARISON_DETAIL_EXTENSION/COMPARISON_DETAIL_EXTENSION_SECTION/COMPARISON_DETAIL_EXTENSION_SECTION_DATA/COMPARISON_DETAIL", h = {
+}, Tt = "COMPARISON_DETAIL_EXTENSION/COMPARISON_DETAIL_EXTENSION_SECTION/COMPARISON_DETAIL_EXTENSION_SECTION_DATA/COMPARISON_DETAIL", A = {
   report: "REPORT",
   lender: "PARTIES/LENDER",
   borrowerName: "PARTIES/BORROWER/BORROWER_EXTENSION/BORROWER_EXTENSION_SECTION/BORROWER_EXTENSION_SECTION_DATA/BORROWER_NAME",
@@ -1360,221 +1346,221 @@ const J = {
   valuation: "VALUATION",
   reconciliation: "VALUATION/_RECONCILIATION",
   comparableSale: "VALUATION_METHODS/SALES_COMPARISON/COMPARABLE_SALE"
-}, Lr = {
+}, Ms = {
   Over75: "Over75Percent",
   "25To75": "25To75Percent",
   Under25: "Under25Percent"
-}, Mr = {
+}, Us = {
   Over75Percent: "Over75",
   "25To75Percent": "25To75",
   Under25Percent: "Under25"
 };
-function br(e) {
+function $s(e) {
   return e !== "PrimaryDwelling";
 }
-function wr(e) {
+function Ds(e) {
   if (e == null || String(e).trim() === "") return null;
-  const t = String(e).trim(), [n, r] = t.split("."), s = Number(n) || 0, i = r && r[0] !== "0" ? 1 : 0;
-  return s + i * 0.5;
+  const t = String(e).trim(), [n, s] = t.split("."), r = Number(n) || 0, i = s && s[0] !== "0" ? 1 : 0;
+  return r + i * 0.5;
 }
-function Ur(e) {
+function Vs(e) {
   const t = Number(e);
   if (!Number.isFinite(t)) return "";
   const n = Math.floor(t);
   return (t - n >= 0.5 ? 1 : 0) ? `${n}.1` : String(n);
 }
-function Dr(e) {
+function Fs(e) {
   const t = /^(\d{4})-(\d{2})/.exec(String(e || "").trim());
   return t ? `${t[2]}/${t[1].slice(2)}` : "";
 }
-function $r(e) {
+function xs(e) {
   const t = /^(\d{2})\/(\d{2}|\d{4})$/.exec(String(e || "").trim());
   return t ? `${t[2].length === 2 ? `20${t[2]}` : t[2]}-${t[1]}` : "";
 }
-const xr = "COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION";
-function Vr() {
+const vs = "COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION";
+function Ys() {
   return X("VALUATION_RESPONSE");
 }
 function N(e, t) {
   const n = t.split("/").filter(Boolean);
-  let r = e;
-  for (const s of n) {
-    const i = /^([^[\]]+)(?:\[(\d+)\])?$/.exec(s);
-    if (!i) return r;
-    const u = i[2] === void 0 ? 0 : Number(i[2]), l = r.children.filter((o) => o.name === i[1]);
-    for (; l.length <= u; ) {
+  let s = e;
+  for (const r of n) {
+    const i = /^([^[\]]+)(?:\[(\d+)\])?$/.exec(r);
+    if (!i) return s;
+    const c = i[2] === void 0 ? 0 : Number(i[2]), l = s.children.filter((o) => o.name === i[1]);
+    for (; l.length <= c; ) {
       const o = X(i[1]);
-      r.children.push(o), l.push(o);
+      s.children.push(o), l.push(o);
     }
-    r = l[u];
+    s = l[c];
   }
-  return r;
+  return s;
 }
-function G(e, t, n) {
+function H(e, t, n) {
   n == null || n === "" || a(e, t, String(n));
 }
-function Fr(e) {
+function js(e) {
   var l, o, f;
-  const t = [], n = Array.isArray((l = e == null ? void 0 : e.improvements) == null ? void 0 : l.structures) ? e.improvements.structures : [], r = n.filter(
-    (c) => br((c == null ? void 0 : c.structureType) || "PrimaryDwelling")
+  const t = [], n = Array.isArray((l = e == null ? void 0 : e.improvements) == null ? void 0 : l.structures) ? e.improvements.structures : [], s = n.filter(
+    (u) => $s((u == null ? void 0 : u.structureType) || "PrimaryDwelling")
   );
-  r.length && t.push({
-    sourcePaths: r.map(
-      (c) => `improvements.structures[${n.indexOf(c)}]`
+  s.length && t.push({
+    sourcePaths: s.map(
+      (u) => `improvements.structures[${n.indexOf(u)}]`
     ),
-    note: `${r.length} structure(s) have no UAD 2.6 data point (ADU, detached garage) and were appended to the addendum`,
-    entries: r.flatMap((c) => [
-      { path: "improvements.structures.structureType", value: c == null ? void 0 : c.structureType },
-      { path: "improvements.structures.yearBuilt", value: c == null ? void 0 : c.yearBuilt },
-      { path: "improvements.structures.glaSqFt", value: c == null ? void 0 : c.glaSqFt },
-      { path: "improvements.structures.bedrooms", value: c == null ? void 0 : c.bedrooms },
-      { path: "improvements.structures.bathrooms", value: c == null ? void 0 : c.bathrooms },
-      { path: "improvements.structures.conditionRating", value: c == null ? void 0 : c.conditionRating },
-      { path: "improvements.structures.qualityRating", value: c == null ? void 0 : c.qualityRating }
+    note: `${s.length} structure(s) have no UAD 2.6 data point (ADU, detached garage) and were appended to the addendum`,
+    entries: s.flatMap((u) => [
+      { path: "improvements.structures.structureType", value: u == null ? void 0 : u.structureType },
+      { path: "improvements.structures.yearBuilt", value: u == null ? void 0 : u.yearBuilt },
+      { path: "improvements.structures.glaSqFt", value: u == null ? void 0 : u.glaSqFt },
+      { path: "improvements.structures.bedrooms", value: u == null ? void 0 : u.bedrooms },
+      { path: "improvements.structures.bathrooms", value: u == null ? void 0 : u.bathrooms },
+      { path: "improvements.structures.conditionRating", value: u == null ? void 0 : u.conditionRating },
+      { path: "improvements.structures.qualityRating", value: u == null ? void 0 : u.qualityRating }
     ])
   });
-  const s = ((o = n[0]) == null ? void 0 : o.defects) || [];
-  s.length && t.push({
-    sourcePaths: s.map((c, E) => `improvements.structures[0].defects[${E}]`),
-    note: `${s.length} defect(s) have no UAD 2.6 data point and were appended to the addendum`,
-    entries: s.flatMap((c) => [
-      { path: "improvements.defects.component", value: c == null ? void 0 : c.component },
-      { path: "improvements.defects.severity", value: c == null ? void 0 : c.severity },
-      { path: "improvements.defects.description", value: c == null ? void 0 : c.description },
-      { path: "improvements.defects.costToRepair", value: c == null ? void 0 : c.costToRepair }
+  const r = ((o = n[0]) == null ? void 0 : o.defects) || [];
+  r.length && t.push({
+    sourcePaths: r.map((u, E) => `improvements.structures[0].defects[${E}]`),
+    note: `${r.length} defect(s) have no UAD 2.6 data point and were appended to the addendum`,
+    entries: r.flatMap((u) => [
+      { path: "improvements.defects.component", value: u == null ? void 0 : u.component },
+      { path: "improvements.defects.severity", value: u == null ? void 0 : u.severity },
+      { path: "improvements.defects.description", value: u == null ? void 0 : u.description },
+      { path: "improvements.defects.costToRepair", value: u == null ? void 0 : u.costToRepair }
     ])
   });
   const i = (Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : []).filter(
-    (c) => (c == null ? void 0 : c.title) !== J.addendumType
+    (u) => (u == null ? void 0 : u.title) !== ee.addendumType
   );
   i.length && t.push({
-    sourcePaths: i.map((c, E) => `addenda[${E}]`),
+    sourcePaths: i.map((u, E) => `addenda[${E}]`),
     note: `${i.length} addendum block(s) were appended to the 1004 Additional Features comment`,
-    entries: i.map((c) => ({
-      path: `addenda.${(c == null ? void 0 : c.title) || "General Addendum"}`,
-      value: c == null ? void 0 : c.text
+    entries: i.map((u) => ({
+      path: `addenda.${(u == null ? void 0 : u.title) || "General Addendum"}`,
+      value: u == null ? void 0 : u.text
     }))
   }), (f = e == null ? void 0 : e.salesComparison) != null && f.comments && t.push({
     sourcePaths: ["salesComparison.comments"],
     note: "UAD 3.6 sales comparison commentary was appended to the addendum",
     entries: [{ path: "salesComparison.comments", value: e.salesComparison.comments }]
   });
-  const u = (Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : []).filter(
-    (c) => (c == null ? void 0 : c.format) !== "2.6"
+  const c = (Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : []).filter(
+    (u) => (u == null ? void 0 : u.format) !== "2.6"
   );
-  return u.length && t.push({
-    sourcePaths: u.map((c) => c.path),
-    note: `${u.length} source field(s) have no UAD 2.6 data point and were appended to the addendum`,
-    entries: u
+  return c.length && t.push({
+    sourcePaths: c.map((u) => u.path),
+    note: `${c.length} source field(s) have no UAD 2.6 data point and were appended to the addendum`,
+    entries: c
   }), t;
 }
-function vr(e, t = {}) {
-  var z, te, ne, pe, ae, Ee, Te, Ae, de, he, me, ge, Ie, Ne, Se, Oe, Re, Ce, Pe, _e, ye, Le, Me, be, we, Ue, De, $e, xe, Ve, Fe, ve, Ye, Be, je, Ge, He, ke, Xe, qe, ze, Ze, We, Qe, Je, Ke, et, tt, p, O, I, U, D, Z, W, Q;
-  const n = fe("compose", t), r = t.report || Tt();
-  r.sourceFormat = r.sourceFormat || ((z = e == null ? void 0 : e.metadata) == null ? void 0 : z.sourceFormat) || "3.6", r.targetFormat = "2.6", r.formType = t.formType || J.formType;
-  const s = Vr(), i = N(s, h.property);
-  a(N(s, h.report), "@AppraisalFormType", J.formTypeCode), a(N(s, h.report), "@AppraiserAdditionalFileIdentifier", (te = e == null ? void 0 : e.metadata) == null ? void 0 : te.appraisalId), a(N(s, h.report), "@AppraiserReportSignedDate", (ne = e == null ? void 0 : e.metadata) == null ? void 0 : ne.reportDate), a(N(s, "REPORT/FORM"), "@AppraisalReportContentName", J.reportContentName), a(N(s, h.lender), "@_UnparsedName", (pe = e == null ? void 0 : e.assignment) == null ? void 0 : pe.lenderName), a(N(s, h.lender), "@AppraisalFormsUnparsedAddress", (ae = e == null ? void 0 : e.assignment) == null ? void 0 : ae.lenderAddress), a(N(s, h.amc), "@GSEManagementCompanyName", (Ee = e == null ? void 0 : e.assignment) == null ? void 0 : Ee.amcName);
-  const u = N(s, h.appraiser);
-  a(u, "@_Name", (Ae = (Te = e == null ? void 0 : e.assignment) == null ? void 0 : Te.appraiser) == null ? void 0 : Ae.name);
-  const l = N(s, h.appraiserLicense);
-  a(l, "@_Type", ((he = (de = e == null ? void 0 : e.assignment) == null ? void 0 : de.appraiser) == null ? void 0 : he.licenseType) || "License"), a(l, "@_Identifier", (ge = (me = e == null ? void 0 : e.assignment) == null ? void 0 : me.appraiser) == null ? void 0 : ge.licenseId), a(l, "@_State", (Ne = (Ie = e == null ? void 0 : e.assignment) == null ? void 0 : Ie.appraiser) == null ? void 0 : Ne.state), (Array.isArray((Se = e == null ? void 0 : e.assignment) == null ? void 0 : Se.borrowerNames) ? e.assignment.borrowerNames : []).forEach((T, V) => {
-    a(N(s, V === 0 ? h.borrowerName : `${h.borrowerName}[${V}]`), "@GSEBorrowerName", T);
-  }), a(i, "@_StreetAddress", (Re = (Oe = e == null ? void 0 : e.subject) == null ? void 0 : Oe.address) == null ? void 0 : Re.street), a(i, "@_StreetAddress2", (Pe = (Ce = e == null ? void 0 : e.subject) == null ? void 0 : Ce.address) == null ? void 0 : Pe.unit), a(i, "@_City", (ye = (_e = e == null ? void 0 : e.subject) == null ? void 0 : _e.address) == null ? void 0 : ye.city), a(i, "@_State", (Me = (Le = e == null ? void 0 : e.subject) == null ? void 0 : Le.address) == null ? void 0 : Me.state), a(i, "@_PostalCode", (we = (be = e == null ? void 0 : e.subject) == null ? void 0 : be.address) == null ? void 0 : we.zip), a(i, "@_County", (De = (Ue = e == null ? void 0 : e.subject) == null ? void 0 : Ue.address) == null ? void 0 : De.county), a(N(s, h.legalDescription), "@_TextDescription", ($e = e == null ? void 0 : e.subject) == null ? void 0 : $e.legalDescription), a(N(s, h.parcel), "@GSEAssessorsParcelIdentifier", (xe = e == null ? void 0 : e.subject) == null ? void 0 : xe.parcelId);
-  const f = N(s, h.salesContract);
-  G(f, "@_Amount", (Fe = (Ve = e == null ? void 0 : e.assignment) == null ? void 0 : Ve.contract) == null ? void 0 : Fe.salePrice), a(f, "@_Date", (Ye = (ve = e == null ? void 0 : e.assignment) == null ? void 0 : ve.contract) == null ? void 0 : Ye.contractDate), ((je = (Be = e == null ? void 0 : e.assignment) == null ? void 0 : Be.contract) == null ? void 0 : je.isArmLength) !== null && ((He = (Ge = e == null ? void 0 : e.assignment) == null ? void 0 : Ge.contract) == null ? void 0 : He.isArmLength) !== void 0 && a(f, "@_ArmsLengthIndicator", e.assignment.contract.isArmLength ? "Y" : "N");
-  const c = N(s, h.site);
-  a(c, "@_AreaDescription", ((ke = e == null ? void 0 : e.site) == null ? void 0 : ke.areaDescription) || ((Xe = e == null ? void 0 : e.site) == null ? void 0 : Xe.areaSqFt)), a(c, "@_ZoningClassificationIdentifier", (qe = e == null ? void 0 : e.site) == null ? void 0 : qe.zoningCode), a(c, "@_ZoningComplianceType", (ze = e == null ? void 0 : e.site) == null ? void 0 : ze.zoningCompliance);
-  const E = N(s, h.neighborhood);
+function Bs(e, t = {}) {
+  var Z, W, ne, se, ae, Ee, de, Ae, Te, he, me, ge, Ie, Ne, Se, Oe, Re, Ce, Pe, _e, ye, Le, be, we, Me, Ue, $e, De, Ve, Fe, xe, ve, Ye, je, Be, Ge, He, ke, Xe, qe, ze, Ze, We, Qe, Je, Ke, et, tt, nt, st, rt, it, p, C, I, U, $, Q, J, K;
+  const n = pe("compose", t), s = t.report || mt();
+  s.sourceFormat = s.sourceFormat || ((Z = e == null ? void 0 : e.metadata) == null ? void 0 : Z.sourceFormat) || "3.6", s.targetFormat = "2.6", s.formType = t.formType || ee.formType;
+  const r = Ys(), i = N(r, A.property);
+  a(N(r, A.report), "@AppraisalFormType", ee.formTypeCode), a(N(r, A.report), "@AppraiserAdditionalFileIdentifier", (W = e == null ? void 0 : e.metadata) == null ? void 0 : W.appraisalId), a(N(r, A.report), "@AppraiserReportSignedDate", (ne = e == null ? void 0 : e.metadata) == null ? void 0 : ne.reportDate), a(N(r, "REPORT/FORM"), "@AppraisalReportContentName", ee.reportContentName), a(N(r, A.lender), "@_UnparsedName", (se = e == null ? void 0 : e.assignment) == null ? void 0 : se.lenderName), a(N(r, A.lender), "@AppraisalFormsUnparsedAddress", (ae = e == null ? void 0 : e.assignment) == null ? void 0 : ae.lenderAddress), a(N(r, A.amc), "@GSEManagementCompanyName", (Ee = e == null ? void 0 : e.assignment) == null ? void 0 : Ee.amcName);
+  const c = N(r, A.appraiser);
+  a(c, "@_Name", (Ae = (de = e == null ? void 0 : e.assignment) == null ? void 0 : de.appraiser) == null ? void 0 : Ae.name);
+  const l = N(r, A.appraiserLicense);
+  a(l, "@_Type", ((he = (Te = e == null ? void 0 : e.assignment) == null ? void 0 : Te.appraiser) == null ? void 0 : he.licenseType) || "License"), a(l, "@_Identifier", (ge = (me = e == null ? void 0 : e.assignment) == null ? void 0 : me.appraiser) == null ? void 0 : ge.licenseId), a(l, "@_State", (Ne = (Ie = e == null ? void 0 : e.assignment) == null ? void 0 : Ie.appraiser) == null ? void 0 : Ne.state), (Array.isArray((Se = e == null ? void 0 : e.assignment) == null ? void 0 : Se.borrowerNames) ? e.assignment.borrowerNames : []).forEach((d, x) => {
+    a(N(r, x === 0 ? A.borrowerName : `${A.borrowerName}[${x}]`), "@GSEBorrowerName", d);
+  }), a(i, "@_StreetAddress", (Re = (Oe = e == null ? void 0 : e.subject) == null ? void 0 : Oe.address) == null ? void 0 : Re.street), a(i, "@_StreetAddress2", (Pe = (Ce = e == null ? void 0 : e.subject) == null ? void 0 : Ce.address) == null ? void 0 : Pe.unit), a(i, "@_City", (ye = (_e = e == null ? void 0 : e.subject) == null ? void 0 : _e.address) == null ? void 0 : ye.city), a(i, "@_State", (be = (Le = e == null ? void 0 : e.subject) == null ? void 0 : Le.address) == null ? void 0 : be.state), a(i, "@_PostalCode", (Me = (we = e == null ? void 0 : e.subject) == null ? void 0 : we.address) == null ? void 0 : Me.zip), a(i, "@_County", ($e = (Ue = e == null ? void 0 : e.subject) == null ? void 0 : Ue.address) == null ? void 0 : $e.county), a(N(r, A.legalDescription), "@_TextDescription", (De = e == null ? void 0 : e.subject) == null ? void 0 : De.legalDescription), a(N(r, A.parcel), "@GSEAssessorsParcelIdentifier", (Ve = e == null ? void 0 : e.subject) == null ? void 0 : Ve.parcelId);
+  const f = N(r, A.salesContract);
+  H(f, "@_Amount", (xe = (Fe = e == null ? void 0 : e.assignment) == null ? void 0 : Fe.contract) == null ? void 0 : xe.salePrice), a(f, "@_Date", (Ye = (ve = e == null ? void 0 : e.assignment) == null ? void 0 : ve.contract) == null ? void 0 : Ye.contractDate), ((Be = (je = e == null ? void 0 : e.assignment) == null ? void 0 : je.contract) == null ? void 0 : Be.isArmLength) !== null && ((He = (Ge = e == null ? void 0 : e.assignment) == null ? void 0 : Ge.contract) == null ? void 0 : He.isArmLength) !== void 0 && a(f, "@_ArmsLengthIndicator", e.assignment.contract.isArmLength ? "Y" : "N");
+  const u = N(r, A.site);
+  a(u, "@_AreaDescription", ((ke = e == null ? void 0 : e.site) == null ? void 0 : ke.areaDescription) || ((Xe = e == null ? void 0 : e.site) == null ? void 0 : Xe.areaSqFt)), a(u, "@_ZoningClassificationIdentifier", (qe = e == null ? void 0 : e.site) == null ? void 0 : qe.zoningCode), a(u, "@_ZoningComplianceType", (ze = e == null ? void 0 : e.site) == null ? void 0 : ze.zoningCompliance);
+  const E = N(r, A.neighborhood);
   a(E, "@_Name", (Ze = e == null ? void 0 : e.neighborhood) == null ? void 0 : Ze.name), a(E, "@PropertyNeighborhoodLocationType", (We = e == null ? void 0 : e.neighborhood) == null ? void 0 : We.locationType), a(
     E,
     "@_BuiltupRangeType",
-    Lr[(Qe = e == null ? void 0 : e.neighborhood) == null ? void 0 : Qe.builtUp] || ((Je = e == null ? void 0 : e.neighborhood) == null ? void 0 : Je.builtUp)
+    Ms[(Qe = e == null ? void 0 : e.neighborhood) == null ? void 0 : Qe.builtUp] || ((Je = e == null ? void 0 : e.neighborhood) == null ? void 0 : Je.builtUp)
   ), a(E, "@_PropertyValueTrendType", (Ke = e == null ? void 0 : e.neighborhood) == null ? void 0 : Ke.propertyValuesTrend);
-  const A = (Array.isArray((et = e == null ? void 0 : e.improvements) == null ? void 0 : et.structures) ? e.improvements.structures : [])[0] || null, R = N(s, h.structure);
-  G(R, "@PropertyStructureBuiltYear", A == null ? void 0 : A.yearBuilt), G(R, "@GrossLivingAreaSquareFeetCount", A == null ? void 0 : A.glaSqFt), G(R, "@TotalRoomCount", A == null ? void 0 : A.totalRooms), G(R, "@TotalBedroomCount", A == null ? void 0 : A.bedrooms), a(R, "@TotalBathroomCount", Ur(A == null ? void 0 : A.bathrooms));
-  const P = N(s, h.salesComparison);
-  G(
-    P,
+  const h = (Array.isArray((et = e == null ? void 0 : e.improvements) == null ? void 0 : et.structures) ? e.improvements.structures : [])[0] || null, _ = N(r, A.structure);
+  H(_, "@PropertyStructureBuiltYear", h == null ? void 0 : h.yearBuilt), H(_, "@GrossLivingAreaSquareFeetCount", h == null ? void 0 : h.glaSqFt), H(_, "@TotalRoomCount", h == null ? void 0 : h.totalRooms), H(_, "@TotalBedroomCount", h == null ? void 0 : h.bedrooms), a(_, "@TotalBathroomCount", Vs(h == null ? void 0 : h.bathrooms));
+  const O = N(r, A.salesComparison);
+  H(
+    O,
     "@ValueIndicatedBySalesComparisonApproachAmount",
     (tt = e == null ? void 0 : e.reconciliation) == null ? void 0 : tt.salesComparisonValue
   );
-  const g = N(s, `${h.comparableSale}[0]`);
-  g.attrs.PropertySequenceIdentifier = "0";
-  const C = N(g, at);
-  a(C, "@GSEOverallConditionType", (p = e == null ? void 0 : e.improvements) == null ? void 0 : p.overallCondition), a(C, "@GSEQualityOfConstructionRatingType", (O = e == null ? void 0 : e.improvements) == null ? void 0 : O.overallQuality), (Array.isArray((I = e == null ? void 0 : e.salesComparison) == null ? void 0 : I.comparables) ? e.salesComparison.comparables : []).forEach((T, V) => {
-    var _t, yt, Lt, Mt;
-    const j = N(s, `${h.comparableSale}[${V + 1}]`);
-    j.attrs.PropertySequenceIdentifier = String((T == null ? void 0 : T.index) || V + 1), G(j, "@PropertySalesAmount", T == null ? void 0 : T.salePrice), G(j, "@SalePriceTotalAdjustmentAmount", T == null ? void 0 : T.netAdjustment), G(j, "@AdjustedSalesPriceAmount", T == null ? void 0 : T.adjustedSalePrice);
-    const se = N(j, "ADDRESS");
-    se.attrs._StreetAddress = ((_t = T == null ? void 0 : T.address) == null ? void 0 : _t.street) || "", se.attrs._City = ((yt = T == null ? void 0 : T.address) == null ? void 0 : yt.city) || "", se.attrs._State = ((Lt = T == null ? void 0 : T.address) == null ? void 0 : Lt.state) || "", se.attrs._PostalCode = ((Mt = T == null ? void 0 : T.address) == null ? void 0 : Mt.zip) || "", G(N(j, "STRUCTURE"), "@GrossLivingAreaSquareFeetCount", T == null ? void 0 : T.glaSqFt);
-    const Pt = N(j, at);
-    a(Pt, "@GSEOverallConditionType", T == null ? void 0 : T.condition), a(Pt, "@GSEQualityOfConstructionRatingType", T == null ? void 0 : T.quality), a(N(j, xr), "@GSEShortDateDescription", Dr(T == null ? void 0 : T.saleDate));
-  }), G(N(s, h.costAnalysis), "@ValueIndicatedByCostApproachAmount", (U = e == null ? void 0 : e.reconciliation) == null ? void 0 : U.costApproachValue), G(
-    N(s, h.incomeAnalysis),
+  const L = N(r, `${A.comparableSale}[0]`);
+  L.attrs.PropertySequenceIdentifier = "0";
+  const m = N(L, Tt);
+  a(m, "@GSEOverallConditionType", (nt = e == null ? void 0 : e.improvements) == null ? void 0 : nt.overallCondition), a(m, "@GSEQualityOfConstructionRatingType", (st = e == null ? void 0 : e.improvements) == null ? void 0 : st.overallQuality), (Array.isArray((rt = e == null ? void 0 : e.salesComparison) == null ? void 0 : rt.comparables) ? e.salesComparison.comparables : []).forEach((d, x) => {
+    var wt, Mt, Ut, $t;
+    const G = N(r, `${A.comparableSale}[${x + 1}]`);
+    G.attrs.PropertySequenceIdentifier = String((d == null ? void 0 : d.index) || x + 1), H(G, "@PropertySalesAmount", d == null ? void 0 : d.salePrice), H(G, "@SalePriceTotalAdjustmentAmount", d == null ? void 0 : d.netAdjustment), H(G, "@AdjustedSalesPriceAmount", d == null ? void 0 : d.adjustedSalePrice);
+    const ie = N(G, "ADDRESS");
+    ie.attrs._StreetAddress = ((wt = d == null ? void 0 : d.address) == null ? void 0 : wt.street) || "", ie.attrs._City = ((Mt = d == null ? void 0 : d.address) == null ? void 0 : Mt.city) || "", ie.attrs._State = ((Ut = d == null ? void 0 : d.address) == null ? void 0 : Ut.state) || "", ie.attrs._PostalCode = (($t = d == null ? void 0 : d.address) == null ? void 0 : $t.zip) || "", H(N(G, "STRUCTURE"), "@GrossLivingAreaSquareFeetCount", d == null ? void 0 : d.glaSqFt);
+    const bt = N(G, Tt);
+    a(bt, "@GSEOverallConditionType", d == null ? void 0 : d.condition), a(bt, "@GSEQualityOfConstructionRatingType", d == null ? void 0 : d.quality), a(N(G, vs), "@GSEShortDateDescription", Fs(d == null ? void 0 : d.saleDate));
+  }), H(N(r, A.costAnalysis), "@ValueIndicatedByCostApproachAmount", (it = e == null ? void 0 : e.reconciliation) == null ? void 0 : it.costApproachValue), H(
+    N(r, A.incomeAnalysis),
     "@ValueIndicatedByIncomeApproachAmount",
-    (D = e == null ? void 0 : e.reconciliation) == null ? void 0 : D.incomeApproachValue
-  ), G(N(s, h.valuation), "@PropertyAppraisedValueAmount", (Z = e == null ? void 0 : e.reconciliation) == null ? void 0 : Z.indicatedValue), a(N(s, h.valuation), "@AppraisalEffectiveDate", (W = e == null ? void 0 : e.metadata) == null ? void 0 : W.effectiveDate), a(N(s, h.reconciliation), "@_SummaryComment", (Q = e == null ? void 0 : e.reconciliation) == null ? void 0 : Q.finalComments);
-  const y = (Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : []).find(
-    (T) => (T == null ? void 0 : T.title) === J.addendumType
-  ), v = Fr(e), d = v.map((T) => un(T.entries)).filter(Boolean).join(`
-`), _ = [(y == null ? void 0 : y.text) || "", d].filter(Boolean);
-  if (_.length)
+    (p = e == null ? void 0 : e.reconciliation) == null ? void 0 : p.incomeApproachValue
+  ), H(N(r, A.valuation), "@PropertyAppraisedValueAmount", (C = e == null ? void 0 : e.reconciliation) == null ? void 0 : C.indicatedValue), a(N(r, A.valuation), "@AppraisalEffectiveDate", (I = e == null ? void 0 : e.metadata) == null ? void 0 : I.effectiveDate), a(N(r, A.reconciliation), "@_SummaryComment", (U = e == null ? void 0 : e.reconciliation) == null ? void 0 : U.finalComments);
+  const V = (Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : []).find(
+    (d) => (d == null ? void 0 : d.title) === ee.addendumType
+  ), F = js(e), R = F.map((d) => an(d.entries)).filter(Boolean).join(`
+`), g = [(V == null ? void 0 : V.text) || "", R].filter(Boolean);
+  if (g.length)
     if (t.spilloverToAddendum !== !1) {
-      const T = N(s, h.propertyAnalysis);
-      T.attrs._Type = J.addendumType, T.attrs._Comment = _.join(`
+      const d = N(r, A.propertyAnalysis);
+      d.attrs._Type = ee.addendumType, d.attrs._Comment = g.join(`
 `);
-      for (const V of v)
-        ln(r, {
-          sourcePaths: V.sourcePaths,
-          targetPath: J.addendumCommentPath,
+      for (const x of F)
+        fn(s, {
+          sourcePaths: x.sourcePaths,
+          targetPath: ee.addendumCommentPath,
           strategy: "addendum",
-          note: V.note
+          note: x.note
         });
-      v.length && St(r, `Spilled ${v.length} field group(s) into the 1004 Additional Features comment.`);
+      F.length && At(s, `Spilled ${F.length} field group(s) into the 1004 Additional Features comment.`);
     } else
-      for (const T of v)
-        for (const V of T.entries)
-          Nt(r, {
-            sourcePath: V.path,
+      for (const d of F)
+        for (const x of d.entries)
+          Ct(s, {
+            sourcePath: x.path,
             reason: "No UAD 2.6 representation and spillover disabled",
-            value: V.value
+            value: x.value
           });
-  let w = 0;
-  for (const T of Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : [])
-    (T == null ? void 0 : T.format) !== "2.6" || !T.path || a(s, T.path, T.value) && (w += 1);
-  w && St(r, `Restored ${w} unmapped 2.6 field(s) at their original paths.`);
-  const L = Array.isArray(t.attachments) ? t.attachments : [];
-  L.forEach((T, V) => {
-    if (!(T != null && T.placeholder)) return;
-    const j = N(
-      s,
-      V === 0 ? "REPORT/EMBEDDED_FILE/DOCUMENT" : `REPORT/EMBEDDED_FILE/DOCUMENT[${V}]`
+  let P = 0;
+  for (const d of Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : [])
+    (d == null ? void 0 : d.format) !== "2.6" || !d.path || a(r, d.path, d.value) && (P += 1);
+  P && At(s, `Restored ${P} unmapped 2.6 field(s) at their original paths.`);
+  const z = Array.isArray(t.attachments) ? t.attachments : [];
+  z.forEach((d, x) => {
+    if (!(d != null && d.placeholder)) return;
+    const G = N(
+      r,
+      x === 0 ? "REPORT/EMBEDDED_FILE/DOCUMENT" : `REPORT/EMBEDDED_FILE/DOCUMENT[${x}]`
     );
-    T.mimeType && (j.attrs.MIMETypeIdentifier = T.mimeType), j.text = T.placeholder;
-  }), k(i, "STRUCTURE") || pt(r, { targetPath: "PROPERTY/STRUCTURE", severity: "error" }), i.attrs._City || pt(r, { targetPath: "PROPERTY@_City" });
-  const K = sn(en(s), L);
-  return cn(r), n.info(`UAD 2.6 composed: ${r.message}`), { xml: K, report: r };
+    d.mimeType && (G.attrs.MIMETypeIdentifier = d.mimeType), G.text = d.placeholder;
+  }), (Q = ($ = e == null ? void 0 : e.subject) == null ? void 0 : $.address) != null && Q.street || dt(s, { targetPath: "subject.address.street" }), (((J = e == null ? void 0 : e.reconciliation) == null ? void 0 : J.indicatedValue) === null || ((K = e == null ? void 0 : e.reconciliation) == null ? void 0 : K.indicatedValue) === void 0) && dt(s, { targetPath: "reconciliation.indicatedValue", severity: "error" });
+  const w = cn(rn(r), z);
+  return pn(s), n.info(`UAD 2.6 composed: ${s.message}`), s.combined.length && n.debug(`spilled: ${s.combined.map((d) => d.sourcePaths.join(", ")).join(" | ")}`), { xml: w, report: s };
 }
-function it(e) {
-  if (Array.isArray(e)) return e.map(it);
+function ut(e) {
+  if (Array.isArray(e)) return e.map(ut);
   if (e !== null && typeof e == "object") {
     const t = {};
-    for (const [n, r] of Object.entries(e)) t[n] = it(r);
+    for (const [n, s] of Object.entries(e)) t[n] = ut(s);
     return t;
   }
   return e;
 }
-function ut(e) {
+function at(e) {
   return e !== null && typeof e == "object" && !Array.isArray(e);
 }
-function fn(e, t) {
-  if (!ut(t)) return t === void 0 ? it(e) : t;
-  const n = ut(e) ? it(e) : {};
-  for (const [r, s] of Object.entries(t))
-    n[r] = ut(s) && ut(n[r]) ? fn(n[r], s) : it(s);
+function En(e, t) {
+  if (!at(t)) return t === void 0 ? ut(e) : t;
+  const n = at(e) ? ut(e) : {};
+  for (const [s, r] of Object.entries(t))
+    n[s] = at(r) && at(n[s]) ? En(n[s], r) : ut(r);
   return n;
 }
-function Yr() {
+function Gs() {
   return {
     metadata: {
       sourceFormat: "3.6",
@@ -1629,96 +1615,96 @@ function Yr() {
     unmappedFields: []
   };
 }
-function pn(e = {}) {
-  return fn(Yr(), e);
+function dn(e = {}) {
+  return En(Gs(), e);
 }
-const Br = /^([^[\]]+)(?:\[(\d+)\])?$/;
-function jr(e, t) {
+const Hs = /^([^[\]]+)(?:\[(\d+)\])?$/;
+function ks(e, t) {
   if (!e || !e.children) return null;
-  const n = Br.exec(t);
+  const n = Hs.exec(t);
   if (!n) return null;
-  const r = n[2] === void 0 ? 0 : Number(n[2]);
-  return e.children.filter((s) => s.name === n[1])[r] || null;
+  const s = n[2] === void 0 ? 0 : Number(n[2]);
+  return e.children.filter((r) => r.name === n[1])[s] || null;
 }
-function re(e, t, n, r) {
-  const { segments: s, attribute: i } = Et(t);
-  let u = e;
+function re(e, t, n, s) {
+  const { segments: r, attribute: i } = Lt(t);
+  let c = e;
   const l = [];
-  for (const o of s) {
-    if (u = jr(u, o), !u) return "";
-    l.push(u);
+  for (const o of r) {
+    if (c = ks(c, o), !c) return "";
+    l.push(c);
   }
   if (i) {
     for (const f of l.slice(0, -1)) n.add(f);
-    const o = r.get(u) || /* @__PURE__ */ new Set();
-    return o.add(i), r.set(u, o), H(u, i);
+    const o = s.get(c) || /* @__PURE__ */ new Set();
+    return o.add(i), s.set(c, o), k(c, i);
   }
   for (const o of l) n.add(o);
-  return ct(u);
+  return ht(c);
 }
-function B(e) {
+function j(e) {
   if (e == null) return null;
   const t = String(e).replace(/[^0-9.\-]/g, "");
   if (t === "" || t === "-" || t === ".") return null;
   const n = Number(t);
   return Number.isFinite(n) ? n : null;
 }
-function Gr(e) {
+function Xs(e) {
   return e === "true" || e === "Y" || e === "Yes" ? !0 : e === "false" || e === "N" || e === "No" ? !1 : null;
 }
-function ce(e, t, n, r) {
-  for (const s of t) {
-    const i = re(e, s, n, r);
+function ue(e, t, n, s) {
+  for (const r of t) {
+    const i = re(e, r, n, s);
     if (i) return i;
   }
   return "";
 }
-function Hr(e, t = {}) {
-  const n = fe("parse", t), { xml: r, attachments: s } = nn(e, t), { root: i } = Jt(r);
+function qs(e, t = {}) {
+  const n = pe("parse", t), { xml: s, attachments: r } = on(e, t), { root: i } = nn(s);
   if (i.name !== "VALUATION_RESPONSE")
     throw new Error(`uad.js: expected a UAD 2.6 VALUATION_RESPONSE root, found <${i.name}>.`);
-  const u = Tt({ sourceFormat: "2.6" }), l = pn({ metadata: { sourceFormat: "2.6", formType: J.formType } }), o = /* @__PURE__ */ new Set(), f = /* @__PURE__ */ new Map(), c = (d) => re(i, d, o, f), E = c(`${h.report}@AppraisalFormType`);
-  E && E !== J.formTypeCode && u.notes.push(`Source declares AppraisalFormType "${E}"; parsed with the Form 1004 adapter.`), c("REPORT/FORM@AppraisalReportContentName"), l.metadata.appraisalId = c(`${h.report}@AppraiserAdditionalFileIdentifier`), l.metadata.reportDate = c(`${h.report}@AppraiserReportSignedDate`), l.metadata.effectiveDate = c(`${h.valuation}@AppraisalEffectiveDate`), l.assignment.lenderName = c(`${h.lender}@_UnparsedName`), l.assignment.lenderAddress = c(`${h.lender}@AppraisalFormsUnparsedAddress`), l.assignment.amcName = c(`${h.amc}@GSEManagementCompanyName`), l.assignment.appraiser.name = c(`${h.appraiser}@_Name`), l.assignment.appraiser.licenseId = c(`${h.appraiserLicense}@_Identifier`), l.assignment.appraiser.licenseType = c(`${h.appraiserLicense}@_Type`), l.assignment.appraiser.state = c(`${h.appraiserLicense}@_State`);
-  const A = c(`${h.borrowerName}@GSEBorrowerName`);
-  A && l.assignment.borrowerNames.push(A), l.subject.address.street = c(`${h.property}@_StreetAddress`), l.subject.address.unit = c(`${h.property}@_StreetAddress2`), l.subject.address.city = c(`${h.property}@_City`), l.subject.address.state = c(`${h.property}@_State`), l.subject.address.zip = c(`${h.property}@_PostalCode`), l.subject.address.county = c(`${h.property}@_County`), c(`${h.legalDescription}@_Type`), c(`${h.legalDescription}@_TypeOtherDescription`), l.subject.legalDescription = c(`${h.legalDescription}@_TextDescription`), l.subject.parcelId = c(`${h.parcel}@GSEAssessorsParcelIdentifier`), l.assignment.contract.salePrice = B(c(`${h.salesContract}@_Amount`)), l.assignment.contract.contractDate = c(`${h.salesContract}@_Date`), l.assignment.contract.isArmLength = Gr(c(`${h.salesContract}@_ArmsLengthIndicator`)), l.site.areaDescription = c(`${h.site}@_AreaDescription`), l.site.areaSqFt = B(l.site.areaDescription), l.site.zoningCode = c(`${h.site}@_ZoningClassificationIdentifier`), l.site.zoningCompliance = c(`${h.site}@_ZoningComplianceType`), l.neighborhood.name = c(`${h.neighborhood}@_Name`), l.neighborhood.locationType = c(`${h.neighborhood}@PropertyNeighborhoodLocationType`), l.neighborhood.builtUp = Mr[c(`${h.neighborhood}@_BuiltupRangeType`)] || "", l.neighborhood.propertyValuesTrend = c(`${h.neighborhood}@_PropertyValueTrendType`);
-  const R = k(k(i, "PROPERTY"), "STRUCTURE"), P = It(i, "COMPARABLE_SALE").find(
-    (d) => H(d, "PropertySequenceIdentifier") === "0"
+  const c = mt({ sourceFormat: "2.6" }), l = dn({ metadata: { sourceFormat: "2.6", formType: ee.formType } }), o = /* @__PURE__ */ new Set(), f = /* @__PURE__ */ new Map(), u = (R) => re(i, R, o, f), E = u(`${A.report}@AppraisalFormType`);
+  E && E !== ee.formTypeCode && c.notes.push(`Source declares AppraisalFormType "${E}"; parsed with the Form 1004 adapter.`), u("REPORT/FORM@AppraisalReportContentName"), l.metadata.appraisalId = u(`${A.report}@AppraiserAdditionalFileIdentifier`), l.metadata.reportDate = u(`${A.report}@AppraiserReportSignedDate`), l.metadata.effectiveDate = u(`${A.valuation}@AppraisalEffectiveDate`), l.assignment.lenderName = u(`${A.lender}@_UnparsedName`), l.assignment.lenderAddress = u(`${A.lender}@AppraisalFormsUnparsedAddress`), l.assignment.amcName = u(`${A.amc}@GSEManagementCompanyName`), l.assignment.appraiser.name = u(`${A.appraiser}@_Name`), l.assignment.appraiser.licenseId = u(`${A.appraiserLicense}@_Identifier`), l.assignment.appraiser.licenseType = u(`${A.appraiserLicense}@_Type`), l.assignment.appraiser.state = u(`${A.appraiserLicense}@_State`);
+  const h = u(`${A.borrowerName}@GSEBorrowerName`);
+  h && l.assignment.borrowerNames.push(h), l.subject.address.street = u(`${A.property}@_StreetAddress`), l.subject.address.unit = u(`${A.property}@_StreetAddress2`), l.subject.address.city = u(`${A.property}@_City`), l.subject.address.state = u(`${A.property}@_State`), l.subject.address.zip = u(`${A.property}@_PostalCode`), l.subject.address.county = u(`${A.property}@_County`), u(`${A.legalDescription}@_Type`), u(`${A.legalDescription}@_TypeOtherDescription`), l.subject.legalDescription = u(`${A.legalDescription}@_TextDescription`), l.subject.parcelId = u(`${A.parcel}@GSEAssessorsParcelIdentifier`), l.assignment.contract.salePrice = j(u(`${A.salesContract}@_Amount`)), l.assignment.contract.contractDate = u(`${A.salesContract}@_Date`), l.assignment.contract.isArmLength = Xs(u(`${A.salesContract}@_ArmsLengthIndicator`)), l.site.areaDescription = u(`${A.site}@_AreaDescription`), l.site.areaSqFt = j(l.site.areaDescription), l.site.zoningCode = u(`${A.site}@_ZoningClassificationIdentifier`), l.site.zoningCompliance = u(`${A.site}@_ZoningComplianceType`), l.neighborhood.name = u(`${A.neighborhood}@_Name`), l.neighborhood.locationType = u(`${A.neighborhood}@PropertyNeighborhoodLocationType`), l.neighborhood.builtUp = Us[u(`${A.neighborhood}@_BuiltupRangeType`)] || "", l.neighborhood.propertyValuesTrend = u(`${A.neighborhood}@_PropertyValueTrendType`);
+  const _ = B(B(i, "PROPERTY"), "STRUCTURE"), O = Rt(i, "COMPARABLE_SALE").find(
+    (R) => k(R, "PropertySequenceIdentifier") === "0"
   );
-  P && o.add(P);
-  const g = [
-    `${at}@GSEOverallConditionType`,
+  O && o.add(O);
+  const L = [
+    `${Tt}@GSEOverallConditionType`,
     "COMPARISON_DETAIL@GSEOverallConditionType"
-  ], C = [
-    `${at}@GSEQualityOfConstructionRatingType`,
+  ], m = [
+    `${Tt}@GSEQualityOfConstructionRatingType`,
     "COMPARISON_DETAIL@GSEQualityOfConstructionRatingType"
-  ], $ = P ? ce(P, g, o, f) : "", y = P ? ce(P, C, o, f) : "";
-  l.improvements.overallQuality = y, l.improvements.overallCondition = $, l.improvements.structures.push({
+  ], b = O ? ue(O, L, o, f) : "", V = O ? ue(O, m, o, f) : "";
+  l.improvements.overallQuality = V, l.improvements.overallCondition = b, l.improvements.structures.push({
     structureType: "PrimaryDwelling",
-    yearBuilt: B(re(R, "@PropertyStructureBuiltYear", o, f)),
-    glaSqFt: B(re(R, "@GrossLivingAreaSquareFeetCount", o, f)),
-    totalRooms: B(re(R, "@TotalRoomCount", o, f)),
-    bedrooms: B(re(R, "@TotalBedroomCount", o, f)),
-    bathrooms: wr(re(R, "@TotalBathroomCount", o, f)),
-    conditionRating: $,
-    qualityRating: y,
+    yearBuilt: j(re(_, "@PropertyStructureBuiltYear", o, f)),
+    glaSqFt: j(re(_, "@GrossLivingAreaSquareFeetCount", o, f)),
+    totalRooms: j(re(_, "@TotalRoomCount", o, f)),
+    bedrooms: j(re(_, "@TotalBedroomCount", o, f)),
+    bathrooms: Ds(re(_, "@TotalBathroomCount", o, f)),
+    conditionRating: b,
+    qualityRating: V,
     defects: []
   });
-  for (const d of It(i, "COMPARABLE_SALE")) {
-    const _ = H(d, "PropertySequenceIdentifier");
-    if (!_ || _ === "0") continue;
-    const w = k(d, "ADDRESS");
-    w && o.add(w), l.salesComparison.comparables.push({
-      index: Number(_),
+  for (const R of Rt(i, "COMPARABLE_SALE")) {
+    const g = k(R, "PropertySequenceIdentifier");
+    if (!g || g === "0") continue;
+    const P = B(R, "ADDRESS");
+    P && o.add(P), l.salesComparison.comparables.push({
+      index: Number(g),
       address: {
-        street: H(w, "_StreetAddress"),
-        city: H(w, "_City"),
-        state: H(w, "_State"),
-        zip: H(w, "_PostalCode")
+        street: k(P, "_StreetAddress"),
+        city: k(P, "_City"),
+        state: k(P, "_State"),
+        zip: k(P, "_PostalCode")
       },
-      salePrice: B(H(d, "PropertySalesAmount")),
-      saleDate: $r(
-        ce(
-          d,
+      salePrice: j(k(R, "PropertySalesAmount")),
+      saleDate: xs(
+        ue(
+          R,
           [
             "COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION@GSEShortDateDescription",
             "COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION@GSEShortDateDescription"
@@ -1727,415 +1713,425 @@ function Hr(e, t = {}) {
           f
         )
       ),
-      glaSqFt: B(re(d, "STRUCTURE@GrossLivingAreaSquareFeetCount", o, f)),
-      condition: ce(d, g, o, f),
-      quality: ce(d, C, o, f),
-      netAdjustment: B(H(d, "SalePriceTotalAdjustmentAmount")),
-      adjustedSalePrice: B(H(d, "AdjustedSalesPriceAmount")),
+      glaSqFt: j(re(R, "STRUCTURE@GrossLivingAreaSquareFeetCount", o, f)),
+      condition: ue(R, L, o, f),
+      quality: ue(R, m, o, f),
+      netAdjustment: j(k(R, "SalePriceTotalAdjustmentAmount")),
+      adjustedSalePrice: j(k(R, "AdjustedSalesPriceAmount")),
       proximityMiles: null,
       weight: ""
-    }), o.add(d);
+    }), o.add(R);
   }
-  l.reconciliation.salesComparisonValue = B(
-    c(`${h.salesComparison}@ValueIndicatedBySalesComparisonApproachAmount`)
-  ), l.reconciliation.costApproachValue = B(
-    c(`${h.costAnalysis}@ValueIndicatedByCostApproachAmount`)
-  ), l.reconciliation.incomeApproachValue = B(
-    c(`${h.incomeAnalysis}@ValueIndicatedByIncomeApproachAmount`)
-  ), l.reconciliation.indicatedValue = B(c(`${h.valuation}@PropertyAppraisedValueAmount`)), l.reconciliation.finalComments = ce(
+  l.reconciliation.salesComparisonValue = j(
+    u(`${A.salesComparison}@ValueIndicatedBySalesComparisonApproachAmount`)
+  ), l.reconciliation.costApproachValue = j(
+    u(`${A.costAnalysis}@ValueIndicatedByCostApproachAmount`)
+  ), l.reconciliation.incomeApproachValue = j(
+    u(`${A.incomeAnalysis}@ValueIndicatedByIncomeApproachAmount`)
+  ), l.reconciliation.indicatedValue = j(u(`${A.valuation}@PropertyAppraisedValueAmount`)), l.reconciliation.finalComments = ue(
     i,
-    [`${h.reconciliation}@_SummaryComment`],
+    [`${A.reconciliation}@_SummaryComment`],
     o,
     f
-  ), c("PROPERTY/PROPERTY_ANALYSIS@_Type");
-  const v = c(J.addendumCommentPath);
-  return v && l.addenda.push({ title: J.addendumType, text: v }), l.unmappedFields = rn(i, o, {
+  ), u("PROPERTY/PROPERTY_ANALYSIS@_Type");
+  const F = u(ee.addendumCommentPath);
+  return F && l.addenda.push({ title: ee.addendumType, text: F }), l.unmappedFields = ln(i, o, {
     format: "2.6",
     consumedAttributes: f,
-    excludeAttribute: (d) => d === "xmlns" || d.startsWith("xmlns:") || d.startsWith("xlink:")
-  }), u.notes.push(
+    excludeAttribute: (R) => R === "xmlns" || R.startsWith("xmlns:") || R.startsWith("xlink:")
+  }), c.notes.push(
     "UAD 2.6 Form 1004 v1.0 maps the primary grid columns. Comparable rows are taken as fully mapped, so other grid columns are not carried into the model."
-  ), n.info(
-    `UAD 2.6 parsed: form ${l.metadata.formType}, ${l.improvements.structures.length} structure(s), ${l.salesComparison.comparables.length} comparable(s), ${l.unmappedFields.length} unmapped field(s), ${s.length} attachment(s)`
-  ), {
+  ), c.formType = l.metadata.formType, c.message = `Parsed UAD 2.6 (${l.metadata.formType}): ${l.improvements.structures.length} structure(s), ${l.salesComparison.comparables.length} comparable(s), ${l.unmappedFields.length} unmapped field(s), ${r.length} attachment(s).`, n.info(c.message), l.unmappedFields.length && n.debug(`unmapped paths: ${l.unmappedFields.map((R) => R.path).join(", ")}`), {
     sourceFormat: "2.6",
     formType: l.metadata.formType,
     data: l,
-    attachments: s,
-    report: u
+    attachments: r,
+    report: c
   };
 }
-const kr = /^([^[\]]+)(?:\[(\d+)\])?$/, Xr = "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/VALUATION/VALUATION_RESPONSE/VALUATION_ANALYSES/VALUATION_ANALYSIS";
-function qr(e, t) {
+const zs = /^([^[\]]+)(?:\[(\d+)\])?$/, Zs = "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/VALUATION/VALUATION_RESPONSE/VALUATION_ANALYSES/VALUATION_ANALYSIS";
+function Ws(e, t) {
   if (!e || !e.children) return null;
-  const n = kr.exec(t);
+  const n = zs.exec(t);
   if (!n) return null;
-  const r = n[2] === void 0 ? 0 : Number(n[2]);
-  return e.children.filter((s) => s.name === n[1])[r] || null;
+  const s = n[2] === void 0 ? 0 : Number(n[2]);
+  return e.children.filter((r) => r.name === n[1])[s] || null;
 }
-function m(e, t, n) {
-  const { segments: r, attribute: s } = Et(t);
+function T(e, t, n) {
+  const { segments: s, attribute: r } = Lt(t);
   let i = e;
-  const u = [];
-  for (const l of r) {
-    if (i = qr(i, l), !i) return "";
-    u.push(i);
+  const c = [];
+  for (const l of s) {
+    if (i = Ws(i, l), !i) return "";
+    c.push(i);
   }
-  for (const l of u) n.add(l);
-  return s ? H(i, s) : ct(i);
+  for (const l of c) n.add(l);
+  return r ? k(i, r) : ht(i);
 }
-function b(e) {
+function M(e) {
   if (e == null) return null;
   const t = String(e).replace(/[^0-9.\-]/g, "");
   if (t === "" || t === "-" || t === ".") return null;
   const n = Number(t);
   return Number.isFinite(n) ? n : null;
 }
-function dt(e) {
+function It(e) {
   return e === "true" || e === "Y" || e === "Yes" ? !0 : e === "false" || e === "N" || e === "No" ? !1 : null;
 }
-function zr(e) {
+function Qs(e) {
   return e === "xmlns" || e.startsWith("xmlns:") || e.startsWith("xlink:") || e.startsWith("gse:") || e === "MISMOReferenceModelIdentifier";
 }
-function st(e, t) {
-  return ot(e, (r) => r.name === "PARTY").find(
-    (r) => ot(r, (s) => s.name === "ROLE_DETAIL").some(
-      (s) => x(s, "PartyRoleType") === t
+function ct(e, t) {
+  return ft(e, (s) => s.name === "PARTY").find(
+    (s) => ft(s, (r) => r.name === "ROLE_DETAIL").some(
+      (r) => D(r, "PartyRoleType") === t
     )
   ) || null;
 }
-function ht(e) {
+function Nt(e) {
   if (!e) return "";
-  const t = ee(e, "NAME");
+  const t = te(e, "NAME");
   if (!t) return "";
-  const n = x(t, "FullName");
-  return n || [x(t, "FirstName"), x(t, "MiddleName"), x(t, "LastName")].filter(Boolean).join(" ").trim();
+  const n = D(t, "FullName");
+  return n || [D(t, "FirstName"), D(t, "MiddleName"), D(t, "LastName")].filter(Boolean).join(" ").trim();
 }
-function Zr(e, t = {}) {
-  const n = fe("parse", t), { xml: r, attachments: s } = nn(e, t), { root: i } = Jt(r), u = Tt({ sourceFormat: "3.6" }), l = pn(), o = /* @__PURE__ */ new Set(), f = ee(i, "VALUATION_ANALYSIS") || i, c = ee(i, "DEAL") || i;
-  l.metadata.sourceFormat = "3.6", l.metadata.formType = "URAR", l.metadata.appraisalId = m(f, "VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraiserFileIdentifier", o), l.metadata.effectiveDate = m(
+function Js(e, t = {}) {
+  const n = pe("parse", t), { xml: s, attachments: r } = on(e, t), { root: i } = nn(s), c = mt({ sourceFormat: "3.6" }), l = dn(), o = /* @__PURE__ */ new Set(), f = te(i, "VALUATION_ANALYSIS") || i, u = te(i, "DEAL") || i;
+  l.metadata.sourceFormat = "3.6", l.metadata.formType = "URAR";
+  const E = D(
+    B(B(f, "VALUATION_REPORT"), "VALUATION_REPORT_DETAIL"),
+    "ValuationReportContentIdentifier"
+  );
+  E && !/URAR/i.test(E) && c.notes.push(
+    `Source report content is "${E}"; parsed with the URAR adapter (v1.0 covers the URAR only).`
+  ), l.metadata.appraisalId = T(f, "VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraiserFileIdentifier", o), l.metadata.effectiveDate = T(
     f,
     "VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/AppraisalReportEffectiveDate",
     o
-  ), l.metadata.reportDate = m(
+  ), l.metadata.reportDate = T(
     i,
     "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate",
     o
   );
-  const E = st(c, "Lender");
-  if (E) {
-    l.assignment.lenderName = x(ee(E, "LEGAL_ENTITY_DETAIL"), "FullName");
-    const d = ee(E, "ADDRESS");
-    l.assignment.lenderAddress = d ? [
-      x(d, "AddressLineText"),
-      x(d, "CityName"),
-      x(d, "StateCode"),
-      x(d, "PostalCode")
+  const h = ct(u, "Lender");
+  if (h) {
+    l.assignment.lenderName = D(te(h, "LEGAL_ENTITY_DETAIL"), "FullName");
+    const g = te(h, "ADDRESS");
+    l.assignment.lenderAddress = g ? [
+      D(g, "AddressLineText"),
+      D(g, "CityName"),
+      D(g, "StateCode"),
+      D(g, "PostalCode")
     ].filter(Boolean).join(", ") : "";
   }
-  const A = st(c, "ManagementCompany") || st(c, "AppraisalManagementCompany");
-  A && (l.assignment.amcName = x(ee(A, "LEGAL_ENTITY_DETAIL"), "FullName") || ht(A));
-  const R = st(c, "Appraiser");
-  if (R) {
-    l.assignment.appraiser.name = ht(R);
-    const d = ee(R, "LICENSE_DETAIL");
-    d && (l.assignment.appraiser.licenseId = x(d, "LicenseIdentifier"), l.assignment.appraiser.state = x(d, "LicenseIssuingAuthorityStateCode")), l.assignment.appraiser.licenseType = x(ee(R, "APPRAISER_LICENSE"), "AppraiserLicenseType"), l.assignment.appraiser.companyName = x(ee(R, "APPRAISER_DETAIL"), "AppraiserCompanyName");
+  const _ = ct(u, "ManagementCompany") || ct(u, "AppraisalManagementCompany");
+  _ && (l.assignment.amcName = D(te(_, "LEGAL_ENTITY_DETAIL"), "FullName") || Nt(_));
+  const O = ct(u, "Appraiser");
+  if (O) {
+    l.assignment.appraiser.name = Nt(O);
+    const g = te(O, "LICENSE_DETAIL");
+    g && (l.assignment.appraiser.licenseId = D(g, "LicenseIdentifier"), l.assignment.appraiser.state = D(g, "LicenseIssuingAuthorityStateCode")), l.assignment.appraiser.licenseType = D(te(O, "APPRAISER_LICENSE"), "AppraiserLicenseType"), l.assignment.appraiser.companyName = D(te(O, "APPRAISER_DETAIL"), "AppraiserCompanyName");
   }
-  for (const d of ["Borrower", "CoBorrower"]) {
-    const _ = ht(st(c, d));
-    _ && l.assignment.borrowerNames.push(_);
+  for (const g of ["Borrower", "CoBorrower"]) {
+    const P = Nt(ct(u, g));
+    P && l.assignment.borrowerNames.push(P);
   }
-  const P = Ft(k(f, "PROPERTIES"), "PROPERTY"), g = P.find((d) => H(d, "ValuationUseType") === "SubjectProperty") || P[0] || null, C = P.filter((d) => H(d, "ValuationUseType") === "SalesComparable");
-  if (!g)
-    u.missing.push({ targetPath: "PROPERTIES/PROPERTY[SubjectProperty]", severity: "error" });
+  const L = Bt(B(f, "PROPERTIES"), "PROPERTY"), m = L.find((g) => k(g, "ValuationUseType") === "SubjectProperty") || L[0] || null, b = L.filter((g) => k(g, "ValuationUseType") === "SalesComparable");
+  if (!m)
+    c.missing.push({ targetPath: "PROPERTIES/PROPERTY[SubjectProperty]", severity: "error" });
   else {
-    o.add(g), l.subject.address.street = m(g, "ADDRESS/AddressLineText", o), l.subject.address.unit = m(g, "ADDRESS/AddressAdditionalLineText", o), l.subject.address.city = m(g, "ADDRESS/CityName", o), l.subject.address.state = m(g, "ADDRESS/StateCode", o), l.subject.address.zip = m(g, "ADDRESS/PostalCode", o), l.subject.address.county = m(g, "ADDRESS/CountyName", o), l.subject.legalDescription = m(g, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", o), l.subject.parcelId = m(g, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier", o) || m(g, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier", o);
-    const d = k(g, "SITE");
-    l.site.areaSqFt = b(m(d, "SITE_SIZE_LAYOUT/LotSizeAreaMeasure", o)), l.site.zoningCode = m(d, "SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", o), l.site.zoningCompliance = m(d, "SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", o);
-    const _ = k(g, "NEIGHBORHOOD");
-    l.neighborhood.name = m(_, "NEIGHBORHOOD_DETAIL/NeighborhoodName", o), l.neighborhood.locationType = m(_, "NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", o) || m(_, "NEIGHBORHOOD_DETAIL/NeighborhoodLocationType", o), l.neighborhood.builtUp = m(_, "NEIGHBORHOOD_DETAIL/BuiltUpRangeType", o), l.neighborhood.propertyValuesTrend = m(_, "NEIGHBORHOOD_DETAIL/PropertyValueTrendType", o), l.improvements.overallQuality = m(g, "PROPERTY_DETAIL/OverallQualityRatingCode", o), l.improvements.overallCondition = m(g, "PROPERTY_DETAIL/OverallConditionRatingCode", o);
-    for (const L of Ft(k(g, "IMPROVEMENTS"), "IMPROVEMENT")) {
-      const K = dt(m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/AccessoryDwellingUnitIndicator", o)) === !0, z = m(L, "IMPROVEMENT_DETAIL/ImprovementType", o), te = b(m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount", o)), ne = b(m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount", o));
+    o.add(m), l.subject.address.street = T(m, "ADDRESS/AddressLineText", o), l.subject.address.unit = T(m, "ADDRESS/AddressAdditionalLineText", o), l.subject.address.city = T(m, "ADDRESS/CityName", o), l.subject.address.state = T(m, "ADDRESS/StateCode", o), l.subject.address.zip = T(m, "ADDRESS/PostalCode", o), l.subject.address.county = T(m, "ADDRESS/CountyName", o), l.subject.legalDescription = T(m, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", o), l.subject.parcelId = T(m, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier", o) || T(m, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier", o);
+    const g = B(m, "SITE");
+    l.site.areaSqFt = M(T(g, "SITE_SIZE_LAYOUT/LotSizeAreaMeasure", o)), l.site.zoningCode = T(g, "SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", o), l.site.zoningCompliance = T(g, "SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", o);
+    const P = B(m, "NEIGHBORHOOD");
+    l.neighborhood.name = T(P, "NEIGHBORHOOD_DETAIL/NeighborhoodName", o), l.neighborhood.locationType = T(P, "NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", o) || T(P, "NEIGHBORHOOD_DETAIL/NeighborhoodLocationType", o), l.neighborhood.builtUp = T(P, "NEIGHBORHOOD_DETAIL/BuiltUpRangeType", o), l.neighborhood.propertyValuesTrend = T(P, "NEIGHBORHOOD_DETAIL/PropertyValueTrendType", o), l.improvements.overallQuality = T(m, "PROPERTY_DETAIL/OverallQualityRatingCode", o), l.improvements.overallCondition = T(m, "PROPERTY_DETAIL/OverallConditionRatingCode", o);
+    for (const w of Bt(B(m, "IMPROVEMENTS"), "IMPROVEMENT")) {
+      const Z = It(T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/AccessoryDwellingUnitIndicator", o)) === !0, W = T(w, "IMPROVEMENT_DETAIL/ImprovementType", o), ne = M(T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount", o)), se = M(T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount", o));
       l.improvements.structures.push({
-        structureType: K ? "ADU" : z === "Dwelling" ? "PrimaryDwelling" : z || "PrimaryDwelling",
-        yearBuilt: b(m(L, "IMPROVEMENT_DETAIL/PropertyStructureBuiltYear", o)),
-        glaSqFt: b(
-          m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", o)
+        structureType: Z ? "ADU" : W === "Dwelling" ? "PrimaryDwelling" : W || "PrimaryDwelling",
+        yearBuilt: M(T(w, "IMPROVEMENT_DETAIL/PropertyStructureBuiltYear", o)),
+        glaSqFt: M(
+          T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", o)
         ),
-        totalRooms: b(m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/RoomCount", o)),
-        bedrooms: b(m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount", o)),
-        bathrooms: te === null && ne === null ? null : (te || 0) + (ne || 0) * 0.5,
-        conditionRating: m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode", o),
-        qualityRating: m(L, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode", o),
+        totalRooms: M(T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/RoomCount", o)),
+        bedrooms: M(T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount", o)),
+        bathrooms: ne === null && se === null ? null : (ne || 0) + (se || 0) * 0.5,
+        conditionRating: T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode", o),
+        qualityRating: T(w, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode", o),
         defects: []
       });
     }
-    const w = l.improvements.structures[0];
-    for (const L of ot(k(g, "PROPERTY_DEFECT"), (K) => K.name === "DEFECT")) {
-      const K = dt(m(L, "DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator", o)), z = {
-        component: m(L, "DEFECT_DETAIL/DefectComponentLabelType", o),
-        severity: K === !0 ? "Structural" : "Cosmetic",
-        description: m(L, "DEFECT_DETAIL/DefectItemDescription", o),
-        costToRepair: b(m(L, "DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount", o))
+    const z = l.improvements.structures[0];
+    for (const w of ft(B(m, "PROPERTY_DEFECT"), (Z) => Z.name === "DEFECT")) {
+      const Z = It(T(w, "DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator", o)), W = {
+        component: T(w, "DEFECT_DETAIL/DefectComponentLabelType", o),
+        severity: Z === !0 ? "Structural" : "Cosmetic",
+        description: T(w, "DEFECT_DETAIL/DefectItemDescription", o),
+        costToRepair: M(T(w, "DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount", o))
       };
-      w ? w.defects.push(z) : l.improvements.structures.push({ structureType: "PrimaryDwelling", defects: [z] });
+      z ? z.defects.push(W) : l.improvements.structures.push({ structureType: "PrimaryDwelling", defects: [W] });
     }
-    l.assignment.contract.salePrice = b(
-      m(g, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractAmount", o)
-    ), l.assignment.contract.contractDate = m(
-      g,
+    l.assignment.contract.salePrice = M(
+      T(m, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractAmount", o)
+    ), l.assignment.contract.contractDate = T(
+      m,
       "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractDate",
       o
-    ), l.assignment.contract.isArmLength = dt(
-      m(g, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/ArmsLengthIndicator", o)
-    ), l.assignment.contract.concessionAmount = b(
-      m(g, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/TotalSalesConcessionAmount", o)
+    ), l.assignment.contract.isArmLength = It(
+      T(m, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/ArmsLengthIndicator", o)
+    ), l.assignment.contract.concessionAmount = M(
+      T(m, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/TotalSalesConcessionAmount", o)
     );
   }
-  C.forEach((d, _) => {
-    o.add(d), l.salesComparison.comparables.push({
-      index: b(m(d, "COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber", o)) ?? _ + 1,
+  b.forEach((g, P) => {
+    o.add(g), l.salesComparison.comparables.push({
+      index: M(T(g, "COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber", o)) ?? P + 1,
       address: {
-        street: m(d, "ADDRESS/AddressLineText", o),
-        city: m(d, "ADDRESS/CityName", o),
-        state: m(d, "ADDRESS/StateCode", o),
-        zip: m(d, "ADDRESS/PostalCode", o)
+        street: T(g, "ADDRESS/AddressLineText", o),
+        city: T(g, "ADDRESS/CityName", o),
+        state: T(g, "ADDRESS/StateCode", o),
+        zip: T(g, "ADDRESS/PostalCode", o)
       },
-      salePrice: b(
-        m(d, "SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionAmount", o)
+      salePrice: M(
+        T(g, "SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionAmount", o)
       ),
-      saleDate: m(d, "SALES_HISTORIES/SALES_HISTORY/OwnershipTransferDate", o),
-      glaSqFt: b(
-        m(d, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", o)
+      saleDate: T(g, "SALES_HISTORIES/SALES_HISTORY/OwnershipTransferDate", o),
+      glaSqFt: M(
+        T(g, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", o)
       ),
-      condition: m(d, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode", o),
-      quality: m(d, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode", o),
-      netAdjustment: b(m(d, "COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount", o)),
-      adjustedSalePrice: b(m(d, "COMPARABLE/COMPARABLE_DETAIL/AdjustedSalesPriceAmount", o)),
-      proximityMiles: b(
-        m(d, "COMPARABLE/COMPARABLE_DETAIL/ProximityToSubjectDistanceLinearMeasure", o)
+      condition: T(g, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode", o),
+      quality: T(g, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode", o),
+      netAdjustment: M(T(g, "COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount", o)),
+      adjustedSalePrice: M(T(g, "COMPARABLE/COMPARABLE_DETAIL/AdjustedSalesPriceAmount", o)),
+      proximityMiles: M(
+        T(g, "COMPARABLE/COMPARABLE_DETAIL/ProximityToSubjectDistanceLinearMeasure", o)
       ),
-      weight: m(d, "COMPARABLE/COMPARABLE_DETAIL/ComparableWeightType", o)
+      weight: T(g, "COMPARABLE/COMPARABLE_DETAIL/ComparableWeightType", o)
     });
   });
-  const $ = k(f, "VALUATION_REPORT"), y = k($, "APPROACH_TO_VALUE");
-  l.salesComparison.comments = m(
-    y,
+  const V = B(f, "VALUATION_REPORT"), F = B(V, "APPROACH_TO_VALUE");
+  l.salesComparison.comments = T(
+    F,
     "SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/SalesComparisonCommentDescription",
     o
-  ), l.reconciliation.salesComparisonValue = b(
-    m(y, "SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/ValueIndicatedBySalesComparisonAmount", o)
-  ), l.reconciliation.costApproachValue = b(
-    m(y, "COST_APPROACH/COST_APPROACH_DETAIL/ValueIndicatedByCostApproachAmount", o)
-  ), l.reconciliation.incomeApproachValue = b(
-    m(y, "INCOME_APPROACH/INCOME_APPROACH_DETAIL/ValueIndicatedByIncomeApproachAmount", o)
+  ), l.reconciliation.salesComparisonValue = M(
+    T(F, "SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/ValueIndicatedBySalesComparisonAmount", o)
+  ), l.reconciliation.costApproachValue = M(
+    T(F, "COST_APPROACH/COST_APPROACH_DETAIL/ValueIndicatedByCostApproachAmount", o)
+  ), l.reconciliation.incomeApproachValue = M(
+    T(F, "INCOME_APPROACH/INCOME_APPROACH_DETAIL/ValueIndicatedByIncomeApproachAmount", o)
   );
-  const v = k($, "VALUATION_RECONCILIATION");
-  l.reconciliation.indicatedValue = b(
-    m(v, "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount", o)
-  ), l.reconciliation.asIsCondition = m(
-    v,
+  const R = B(V, "VALUATION_RECONCILIATION");
+  l.reconciliation.indicatedValue = M(
+    T(R, "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount", o)
+  ), l.reconciliation.asIsCondition = T(
+    R,
     "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/PropertyAsIsConditionRatingCode",
     o
-  ), l.reconciliation.finalComments = m(
-    v,
+  ), l.reconciliation.finalComments = T(
+    R,
     "VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription",
     o
   );
-  for (const d of ot($, (_) => _.name === "VALUATION_COMMENTARY")) {
-    o.add(d);
-    const _ = x(d, "ValuationAnalysisCategoryType") || "General Addendum", w = x(d, "ValuationCommentText");
-    w && l.addenda.push({ title: _, text: w });
+  for (const g of ft(V, (P) => P.name === "VALUATION_COMMENTARY")) {
+    o.add(g);
+    const P = D(g, "ValuationAnalysisCategoryType") || "General Addendum", z = D(g, "ValuationCommentText");
+    z && l.addenda.push({ title: P, text: z });
   }
-  return l.unmappedFields = rn(f, o, {
+  return l.unmappedFields = ln(f, o, {
     format: "3.6",
-    excludeAttribute: zr
-  }), n.info(
-    `UAD 3.6 parsed: form ${l.metadata.formType}, ${l.improvements.structures.length} structure(s), ${l.salesComparison.comparables.length} comparable(s), ${l.unmappedFields.length} unmapped field(s), ${s.length} attachment(s)`
-  ), {
+    excludeAttribute: Qs
+  }), c.formType = l.metadata.formType, c.message = `Parsed UAD 3.6 (${l.metadata.formType}): ${l.improvements.structures.length} structure(s), ${l.salesComparison.comparables.length} comparable(s), ${l.unmappedFields.length} unmapped field(s), ${r.length} attachment(s).`, n.info(c.message), l.unmappedFields.length && n.debug(`unmapped paths: ${l.unmappedFields.map((g) => g.path).join(", ")}`), {
     sourceFormat: "3.6",
     formType: l.metadata.formType,
     data: l,
-    attachments: s,
-    report: u
+    attachments: r,
+    report: c
   };
 }
-const Wr = "http://www.mismo.org/residential/2009/schemas", Qr = "http://www.w3.org/1999/xlink", Jr = "http://www.datamodelextension.org", Kr = "3.6.0366";
-function es() {
+const Ks = "http://www.mismo.org/residential/2009/schemas", er = "http://www.w3.org/1999/xlink", tr = "http://www.datamodelextension.org", nr = "3.6.0366";
+function sr() {
   return X("MESSAGE", {
-    "xmlns:xlink": Qr,
-    xmlns: Wr,
-    "xmlns:gse": Jr,
-    MISMOReferenceModelIdentifier: Kr
+    "xmlns:xlink": er,
+    xmlns: Ks,
+    "xmlns:gse": tr,
+    MISMOReferenceModelIdentifier: nr
   });
 }
 function S(e, t) {
   const n = t.split("/");
-  let r = e;
-  for (const s of n) {
-    const i = /^([^[\]]+)(?:\[(\d+)\])?$/.exec(s);
-    if (!i) return r;
-    const u = i[2] === void 0 ? 0 : Number(i[2]), l = r.children.filter((o) => o.name === i[1]);
-    for (; l.length <= u; ) {
+  let s = e;
+  for (const r of n) {
+    const i = /^([^[\]]+)(?:\[(\d+)\])?$/.exec(r);
+    if (!i) return s;
+    const c = i[2] === void 0 ? 0 : Number(i[2]), l = s.children.filter((o) => o.name === i[1]);
+    for (; l.length <= c; ) {
       const o = X(i[1]);
-      r.children.push(o), l.push(o);
+      s.children.push(o), l.push(o);
     }
-    r = l[u];
+    s = l[c];
   }
-  return r;
+  return s;
 }
 function q(e, t, n) {
   n == null || n === "" || a(e, t, String(n));
 }
-function ts(e, t, n) {
-  const r = S(e, t);
-  for (const [s, i] of Object.entries(n))
-    i != null && i !== "" && (r.attrs[s] = String(i));
-  return r;
+function rr(e, t, n) {
+  const s = S(e, t);
+  for (const [r, i] of Object.entries(n))
+    i != null && i !== "" && (s.attrs[r] = String(i));
+  return s;
 }
-function ns(e, t = {}) {
-  var d, _, w, L, K, z, te, ne, pe, ae, Ee, Te, Ae, de, he, me, ge, Ie, Ne, Se, Oe, Re, Ce, Pe, _e, ye, Le, Me, be, we, Ue, De, $e, xe, Ve, Fe, ve, Ye, Be, je, Ge, He, ke, Xe, qe, ze, Ze, We, Qe, Je, Ke, et, tt;
-  const n = fe("compose", t), r = Tt({ sourceFormat: ((d = e == null ? void 0 : e.metadata) == null ? void 0 : d.sourceFormat) || "3.6", targetFormat: "3.6" });
-  r.formType = t.formType || ((_ = e == null ? void 0 : e.metadata) == null ? void 0 : _.formType) || "URAR";
-  const s = es(), i = S(s, Xr), u = (p, O = "") => Or(i, p) || O, l = ts(i, "PROPERTIES/PROPERTY", { ValuationUseType: "SubjectProperty" });
-  if (a(l, "ADDRESS/AddressLineText", (L = (w = e == null ? void 0 : e.subject) == null ? void 0 : w.address) == null ? void 0 : L.street), a(l, "ADDRESS/AddressAdditionalLineText", (z = (K = e == null ? void 0 : e.subject) == null ? void 0 : K.address) == null ? void 0 : z.unit), a(l, "ADDRESS/CityName", (ne = (te = e == null ? void 0 : e.subject) == null ? void 0 : te.address) == null ? void 0 : ne.city), a(l, "ADDRESS/StateCode", (ae = (pe = e == null ? void 0 : e.subject) == null ? void 0 : pe.address) == null ? void 0 : ae.state), a(l, "ADDRESS/PostalCode", (Te = (Ee = e == null ? void 0 : e.subject) == null ? void 0 : Ee.address) == null ? void 0 : Te.zip), a(l, "ADDRESS/CountyName", (de = (Ae = e == null ? void 0 : e.subject) == null ? void 0 : Ae.address) == null ? void 0 : de.county), a(l, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", (he = e == null ? void 0 : e.subject) == null ? void 0 : he.legalDescription), (me = e == null ? void 0 : e.subject) != null && me.parcelId) {
-    const p = S(l, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION");
+function ir(e, t = {}) {
+  var P, z, w, Z, W, ne, se, ae, Ee, de, Ae, Te, he, me, ge, Ie, Ne, Se, Oe, Re, Ce, Pe, _e, ye, Le, be, we, Me, Ue, $e, De, Ve, Fe, xe, ve, Ye, je, Be, Ge, He, ke, Xe, qe, ze, Ze, We, Qe, Je, Ke, et, tt, nt, st, rt, it;
+  const n = pe("compose", t), s = mt({ sourceFormat: ((P = e == null ? void 0 : e.metadata) == null ? void 0 : P.sourceFormat) || "3.6", targetFormat: "3.6" });
+  s.formType = t.formType || ((z = e == null ? void 0 : e.metadata) == null ? void 0 : z.formType) || "URAR";
+  const r = sr(), i = S(r, Zs), c = rr(i, "PROPERTIES/PROPERTY", { ValuationUseType: "SubjectProperty" });
+  if (a(c, "ADDRESS/AddressLineText", (Z = (w = e == null ? void 0 : e.subject) == null ? void 0 : w.address) == null ? void 0 : Z.street), a(c, "ADDRESS/AddressAdditionalLineText", (ne = (W = e == null ? void 0 : e.subject) == null ? void 0 : W.address) == null ? void 0 : ne.unit), a(c, "ADDRESS/CityName", (ae = (se = e == null ? void 0 : e.subject) == null ? void 0 : se.address) == null ? void 0 : ae.city), a(c, "ADDRESS/StateCode", (de = (Ee = e == null ? void 0 : e.subject) == null ? void 0 : Ee.address) == null ? void 0 : de.state), a(c, "ADDRESS/PostalCode", (Te = (Ae = e == null ? void 0 : e.subject) == null ? void 0 : Ae.address) == null ? void 0 : Te.zip), a(c, "ADDRESS/CountyName", (me = (he = e == null ? void 0 : e.subject) == null ? void 0 : he.address) == null ? void 0 : me.county), a(c, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", (ge = e == null ? void 0 : e.subject) == null ? void 0 : ge.legalDescription), (Ie = e == null ? void 0 : e.subject) != null && Ie.parcelId) {
+    const p = S(c, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION");
     p.attrs.ParcelIdentificationType = "AssessorUnformattedIdentifier", a(p, "ParcelIdentifier", e.subject.parcelId);
   }
-  q(l, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", (ge = e == null ? void 0 : e.site) == null ? void 0 : ge.areaSqFt), a(l, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", (Ie = e == null ? void 0 : e.site) == null ? void 0 : Ie.zoningCode), a(l, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", (Ne = e == null ? void 0 : e.site) == null ? void 0 : Ne.zoningCompliance), a(l, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/NeighborhoodName", (Se = e == null ? void 0 : e.neighborhood) == null ? void 0 : Se.name), a(l, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", (Oe = e == null ? void 0 : e.neighborhood) == null ? void 0 : Oe.locationType), a(l, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/BuiltUpRangeType", (Re = e == null ? void 0 : e.neighborhood) == null ? void 0 : Re.builtUp), a(
-    l,
+  q(c, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", (Ne = e == null ? void 0 : e.site) == null ? void 0 : Ne.areaSqFt), a(c, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", (Se = e == null ? void 0 : e.site) == null ? void 0 : Se.zoningCode), a(c, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", (Oe = e == null ? void 0 : e.site) == null ? void 0 : Oe.zoningCompliance), a(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/NeighborhoodName", (Re = e == null ? void 0 : e.neighborhood) == null ? void 0 : Re.name), a(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", (Ce = e == null ? void 0 : e.neighborhood) == null ? void 0 : Ce.locationType), a(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/BuiltUpRangeType", (Pe = e == null ? void 0 : e.neighborhood) == null ? void 0 : Pe.builtUp), a(
+    c,
     "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyValueTrendType",
-    (Ce = e == null ? void 0 : e.neighborhood) == null ? void 0 : Ce.propertyValuesTrend
-  ), a(l, "PROPERTY_DETAIL/OverallQualityRatingCode", (Pe = e == null ? void 0 : e.improvements) == null ? void 0 : Pe.overallQuality), a(l, "PROPERTY_DETAIL/OverallConditionRatingCode", (_e = e == null ? void 0 : e.improvements) == null ? void 0 : _e.overallCondition);
-  const o = Array.isArray((ye = e == null ? void 0 : e.improvements) == null ? void 0 : ye.structures) ? e.improvements.structures : [];
-  if (o.forEach((p, O) => {
-    const I = S(l, `IMPROVEMENTS/IMPROVEMENT[${O}]`), U = S(I, "PROPERTY_UNITS/PROPERTY_UNIT"), D = S(U, "PROPERTY_UNIT_DETAIL"), Z = (p == null ? void 0 : p.structureType) === "ADU";
+    (_e = e == null ? void 0 : e.neighborhood) == null ? void 0 : _e.propertyValuesTrend
+  ), a(c, "PROPERTY_DETAIL/OverallQualityRatingCode", (ye = e == null ? void 0 : e.improvements) == null ? void 0 : ye.overallQuality), a(c, "PROPERTY_DETAIL/OverallConditionRatingCode", (Le = e == null ? void 0 : e.improvements) == null ? void 0 : Le.overallCondition);
+  const l = Array.isArray((be = e == null ? void 0 : e.improvements) == null ? void 0 : be.structures) ? e.improvements.structures : [];
+  if (l.forEach((p, C) => {
+    const I = S(c, `IMPROVEMENTS/IMPROVEMENT[${C}]`), U = S(I, "PROPERTY_UNITS/PROPERTY_UNIT"), $ = S(U, "PROPERTY_UNIT_DETAIL"), Q = (p == null ? void 0 : p.structureType) === "ADU";
     if (a(
       S(I, "IMPROVEMENT_DETAIL"),
       "ImprovementType",
-      Z || (p == null ? void 0 : p.structureType) === "PrimaryDwelling" ? "Dwelling" : p == null ? void 0 : p.structureType
-    ), a(S(I, "IMPROVEMENT_DETAIL"), "PropertyStructureBuiltYear", p == null ? void 0 : p.yearBuilt), q(U, "PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", p == null ? void 0 : p.glaSqFt), a(D, "AccessoryDwellingUnitIndicator", String(Z)), a(D, "BedroomCount", p == null ? void 0 : p.bedrooms), a(D, "RoomCount", p == null ? void 0 : p.totalRooms), a(D, "InteriorConditionRatingCode", p == null ? void 0 : p.conditionRating), a(D, "InteriorQualityRatingCode", p == null ? void 0 : p.qualityRating), (p == null ? void 0 : p.bathrooms) !== null && (p == null ? void 0 : p.bathrooms) !== void 0 && p.bathrooms !== "") {
-      const W = Math.floor(Number(p.bathrooms)), Q = Number(p.bathrooms) - W >= 0.5 ? 1 : 0;
-      a(D, "FullBathroomCount", String(W)), Q && a(D, "HalfBathroomCount", String(Q));
+      Q || (p == null ? void 0 : p.structureType) === "PrimaryDwelling" ? "Dwelling" : p == null ? void 0 : p.structureType
+    ), a(S(I, "IMPROVEMENT_DETAIL"), "PropertyStructureBuiltYear", p == null ? void 0 : p.yearBuilt), q(U, "PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", p == null ? void 0 : p.glaSqFt), a($, "AccessoryDwellingUnitIndicator", String(Q)), a($, "BedroomCount", p == null ? void 0 : p.bedrooms), a($, "RoomCount", p == null ? void 0 : p.totalRooms), a($, "InteriorConditionRatingCode", p == null ? void 0 : p.conditionRating), a($, "InteriorQualityRatingCode", p == null ? void 0 : p.qualityRating), (p == null ? void 0 : p.bathrooms) !== null && (p == null ? void 0 : p.bathrooms) !== void 0 && p.bathrooms !== "") {
+      const J = Math.floor(Number(p.bathrooms)), K = Number(p.bathrooms) - J >= 0.5 ? 1 : 0;
+      a($, "FullBathroomCount", String(J)), K && a($, "HalfBathroomCount", String(K));
     }
-  }), (((Le = o[0]) == null ? void 0 : Le.defects) || []).forEach((p, O) => {
-    const I = S(l, `PROPERTY_DEFECT/DEFECTS/DEFECT[${O}]`), U = S(I, "DEFECT_DETAIL");
+  }), (((we = l[0]) == null ? void 0 : we.defects) || []).forEach((p, C) => {
+    const I = S(c, `PROPERTY_DEFECT/DEFECTS/DEFECT[${C}]`), U = S(I, "DEFECT_DETAIL");
     a(U, "DefectComponentLabelType", p == null ? void 0 : p.component), a(U, "DefectItemDescription", p == null ? void 0 : p.description), a(U, "DefectItemAffectsSoundnessStructuralIntegrityIndicator", String((p == null ? void 0 : p.severity) === "Structural")), q(U, "DefectItemEstimatedCostToRepairAmount", p == null ? void 0 : p.costToRepair);
-  }), ((be = (Me = e == null ? void 0 : e.assignment) == null ? void 0 : Me.contract) == null ? void 0 : be.salePrice) !== null && ((Ue = (we = e == null ? void 0 : e.assignment) == null ? void 0 : we.contract) == null ? void 0 : Ue.salePrice) !== void 0) {
-    const p = S(l, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL");
+  }), ((Ue = (Me = e == null ? void 0 : e.assignment) == null ? void 0 : Me.contract) == null ? void 0 : Ue.salePrice) !== null && ((De = ($e = e == null ? void 0 : e.assignment) == null ? void 0 : $e.contract) == null ? void 0 : De.salePrice) !== void 0) {
+    const p = S(c, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL");
     a(p, "SalesContractAmount", e.assignment.contract.salePrice), a(p, "SalesContractDate", e.assignment.contract.contractDate), e.assignment.contract.isArmLength !== null && e.assignment.contract.isArmLength !== void 0 && a(p, "ArmsLengthIndicator", String(e.assignment.contract.isArmLength)), e.assignment.contract.concessionAmount !== null && e.assignment.contract.concessionAmount !== void 0 && a(p, "TotalSalesConcessionAmount", e.assignment.contract.concessionAmount);
   }
-  (Array.isArray((De = e == null ? void 0 : e.salesComparison) == null ? void 0 : De.comparables) ? e.salesComparison.comparables : []).forEach((p, O) => {
-    var Z, W, Q, T;
-    const I = S(i, `PROPERTIES/PROPERTY[${O + 1}]`);
-    I.attrs.ValuationUseType = "SalesComparable", I.attrs["xlink:label"] = `PROPERTY_SALESCOMP${O + 1}`, a(I, "ADDRESS/AddressLineText", (Z = p == null ? void 0 : p.address) == null ? void 0 : Z.street), a(I, "ADDRESS/CityName", (W = p == null ? void 0 : p.address) == null ? void 0 : W.city), a(I, "ADDRESS/StateCode", (Q = p == null ? void 0 : p.address) == null ? void 0 : Q.state), a(I, "ADDRESS/PostalCode", (T = p == null ? void 0 : p.address) == null ? void 0 : T.zip), q(
+  (Array.isArray((Ve = e == null ? void 0 : e.salesComparison) == null ? void 0 : Ve.comparables) ? e.salesComparison.comparables : []).forEach((p, C) => {
+    var Q, J, K, d;
+    const I = S(i, `PROPERTIES/PROPERTY[${C + 1}]`);
+    I.attrs.ValuationUseType = "SalesComparable", I.attrs["xlink:label"] = `PROPERTY_SALESCOMP${C + 1}`, a(I, "ADDRESS/AddressLineText", (Q = p == null ? void 0 : p.address) == null ? void 0 : Q.street), a(I, "ADDRESS/CityName", (J = p == null ? void 0 : p.address) == null ? void 0 : J.city), a(I, "ADDRESS/StateCode", (K = p == null ? void 0 : p.address) == null ? void 0 : K.state), a(I, "ADDRESS/PostalCode", (d = p == null ? void 0 : p.address) == null ? void 0 : d.zip), q(
       I,
       "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure",
       p == null ? void 0 : p.glaSqFt
     ), a(I, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode", p == null ? void 0 : p.condition), a(I, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode", p == null ? void 0 : p.quality);
     const U = S(I, "SALES_HISTORIES/SALES_HISTORY");
     a(U, "OwnershipTransferTransactionType", "Sale"), q(U, "OwnershipTransferTransactionAmount", p == null ? void 0 : p.salePrice), a(U, "OwnershipTransferDate", p == null ? void 0 : p.saleDate);
-    const D = S(I, "COMPARABLE/COMPARABLE_DETAIL");
-    a(D, "PropertyOrdinalNumber", (p == null ? void 0 : p.index) ?? O + 1), q(D, "SalePriceNetTotalAdjustmentAmount", p == null ? void 0 : p.netAdjustment), q(D, "AdjustedSalesPriceAmount", p == null ? void 0 : p.adjustedSalePrice), q(D, "ProximityToSubjectDistanceLinearMeasure", p == null ? void 0 : p.proximityMiles), a(D, "ComparableWeightType", p == null ? void 0 : p.weight);
+    const $ = S(I, "COMPARABLE/COMPARABLE_DETAIL");
+    a($, "PropertyOrdinalNumber", (p == null ? void 0 : p.index) ?? C + 1), q($, "SalePriceNetTotalAdjustmentAmount", p == null ? void 0 : p.netAdjustment), q($, "AdjustedSalesPriceAmount", p == null ? void 0 : p.adjustedSalePrice), q($, "ProximityToSubjectDistanceLinearMeasure", p == null ? void 0 : p.proximityMiles), a($, "ComparableWeightType", p == null ? void 0 : p.weight);
   });
-  const E = (p, O) => {
+  const u = (p, C) => {
     const I = X("PARTY");
-    I.children.push(X("ROLES", {}, "", [X("ROLE", {}, "", [X("ROLE_DETAIL", {}, "", [X("PartyRoleType", {}, p)])])])), O(I), S(s, "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/PARTIES").children.push(I);
+    I.children.push(X("ROLES", {}, "", [X("ROLE", {}, "", [X("ROLE_DETAIL", {}, "", [X("PartyRoleType", {}, p)])])])), C(I), S(r, "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/PARTIES").children.push(I);
   };
-  ($e = e == null ? void 0 : e.assignment) != null && $e.lenderName && E("Lender", (p) => {
-    const O = S(p, "LEGAL_ENTITY/LEGAL_ENTITY_DETAIL");
-    if (a(O, "FullName", e.assignment.lenderName), e.assignment.lenderAddress) {
+  (Fe = e == null ? void 0 : e.assignment) != null && Fe.lenderName && u("Lender", (p) => {
+    const C = S(p, "LEGAL_ENTITY/LEGAL_ENTITY_DETAIL");
+    if (a(C, "FullName", e.assignment.lenderName), e.assignment.lenderAddress) {
       const I = S(p, "ADDRESSES/ADDRESS");
       a(I, "AddressLineText", e.assignment.lenderAddress);
     }
-  }), (xe = e == null ? void 0 : e.assignment) != null && xe.amcName && E("ManagementCompany", (p) => {
+  }), (xe = e == null ? void 0 : e.assignment) != null && xe.amcName && u("ManagementCompany", (p) => {
     a(S(p, "LEGAL_ENTITY/LEGAL_ENTITY_DETAIL"), "FullName", e.assignment.amcName);
-  }), ((Fe = (Ve = e == null ? void 0 : e.assignment) == null ? void 0 : Ve.appraiser) != null && Fe.name || (Ye = (ve = e == null ? void 0 : e.assignment) == null ? void 0 : ve.appraiser) != null && Ye.licenseId) && E("Appraiser", (p) => {
-    var U, D, Z, W, Q;
-    const O = String(((U = e.assignment.appraiser) == null ? void 0 : U.name) || "").trim();
-    if (O) {
-      const T = O.split(/\s+/), V = T.length > 1 ? T[0] : "", j = T.length > 1 ? T.slice(1).join(" ") : O, se = S(p, "INDIVIDUAL/NAME");
-      a(se, "FirstName", V), a(se, "LastName", j);
+  }), ((Ye = (ve = e == null ? void 0 : e.assignment) == null ? void 0 : ve.appraiser) != null && Ye.name || (Be = (je = e == null ? void 0 : e.assignment) == null ? void 0 : je.appraiser) != null && Be.licenseId) && u("Appraiser", (p) => {
+    var U, $, Q, J, K;
+    const C = String(((U = e.assignment.appraiser) == null ? void 0 : U.name) || "").trim();
+    if (C) {
+      const d = C.split(/\s+/), x = d.length > 1 ? d[0] : "", G = d.length > 1 ? d.slice(1).join(" ") : C, ie = S(p, "INDIVIDUAL/NAME");
+      a(ie, "FirstName", x), a(ie, "LastName", G);
     }
     const I = S(p, "ROLES/ROLE/LICENSES/LICENSE/LICENSE_DETAIL");
-    if (a(I, "LicenseIdentifier", (D = e.assignment.appraiser) == null ? void 0 : D.licenseId), a(I, "LicenseIssuingAuthorityStateCode", (Z = e.assignment.appraiser) == null ? void 0 : Z.state), (W = e.assignment.appraiser) != null && W.licenseType) {
-      const T = S(p, "ROLES/ROLE/APPRAISER_LICENSE");
-      a(T, "AppraiserLicenseType", e.assignment.appraiser.licenseType);
+    if (a(I, "LicenseIdentifier", ($ = e.assignment.appraiser) == null ? void 0 : $.licenseId), a(I, "LicenseIssuingAuthorityStateCode", (Q = e.assignment.appraiser) == null ? void 0 : Q.state), (J = e.assignment.appraiser) != null && J.licenseType) {
+      const d = S(p, "ROLES/ROLE/APPRAISER_LICENSE");
+      a(d, "AppraiserLicenseType", e.assignment.appraiser.licenseType);
     }
-    (Q = e.assignment.appraiser) != null && Q.companyName && a(S(p, "ROLES/ROLE/APPRAISER/APPRAISER_DETAIL"), "AppraiserCompanyName", e.assignment.appraiser.companyName);
+    (K = e.assignment.appraiser) != null && K.companyName && a(S(p, "ROLES/ROLE/APPRAISER/APPRAISER_DETAIL"), "AppraiserCompanyName", e.assignment.appraiser.companyName);
   });
-  for (const p of Array.isArray((Be = e == null ? void 0 : e.assignment) == null ? void 0 : Be.borrowerNames) ? e.assignment.borrowerNames : [])
-    E("Borrower", (O) => {
-      a(S(O, "INDIVIDUAL/NAME"), "FullName", p);
+  for (const p of Array.isArray((Ge = e == null ? void 0 : e.assignment) == null ? void 0 : Ge.borrowerNames) ? e.assignment.borrowerNames : [])
+    u("Borrower", (C) => {
+      a(S(C, "INDIVIDUAL/NAME"), "FullName", p);
     });
-  const A = S(i, "VALUATION_REPORT");
-  a(S(A, "VALUATION_REPORT_DETAIL"), "AppraiserFileIdentifier", (je = e == null ? void 0 : e.metadata) == null ? void 0 : je.appraisalId);
-  const R = S(A, "APPROACH_TO_VALUE/SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL");
-  a(R, "SalesComparisonCommentDescription", (Ge = e == null ? void 0 : e.salesComparison) == null ? void 0 : Ge.comments), q(R, "ValueIndicatedBySalesComparisonAmount", (He = e == null ? void 0 : e.reconciliation) == null ? void 0 : He.salesComparisonValue), ((ke = e == null ? void 0 : e.reconciliation) == null ? void 0 : ke.costApproachValue) !== null && ((Xe = e == null ? void 0 : e.reconciliation) == null ? void 0 : Xe.costApproachValue) !== void 0 && q(
-    S(A, "APPROACH_TO_VALUE/COST_APPROACH/COST_APPROACH_DETAIL"),
+  const E = S(i, "VALUATION_REPORT");
+  a(S(E, "VALUATION_REPORT_DETAIL"), "AppraiserFileIdentifier", (He = e == null ? void 0 : e.metadata) == null ? void 0 : He.appraisalId);
+  const h = S(E, "APPROACH_TO_VALUE/SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL");
+  a(h, "SalesComparisonCommentDescription", (ke = e == null ? void 0 : e.salesComparison) == null ? void 0 : ke.comments), q(h, "ValueIndicatedBySalesComparisonAmount", (Xe = e == null ? void 0 : e.reconciliation) == null ? void 0 : Xe.salesComparisonValue), ((qe = e == null ? void 0 : e.reconciliation) == null ? void 0 : qe.costApproachValue) !== null && ((ze = e == null ? void 0 : e.reconciliation) == null ? void 0 : ze.costApproachValue) !== void 0 && q(
+    S(E, "APPROACH_TO_VALUE/COST_APPROACH/COST_APPROACH_DETAIL"),
     "ValueIndicatedByCostApproachAmount",
     e.reconciliation.costApproachValue
-  ), ((qe = e == null ? void 0 : e.reconciliation) == null ? void 0 : qe.incomeApproachValue) !== null && ((ze = e == null ? void 0 : e.reconciliation) == null ? void 0 : ze.incomeApproachValue) !== void 0 && q(
-    S(A, "APPROACH_TO_VALUE/INCOME_APPROACH/INCOME_APPROACH_DETAIL"),
+  ), ((Ze = e == null ? void 0 : e.reconciliation) == null ? void 0 : Ze.incomeApproachValue) !== null && ((We = e == null ? void 0 : e.reconciliation) == null ? void 0 : We.incomeApproachValue) !== void 0 && q(
+    S(E, "APPROACH_TO_VALUE/INCOME_APPROACH/INCOME_APPROACH_DETAIL"),
     "ValueIndicatedByIncomeApproachAmount",
     e.reconciliation.incomeApproachValue
   );
-  const P = S(A, "VALUATION_RECONCILIATION"), g = S(P, "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL");
-  q(g, "OpinionOfValueAmount", (Ze = e == null ? void 0 : e.reconciliation) == null ? void 0 : Ze.indicatedValue), a(g, "AppraisalReportEffectiveDate", (We = e == null ? void 0 : e.metadata) == null ? void 0 : We.effectiveDate), a(g, "PropertyAsIsConditionRatingCode", (Qe = e == null ? void 0 : e.reconciliation) == null ? void 0 : Qe.asIsCondition), a(P, "VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription", (Je = e == null ? void 0 : e.reconciliation) == null ? void 0 : Je.finalComments);
-  const C = Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : [];
-  if (C.length) {
-    const p = S(A, "VALUATION_COMMENTARIES");
-    for (const O of C) {
+  const _ = S(E, "VALUATION_RECONCILIATION"), O = S(_, "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL");
+  q(O, "OpinionOfValueAmount", (Qe = e == null ? void 0 : e.reconciliation) == null ? void 0 : Qe.indicatedValue), a(O, "AppraisalReportEffectiveDate", (Je = e == null ? void 0 : e.metadata) == null ? void 0 : Je.effectiveDate), a(O, "PropertyAsIsConditionRatingCode", (Ke = e == null ? void 0 : e.reconciliation) == null ? void 0 : Ke.asIsCondition), a(_, "VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription", (et = e == null ? void 0 : e.reconciliation) == null ? void 0 : et.finalComments);
+  const L = Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : [];
+  if (L.length) {
+    const p = S(E, "VALUATION_COMMENTARIES");
+    for (const C of L) {
       const I = X("VALUATION_COMMENTARY");
-      p.children.push(I), a(I, "ValuationAnalysisCategoryType", (O == null ? void 0 : O.title) || "General Addendum"), a(I, "ValuationCommentText", O == null ? void 0 : O.text);
+      p.children.push(I), a(I, "ValuationAnalysisCategoryType", (C == null ? void 0 : C.title) || "General Addendum"), a(I, "ValuationCommentText", C == null ? void 0 : C.text);
     }
   }
   a(
-    s,
+    r,
     "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate",
-    (Ke = e == null ? void 0 : e.metadata) == null ? void 0 : Ke.reportDate
+    (tt = e == null ? void 0 : e.metadata) == null ? void 0 : tt.reportDate
   ), a(
-    s,
+    r,
     "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DOCUMENT_CLASSIFICATION/DOCUMENT_CLASSES/DOCUMENT_CLASS/DocumentType",
     "AppraisalReport"
   );
-  let $ = 0;
-  const y = [];
+  let m = 0;
+  const b = [];
   for (const p of Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : [])
     if (!(!p || !p.path)) {
       if (p.format && p.format !== "3.6") {
-        y.push(p);
+        b.push(p);
         continue;
       }
-      a(i, p.path, p.value) ? $ += 1 : Nt(r, {
+      a(i, p.path, p.value) ? m += 1 : Ct(s, {
         sourcePath: p.path,
         reason: "Unmapped 3.6 field could not be rebuilt at its recorded path",
         value: p.value
       });
     }
-  if ($ && St(r, `Restored ${$} unmapped 3.6 field(s) at their original paths.`), y.length && t.spilloverToAddendum !== !1) {
-    const p = un(y);
+  if (m && At(s, `Restored ${m} unmapped 3.6 field(s) at their original paths.`), b.length && t.spilloverToAddendum !== !1) {
+    const p = an(b);
     if (p) {
-      const O = S(A, "VALUATION_COMMENTARIES"), I = X("VALUATION_COMMENTARY");
-      O.children.push(I), a(I, "ValuationAnalysisCategoryType", "OtherSources"), a(I, "ValuationCommentText", p), ln(r, {
-        sourcePaths: y.map((U) => U.path),
+      const C = S(E, "VALUATION_COMMENTARIES"), I = X("VALUATION_COMMENTARY");
+      C.children.push(I), a(I, "ValuationAnalysisCategoryType", "OtherSources"), a(I, "ValuationCommentText", p), fn(s, {
+        sourcePaths: b.map((U) => U.path),
         targetPath: "VALUATION_REPORT/VALUATION_COMMENTARIES/VALUATION_COMMENTARY",
         strategy: "addendum",
-        note: `${y.length} source-format field(s) had no 3.6 data point and were appended as a commentary`
+        note: `${b.length} source-format field(s) had no 3.6 data point and were appended as a commentary`
       });
     }
-  } else if (y.length)
-    for (const p of y)
-      Nt(r, {
+  } else if (b.length)
+    for (const p of b)
+      Ct(s, {
         sourcePath: p.path,
         reason: "No 3.6 representation and spillover disabled",
         value: p.value
       });
-  u("PROPERTIES/PROPERTY/ADDRESS/AddressLineText") || pt(r, { targetPath: "PROPERTIES/PROPERTY/ADDRESS/AddressLineText" }), (((et = e == null ? void 0 : e.reconciliation) == null ? void 0 : et.indicatedValue) === null || ((tt = e == null ? void 0 : e.reconciliation) == null ? void 0 : tt.indicatedValue) === void 0) && pt(r, { targetPath: "VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount", severity: "error" });
-  const v = sn(en(s), t.attachments || []);
-  return cn(r), n.info(`UAD 3.6 composed: ${r.message}`), { xml: v, report: r };
+  (st = (nt = e == null ? void 0 : e.subject) == null ? void 0 : nt.address) != null && st.street || dt(s, { targetPath: "subject.address.street" }), (((rt = e == null ? void 0 : e.reconciliation) == null ? void 0 : rt.indicatedValue) === null || ((it = e == null ? void 0 : e.reconciliation) == null ? void 0 : it.indicatedValue) === void 0) && dt(s, { targetPath: "reconciliation.indicatedValue", severity: "error" });
+  const V = Array.isArray(t.attachments) ? t.attachments : [], F = rn(r), R = V.filter(
+    (p) => (p == null ? void 0 : p.placeholder) && !F.includes(p.placeholder)
+  );
+  R.length && At(
+    s,
+    `${R.length} attachment(s) were not embedded in the 3.6 output; UAD 3.6 delivers documents as separate files. They remain in attachments[].`
+  );
+  const g = cn(F, V);
+  return pn(s), n.info(`UAD 3.6 composed: ${s.message}`), s.combined.length && n.debug(`spilled: ${s.combined.map((p) => p.sourcePaths.join(", ")).join(" | ")}`), { xml: g, report: s };
 }
-function rs(e) {
+function or(e) {
   if (typeof e != "string" || e.trim() === "") return "unknown";
   const t = (/<(?!\?|!)([A-Za-z_][\w.:-]*)/.exec(e) || [])[1] || "";
   if (t === "VALUATION_RESPONSE") return "2.6";
@@ -2145,44 +2141,44 @@ function rs(e) {
   }
   return "unknown";
 }
-function ss(e, t = {}) {
-  const n = fe("detect", t), r = t.sourceFormat || rs(e);
-  if (n.info(`format detected: ${r}`), r === "3.6") return Zr(e, t);
-  if (r === "2.6") return Hr(e, t);
-  throw new Error(`uad.js: unsupported or unknown UAD format (${r}).`);
+function lr(e, t = {}) {
+  const n = pe("detect", t), s = t.sourceFormat || or(e);
+  if (n.info(`format detected: ${s}`), s === "3.6") return Js(e, t);
+  if (s === "2.6") return qs(e, t);
+  throw new Error(`uad.js: unsupported or unknown UAD format (${s}).`);
 }
-function is(e, t = {}) {
-  var r;
+function cr(e, t = {}) {
+  var s;
   const n = t.target || "3.6";
-  if (n === "3.6") return ns(e, { ...t, formType: t.formType || "URAR" });
+  if (n === "3.6") return ir(e, { ...t, formType: "URAR" });
   if (n === "2.6") {
-    const s = t.formType || ((r = e == null ? void 0 : e.metadata) == null ? void 0 : r.formType) || "1004";
-    if (s !== "1004" && s !== "URAR")
-      throw new Error(`uad.js: UAD 2.6 output supports Form 1004 only in v1.0 (got "${s}").`);
-    return vr(e, { ...t, formType: "1004" });
+    const r = t.formType || ((s = e == null ? void 0 : e.metadata) == null ? void 0 : s.formType) || "1004";
+    if (r !== "1004" && r !== "URAR")
+      throw new Error(`uad.js: UAD 2.6 output supports Form 1004 only in v1.0 (got "${r}").`);
+    return Bs(e, { ...t, formType: "1004" });
   }
   throw new Error(`uad.js: unsupported target format "${n}" (use "2.6" or "3.6").`);
 }
-function us(e, t = {}) {
-  const n = ss(e, t), { xml: r, report: s } = is(n.data, {
+function ar(e, t = {}) {
+  const n = lr(e, t), { xml: s, report: r } = cr(n.data, {
     ...t,
     report: n.report,
     attachments: n.attachments
   });
-  return { xml: r, data: n.data, attachments: n.attachments, report: s };
+  return { xml: s, data: n.data, attachments: n.attachments, report: r };
 }
 export {
-  en as buildXml,
-  is as composeUad,
-  us as convertUad,
-  fe as createLogger,
-  Tt as createReport,
-  pn as createUad36Record,
-  rs as detectUadFormat,
-  cn as finalizeReport,
-  ss as parseUad,
-  Jt as parseXml,
-  sn as rehydrateBase64,
-  nn as stripBase64,
-  Yr as uad36Defaults
+  rn as buildXml,
+  cr as composeUad,
+  ar as convertUad,
+  pe as createLogger,
+  mt as createReport,
+  dn as createUad36Record,
+  or as detectUadFormat,
+  pn as finalizeReport,
+  lr as parseUad,
+  nn as parseXml,
+  cn as rehydrateBase64,
+  on as stripBase64,
+  Gs as uad36Defaults
 };

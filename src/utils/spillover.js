@@ -47,15 +47,3 @@ export function formatSpilloverText(entries) {
     .map((entry) => `${spillLabel(entry.path)}: ${previewValue(entry.value)}`)
     .join('\n');
 }
-
-/** Append text to an addendum list, merging with a matching title. */
-export function appendToAddendum(addenda, title, text) {
-  if (!text || text.trim() === '') return addenda;
-  const existing = addenda.find((entry) => entry.title === title);
-  if (existing) {
-    existing.text = existing.text ? `${existing.text}\n${text}` : text;
-  } else {
-    addenda.push({ title, text });
-  }
-  return addenda;
-}

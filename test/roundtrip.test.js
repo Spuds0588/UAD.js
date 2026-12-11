@@ -89,6 +89,16 @@ test('parses a UAD 3.6 URAR into the canonical record', () => {
   assert.ok(data.unmappedFields.every((field) => field.format === '3.6'));
 });
 
+test('parse returns a summary message and the form type', () => {
+  const parsed36 = parseUad(XML_36, QUIET);
+  assert.equal(parsed36.report.formType, 'URAR');
+  assert.match(parsed36.report.message, /^Parsed UAD 3\.6 \(URAR\): 2 structure\(s\), 2 comparable\(s\)/);
+
+  const parsed26 = parseUad(XML_26, QUIET);
+  assert.equal(parsed26.report.formType, '1004');
+  assert.match(parsed26.report.message, /^Parsed UAD 2\.6 \(1004\): 1 structure\(s\), 2 comparable\(s\)/);
+});
+
 test('composes UAD 3.6 back from the record', () => {
   const parsed = parseUad(XML_36, QUIET);
   const { xml, report } = composeUad(parsed.data, { target: '3.6', ...QUIET });

@@ -37,11 +37,13 @@ Phase 5 and 6 are explicitly post-v1.
 - [x] 2026-12-11 — Spillover telemetry and `spilloverToAddendum: false` drop reporting.
 - [x] 2026-12-11 — Embedded documents (`REPORT/EMBEDDED_FILE`) rehydrated for attachments.
 
-## Phase 4 — Worker compatibility and public API
+## Phase 4 — Worker compatibility and stress testing
 
 - [x] 2026-12-11 — `parseUad`, `composeUad`, `convertUad`, `detectUadFormat`.
 - [x] 2026-12-11 — `test/worker-compat.test.js` static guard + API smoke test.
-- [x] 2026-12-11 — 23 tests green, Vite library build (es / umd / iife).
+- [x] 2026-12-11 — `test/stress.test.js`: 120-comparable 3.6 file with a
+  1.2 MB Base64 payload, and a 100-comparable 2.6 file, under a 5 s budget.
+- [x] 2026-12-11 — 28 tests green, Vite library build (es / umd / iife).
 
 ## Phase 4b — Docs and GitHub Pages site
 
@@ -72,3 +74,8 @@ Phase 5 and 6 are explicitly post-v1.
   best-effort match to the Appendix B data point; verify with a vendor file.
 - 2.6 `_RECONCILIATION@_ConditionsComment` has no v1 model field. It is kept as
   an unmapped field, so it round-trips to 2.6 and spills to a 3.6 commentary.
+- A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output (UAD 3.6
+  delivers documents as separate files). The payload stays in `attachments[]`
+  and `report.notes` records it.
+- The 3.6 composer writes `xlink:label` on comparable properties but emits no
+  `RELATIONSHIPS` arcs, because the v1 model carries no relationship data.

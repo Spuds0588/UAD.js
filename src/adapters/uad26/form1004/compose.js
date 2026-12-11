@@ -6,13 +6,7 @@
  * comment instead of being dropped. `spilloverToAddendum: false` turns that
  * off and records the losses in `report.dropped` instead.
  */
-import {
-  buildXml,
-  getChild,
-  makeElement,
-  rehydrateBase64,
-  writePath
-} from '../../../xml/codec.js';
+import { buildXml, makeElement, rehydrateBase64, writePath } from '../../../xml/codec.js';
 import { addCombined, addDropped, addMissing, addNote, createReport, finalizeReport } from '../../../model/report.js';
 import { createLogger } from '../../../utils/logger.js';
 import { formatSpilloverText } from '../../../utils/spillover.js';
@@ -321,14 +315,20 @@ export function composeUad26(data, options = {}) {
     documentNode.text = attachment.placeholder;
   });
 
-  // Expected 1004 fields that are still blank.
-  if (!getChild(property, 'STRUCTURE')) {
-    addMissing(report, { targetPath: 'PROPERTY/STRUCTURE', severity: 'error' });
+  // Expected 1004 fields that are still blank. Paths are model paths, the same
+  // shape the master dev doc uses for `missing`.
+  if (!data?.subject?.address?.street) {
+    addMissing(report, { targetPath: 'subject.address.street' });
   }
-  if (!property.attrs._City) addMissing(report, { targetPath: 'PROPERTY@_City' });
+  if (data?.reconciliation?.indicatedValue === null || data?.reconciliation?.indicatedValue === undefined) {
+    addMissing(report, { targetPath: 'reconciliation.indicatedValue', severity: 'error' });
+  }
 
   const xml = rehydrateBase64(buildXml(root), attachments);
   finalizeReport(report);
   logger.info(`UAD 2.6 composed: ${report.message}`);
+  if (report.combined.length) {
+    logger.debug(`spilled: ${report.combined.map((entry) => entry.sourcePaths.join(', ')).join(' | ')}`);
+  }
   return { xml, report };
 }

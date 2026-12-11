@@ -3,6 +3,39 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 1 audit and close-out
+
+Audited every Phase 1 deliverable against the master dev doc, the shipped code,
+the tests, and the live site. Found and fixed:
+
+1. **Silent attachment loss on 2.6 -> 3.6.** A 2.6 embedded PDF was parsed into
+   `attachments[]`, but the 3.6 composer had no placeholder to rehydrate and the
+   report said nothing. The composer now records a `report.notes` entry and
+   keeps the payload in `attachments[]`. Covered by a test.
+2. **`report.message` did not match the doc.** It now uses the documented
+   `X dropped, Y combined/spilled to addendum, Z missing` form.
+3. **`missing` used XML paths.** It now uses model paths
+   (`subject.address.street`, `reconciliation.indicatedValue`), as the doc's
+   example does, and both formats report the same two fields.
+4. **Parse reports were incomplete.** `parseUad` now sets `report.formType` and
+   a one-line parse summary, so "every operation returns a message" is true.
+5. **`debug` did nothing.** Parsers log unmapped paths and composers log spill
+   groups when `debug: true`.
+6. **3.6 target ignored `formType`.** `composeUad(..., { target: '3.6' })` now
+   always reports `URAR`; `formType` only selects the 2.6 form.
+7. **Phase 4 "Stress Testing" was missing.** Added `test/stress.test.js`:
+   120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable
+   2.6 file, each parsed/converted under a 5 s budget with the payload kept out
+   of the model JSON.
+8. **Dead code removed.** `appendToAddendum` was exported but never used.
+
+Verified: `npm test` 28 tests, 28 pass, 0 fail. Build clean. Both conversions
+re-checked on the live page after the push.
+
+Known limitation recorded, not fixed: the 3.6 composer writes `xlink:label` on
+comparable properties but emits no `RELATIONSHIPS` arcs, because the v1 model
+carries no relationship data to link.
+
 ## 2026-12-11 — v0.1.0: Phase 1 product (v1.0 MVP slice)
 
 ### Built

@@ -59,6 +59,9 @@ README that leads with the live demo and the author links.
   `data.unmappedFields` as `{ path, label, value, format }`. Paths are
   relative to the format root (`VALUATION_ANALYSIS` for 3.6,
   `VALUATION_RESPONSE` for 2.6) and are rebuildable by the matching composer.
+- **`missing` uses model paths.** Entries look like
+  `{ targetPath: 'subject.address.street', severity: 'warn' }`, never XML
+  paths, so a caller can point at the record field directly.
 - **Addendum spillover (`spilloverToAddendum: true` by default).** Domain
   fields with no target data point in `3.6 -> 2.6` append to
   `PROPERTY/PROPERTY_ANALYSIS@_Comment` (Additional Features). In the other
@@ -69,7 +72,10 @@ README that leads with the live demo and the author links.
 - **Base64 pass-through.** Long Base64 payloads are pre-stripped into opaque
   placeholders and collected in `attachments[]`. They are never decoded or
   mutated; composing rehydrates them untouched. 2.6 output embeds them at
-  `REPORT/EMBEDDED_FILE/DOCUMENT`.
+  `REPORT/EMBEDDED_FILE/DOCUMENT`. 3.6 output cannot embed a document that has
+  no placeholder (UAD 3.6 delivers documents as separate files), so the
+  composer records a `report.notes` entry and leaves the payload in
+  `attachments[]`. Never drop it silently.
 - **Values stay strings.** Money, ratings, and padded identifiers are never
   coerced to JS numbers; only true measurements become numbers in the model.
 
@@ -140,7 +146,8 @@ hide an error to move on.
 
 ## 10. Definition of done for any change
 
-1. `npm test` passes (Node's native test runner).
+1. `npm test` passes (Node's native test runner), including
+   `test/stress.test.js` for large files.
 2. `npm run build` produces `dist/uad.js`, `dist/uad.umd.cjs`, `dist/uad.iife.js`.
 3. `test/worker-compat.test.js` passes (no DOM/Node globals leaked).
 4. Any new or changed mapping has a synthetic round-trip or spillover

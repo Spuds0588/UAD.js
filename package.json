@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js"
+    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js test/stress.test.js"
   },
   "keywords": [
     "uad",

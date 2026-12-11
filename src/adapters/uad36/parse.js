@@ -116,6 +116,15 @@ export function parseUad36(xml, options = {}) {
   // ---- metadata -----------------------------------------------------------
   data.metadata.sourceFormat = '3.6';
   data.metadata.formType = 'URAR';
+  const contentIdentifier = childText(
+    getChild(getChild(analysis, 'VALUATION_REPORT'), 'VALUATION_REPORT_DETAIL'),
+    'ValuationReportContentIdentifier'
+  );
+  if (contentIdentifier && !/URAR/i.test(contentIdentifier)) {
+    report.notes.push(
+      `Source report content is "${contentIdentifier}"; parsed with the URAR adapter (v1.0 covers the URAR only).`
+    );
+  }
   data.metadata.appraisalId = read(analysis, 'VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraiserFileIdentifier', consumed);
   data.metadata.effectiveDate = read(
     analysis,
@@ -332,12 +341,17 @@ export function parseUad36(xml, options = {}) {
     excludeAttribute: isMetadataAttribute
   });
 
-  logger.info(
-    `UAD 3.6 parsed: form ${data.metadata.formType}, ` +
-      `${data.improvements.structures.length} structure(s), ` +
-      `${data.salesComparison.comparables.length} comparable(s), ` +
-      `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s)`
-  );
+  report.formType = data.metadata.formType;
+  report.message =
+    `Parsed UAD 3.6 (${data.metadata.formType}): ` +
+    `${data.improvements.structures.length} structure(s), ` +
+    `${data.salesComparison.comparables.length} comparable(s), ` +
+    `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s).`;
+
+  logger.info(report.message);
+  if (data.unmappedFields.length) {
+    logger.debug(`unmapped paths: ${data.unmappedFields.map((field) => field.path).join(', ')}`);
+  }
 
   return {
     sourceFormat: '3.6',

@@ -12,6 +12,7 @@ import { formatSpilloverText, isExcludedSpill } from '../src/utils/spillover.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const XML_36 = readFileSync(join(HERE, '..', 'fixtures', 'synthetic', 'uad36-urar-basic.xml'), 'utf8');
+const XML_26 = readFileSync(join(HERE, '..', 'fixtures', 'synthetic', 'uad26-1004-basic.xml'), 'utf8');
 const QUIET = { silent: true };
 
 function addendumComment(xml) {
@@ -81,7 +82,25 @@ test('base64 payloads from a 3.6 file are not spilled as text', () => {
 });
 
 test('2.6 addendum text survives a 2.6 -> 2.6 compose', () => {
-  const XML_26 = readFileSync(join(HERE, '..', 'fixtures', 'synthetic', 'uad26-1004-basic.xml'), 'utf8');
   const { xml } = convertUad(XML_26, { target: '2.6', ...QUIET });
   assert.match(addendumComment(xml), /See addendum for solar lease details\./);
+});
+
+test('2.6 embedded documents are reported when 3.6 cannot embed them', () => {
+  const payload = Buffer.from('pdf-bytes-'.repeat(80)).toString('base64');
+  const withPdf = XML_26.replace(
+    '</REPORT>',
+    `<EMBEDDED_FILE><DOCUMENT MIMETypeIdentifier="application/pdf">${payload}</DOCUMENT></EMBEDDED_FILE></REPORT>`
+  );
+
+  const parsed = parseUad(withPdf, QUIET);
+  assert.equal(parsed.attachments.length, 1);
+
+  const { xml, report } = convertUad(withPdf, { target: '3.6', ...QUIET });
+  assert.ok(!xml.includes(payload), '3.6 output does not embed the document');
+  assert.ok(
+    report.notes.some((note) => /not embedded in the 3\.6 output/.test(note)),
+    'the attachment limitation is reported, not hidden'
+  );
+  assert.equal(report.dropped.length, 0);
 });

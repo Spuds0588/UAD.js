@@ -27,7 +27,7 @@ npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
 npm run dev     # local copy of the demo page
 ```
 
-`npm test` runs four suites: round trip and conversion, spillover and telemetry, worker compatibility, and the public API contract.
+`npm test` runs five suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, and stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file).
 
 ## Usage
 
@@ -43,7 +43,8 @@ const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString
 // sourceFormat: '3.6' | '2.6'
 // formType: 'URAR' (3.6) | '1004' (2.6)
 // data: Uad36Record
-// report: TranslationReport
+// report: TranslationReport, with a one-line parse summary:
+//   'Parsed UAD 3.6 (URAR): 2 structure(s), 2 comparable(s), 16 unmapped field(s), 0 attachment(s).'
 ```
 
 ### Compose a target format
@@ -71,7 +72,7 @@ const { xml, data, attachments, report } = convertUad(xmlString, {
 });
 
 console.log(report.message);
-// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 3 spilled to addendum, 0 combined, 0 missing.
+// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 5 combined/spilled to addendum, 0 missing.
 ```
 
 ### Detect the format
@@ -172,14 +173,16 @@ enums (`Over75Percent`, `MM/YY` dates, `2.1` bathrooms) at the format edge.
   formType: '1004',
   dropped: [{ sourcePath, reason, valuePreview }],
   combined: [{ sourcePaths: [], targetPath, strategy: 'addendum', note }],
-  missing: [{ targetPath, severity: 'warn' | 'error' }],
+  missing: [{ targetPath: 'subject.address.street', severity: 'warn' | 'error' }],
   notes: [],
-  message: 'Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 3 spilled to addendum, 0 combined, 0 missing.'
+  message: 'Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 5 combined/spilled to addendum, 0 missing.'
 }
 ```
 
-`dropped` is only populated when a field can neither map nor spill, for example
-when `spilloverToAddendum: false`.
+`missing` entries use model paths, not XML paths, so a caller can point at the
+record field directly. `dropped` is only populated when a field can neither map
+nor spill, for example when `spilloverToAddendum: false`. `notes` carries
+non-field facts, such as an attachment that the target format cannot embed.
 
 ## Mapping coverage in v1.0
 
@@ -198,6 +201,12 @@ when `spilloverToAddendum: false`.
 | Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
 
 Known gaps:
+
+- A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output, because
+  UAD 3.6 delivers documents as separate files. The payload stays in
+  `attachments[]` and `report.notes` says so.
+- The 3.6 composer writes `xlink:label` on comparable properties but emits no
+  `RELATIONSHIPS` arcs: the v1 model carries no relationship data to link.
 
 - 2.6 comparable rows are treated as fully mapped; grid columns the v1 slice
   does not name are not carried. This is stated in `report.notes`.

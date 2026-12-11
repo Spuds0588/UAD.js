@@ -262,12 +262,17 @@ export function parseUad26(xml, options = {}) {
     'UAD 2.6 Form 1004 v1.0 maps the primary grid columns. Comparable rows are taken as fully mapped, so other grid columns are not carried into the model.'
   );
 
-  logger.info(
-    `UAD 2.6 parsed: form ${data.metadata.formType}, ` +
-      `${data.improvements.structures.length} structure(s), ` +
-      `${data.salesComparison.comparables.length} comparable(s), ` +
-      `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s)`
-  );
+  report.formType = data.metadata.formType;
+  report.message =
+    `Parsed UAD 2.6 (${data.metadata.formType}): ` +
+    `${data.improvements.structures.length} structure(s), ` +
+    `${data.salesComparison.comparables.length} comparable(s), ` +
+    `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s).`;
+
+  logger.info(report.message);
+  if (data.unmappedFields.length) {
+    logger.debug(`unmapped paths: ${data.unmappedFields.map((field) => field.path).join(', ')}`);
+  }
 
   return {
     sourceFormat: '2.6',

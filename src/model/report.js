@@ -65,19 +65,19 @@ export function addNote(report, note) {
   return report;
 }
 
-/** Build the human-readable summary and return the report. */
+/**
+ * Build the human-readable summary and return the report.
+ * Format follows the master dev doc, section 2.6:
+ * `Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 2 combined/spilled to addendum, 1 missing.`
+ */
 export function finalizeReport(report) {
   const source = report.sourceFormat ? `UAD ${report.sourceFormat}` : 'UAD source';
   const target = report.targetFormat ? `UAD ${report.targetFormat}` : 'UAD target';
   const form = report.formType ? ` (${report.formType})` : '';
-  const spilled = report.combined.filter((entry) => entry.strategy === 'addendum').length;
-  const combinedNonSpill = report.combined.length - spilled;
-  const parts = [
-    `${report.dropped.length} dropped`,
-    `${spilled} spilled to addendum`,
-    `${combinedNonSpill} combined`,
-    `${report.missing.length} missing`
-  ];
-  report.message = `Converted ${source} -> ${target}${form}: ${parts.join(', ')}.`;
+  report.message =
+    `Converted ${source} -> ${target}${form}: ` +
+    `${report.dropped.length} dropped, ` +
+    `${report.combined.length} combined/spilled to addendum, ` +
+    `${report.missing.length} missing.`;
   return report;
 }

@@ -44,7 +44,7 @@ test('report messages follow the documented format', () => {
 
   assert.equal(
     report.message,
-    'Converted UAD 3.6 -> UAD 2.6 (1004): 1 dropped, 1 spilled to addendum, 0 combined, 1 missing.'
+    'Converted UAD 3.6 -> UAD 2.6 (1004): 1 dropped, 1 combined/spilled to addendum, 1 missing.'
   );
 });
 
@@ -68,6 +68,7 @@ test('unsupported input fails loudly', () => {
 test('a blank record composes with missing-field telemetry', () => {
   const { xml, report } = composeUad(createUad36Record(), { target: '3.6', silent: true });
   assert.match(xml, /MISMOReferenceModelIdentifier="3\.6\.0366"/);
-  assert.ok(report.missing.some((entry) => entry.targetPath === 'PROPERTIES/PROPERTY/ADDRESS/AddressLineText'));
+  assert.ok(report.missing.some((entry) => entry.targetPath === 'subject.address.street'));
+  assert.ok(report.missing.some((entry) => entry.targetPath === 'reconciliation.indicatedValue'));
   assert.ok(report.missing.some((entry) => entry.severity === 'error'));
 });
