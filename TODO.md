@@ -121,12 +121,13 @@ where the doc puts them.
 - [x] 2026-12-11 — Commit, push, verify both conversions on the live page,
   clean tree.
 
-## Phase 6 — Additional 2.6 forms (post-v1)
+## Phase 6 — Additional 2.6 forms
 
-- [ ] 1073 condo adapter.
-- [ ] 1025 multi-family adapter.
-- [ ] 1004C manufactured home adapter.
-- [ ] Form 1004MC market conditions addendum.
+- [x] 2026-12-11 — 1073 condo adapter.
+- [x] 2026-12-11 — 1025 multi-family adapter (unit count + rent schedule).
+- [x] 2026-12-11 — 1004C manufactured home adapter.
+- [x] 2026-12-11 — 1004MC market conditions addendum (market trend).
+- [x] 2026-12-11 — Form registry, fixtures and round-trip tests; 38 tests green.
 
 ## Known gaps (tracked, not hidden)
 

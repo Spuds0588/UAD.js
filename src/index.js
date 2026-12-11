@@ -11,6 +11,7 @@
  */
 import { composeUad26 } from './adapters/uad26/form1004/compose.js';
 import { parseUad26 } from './adapters/uad26/form1004/parse.js';
+import { formByType } from './adapters/uad26/forms.js';
 import { composeUad36 } from './adapters/uad36/compose.js';
 import { parseUad36 } from './adapters/uad36/parse.js';
 import { createLogger } from './utils/logger.js';
@@ -63,12 +64,15 @@ export function composeUad(data, options = {}) {
   // 3.6 output is always the URAR; `formType` only selects the 2.6 form.
   if (target === '3.6') return composeUad36(data, { ...options, formType: 'URAR' });
   if (target === '2.6') {
-    const formType = options.formType || data?.metadata?.formType || '1004';
+    let formType = options.formType || data?.metadata?.formType || '1004';
     // 'URAR' is the 3.6 name of the same form as 2.6 Form 1004.
-    if (formType !== '1004' && formType !== 'URAR') {
-      throw new Error(`uad.js: UAD 2.6 output supports Form 1004 only in v1.0 (got "${formType}").`);
+    if (formType === 'URAR') formType = '1004';
+    if (!formByType(formType)) {
+      throw new Error(
+        `uad.js: unsupported UAD 2.6 form "${formType}" (use 1004, 1073, 1025, 1004C or 1004MC).`
+      );
     }
-    return composeUad26(data, { ...options, formType: '1004' });
+    return composeUad26(data, { ...options, formType });
   }
   throw new Error(`uad.js: unsupported target format "${target}" (use "2.6" or "3.6").`);
 }

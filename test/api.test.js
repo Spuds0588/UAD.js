@@ -86,8 +86,8 @@ test('unsupported input fails loudly', () => {
   assert.throws(() => parseUad(''), /unsupported or unknown UAD format/);
   assert.throws(() => composeUad(createUad36Record(), { target: '9.9' }), /unsupported target format/);
   assert.throws(
-    () => composeUad(createUad36Record({ metadata: { formType: '1073' } }), { target: '2.6' }),
-    /supports Form 1004 only/
+    () => composeUad(createUad36Record({ metadata: { formType: '9999' } }), { target: '2.6' }),
+    /unsupported UAD 2\.6 form/
   );
 });
 

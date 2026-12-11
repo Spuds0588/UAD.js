@@ -231,7 +231,7 @@
       <div class="stat"><b>2.6 ↔ 3.6</b><small>Both directions, one model</small></div>
       <div class="stat"><b>0</b><small>DOM or Node-only APIs in <code>src/</code></small></div>
       <div class="stat"><b>100%</b><small>Synthetic fixtures, no real data</small></div>
-      <div class="stat"><b>34</b><small>Tests: round trip, telemetry, worker guard, stress</small></div>
+      <div class="stat"><b>38</b><small>Tests: round trip, telemetry, worker guard, stress</small></div>
     </div>
   </div>
 </section>
@@ -383,10 +383,11 @@ console.log(report.message);
         <tr><td>Approaches and reconciliation</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
         <tr><td>Commentary and addenda</td><td class="yes">Yes</td><td class="yes">Additional Features</td></tr>
         <tr><td>Embedded Base64 documents</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>2.6 form adapters</td><td class="yes">URAR</td><td class="yes">1004, 1073, 1025, 1004C, 1004MC</td></tr>
       </tbody>
     </table>
     <p class="note" style="margin-top:16px">
-      Form 1073, 1025, and 1004C are post-v1. No compliance validation is performed by design.
+      Forms 1073, 1025, 1004C and 1004MC are supported for 2.6 output. No compliance validation is performed by design.
     </p>
   </div>
 </section>
@@ -408,7 +409,7 @@ console.log(report.message);
     </details>
     <details>
       <summary>What about forms other than 1004 and the URAR?</summary>
-      <p>v1.0 covers UAD 3.6 URAR and UAD 2.6 Form 1004. The 1073, 1025, and 1004C adapters are Phase 5 work; the adapter layout is already set up for them.</p>
+      <p>uad.js covers the UAD 3.6 URAR and UAD 2.6 Forms 1004, 1073, 1025, 1004C and 1004MC. Other forms are out of scope.</p>
     </details>
     <details>
       <summary>Can I use it in a Web Worker?</summary>

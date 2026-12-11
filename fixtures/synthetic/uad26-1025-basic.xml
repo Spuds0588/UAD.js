@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+	<REPORT AppraisalFormType="FNM1025" AppraiserAdditionalFileIdentifier="SYN-1025-0001" AppraiserReportSignedDate="2026-04-03">
+		<FORM AppraisalReportContentName="Small Residential Income Property Appraisal Report"/>
+	</REPORT>
+	<PARTIES>
+		<LENDER _UnparsedName="Synthetic Lender LLC"/>
+		<APPRAISER _Name="Dana Appraiser">
+			<APPRAISER_LICENSE _Type="License" _Identifier="CR-000333" _State="VA"/>
+		</APPRAISER>
+	</PARTIES>
+	<PROPERTY _StreetAddress="7 Duplex Ave" _City="Exampleville" _State="VA" _PostalCode="22030" _County="Example" _UnitCount="2">
+		<PROPERTY_EXTENSION>
+			<PROPERTY_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+				<PROPERTY_EXTENSION_SECTION_DATA>
+					<PROPERTY_TYPE GSE_PropertyType="TwoToFourUnit" GSE_PUDIndicator="N"/>
+				</PROPERTY_EXTENSION_SECTION_DATA>
+			</PROPERTY_EXTENSION_SECTION>
+		</PROPERTY_EXTENSION>
+		<SALES_CONTRACT _Amount="410000" _Date="2026-03-05" _ArmsLengthIndicator="Y"/>
+		<NEIGHBORHOOD _Name="Example Heights" PropertyNeighborhoodLocationType="Suburban" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable"/>
+		<SITE _AreaDescription="7400 sf" _ZoningClassificationIdentifier="R-2" _ZoningComplianceType="Legal"/>
+		<STRUCTURE PropertyStructureBuiltYear="1995" GrossLivingAreaSquareFeetCount="2200" TotalRoomCount="10" TotalBedroomCount="5" TotalBathroomCount="3"/>
+		<RENT_SCHEDULE>
+			<RENT_SCHEDULE_UNIT _UnitIdentifier="Unit A" _MonthlyRentAmount="1450" _LeaseTerm="12 months"/>
+			<RENT_SCHEDULE_UNIT _UnitIdentifier="Unit B" _MonthlyRentAmount="1350" _LeaseTerm="12 months"/>
+		</RENT_SCHEDULE>
+	</PROPERTY>
+	<VALUATION_METHODS>
+		<SALES_COMPARISON ValueIndicatedBySalesComparisonApproachAmount="415000">
+			<COMPARABLE_SALE PropertySequenceIdentifier="1" PropertySalesAmount="405000" SalePriceTotalAdjustmentAmount="6000" AdjustedSalesPriceAmount="411000">
+				<ADDRESS _StreetAddress="11 Duplex Ave" _City="Exampleville" _State="VA" _PostalCode="22030"/>
+				<STRUCTURE GrossLivingAreaSquareFeetCount="2150"/>
+			</COMPARABLE_SALE>
+		</SALES_COMPARISON>
+		<INCOME_ANALYSIS ValueIndicatedByIncomeApproachAmount="412000"/>
+	</VALUATION_METHODS>
+	<VALUATION PropertyAppraisedValueAmount="415000" AppraisalEffectiveDate="2026-04-01"/>
+</VALUATION_RESPONSE>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+	<REPORT AppraisalFormType="FNM1004C" AppraiserAdditionalFileIdentifier="SYN-1004C-0001" AppraiserReportSignedDate="2026-04-04">
+		<FORM AppraisalReportContentName="Manufactured Home Appraisal Report"/>
+	</REPORT>
+	<PARTIES>
+		<LENDER _UnparsedName="Synthetic Lender LLC"/>
+		<APPRAISER _Name="Dana Appraiser">
+			<APPRAISER_LICENSE _Type="License" _Identifier="CR-000444" _State="VA"/>
+		</APPRAISER>
+	</PARTIES>
+	<PROPERTY _StreetAddress="2 Mobile Home Ln" _City="Exampleville" _State="VA" _PostalCode="22040" _County="Example">
+		<PROPERTY_EXTENSION>
+			<PROPERTY_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+				<PROPERTY_EXTENSION_SECTION_DATA>
+					<PROPERTY_TYPE GSE_PropertyType="ManufacturedHome" GSE_PUDIndicator="N"/>
+				</PROPERTY_EXTENSION_SECTION_DATA>
+			</PROPERTY_EXTENSION_SECTION>
+		</PROPERTY_EXTENSION>
+		<MANUFACTURED_HOME _HUDTagIdentifier="HUD-VA-000777" _SerialNumber="SN-112233" _TitleNumber="VA-445566" _FoundationType="Permanent"/>
+		<SALES_CONTRACT _Amount="180000" _Date="2026-03-08" _ArmsLengthIndicator="Y"/>
+		<NEIGHBORHOOD _Name="Example Heights" PropertyNeighborhoodLocationType="Suburban" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable"/>
+		<SITE _AreaDescription="5000 sf" _ZoningClassificationIdentifier="MH-1" _ZoningComplianceType="Legal"/>
+		<STRUCTURE PropertyStructureBuiltYear="2010" GrossLivingAreaSquareFeetCount="1400" TotalRoomCount="6" TotalBedroomCount="3" TotalBathroomCount="2"/>
+	</PROPERTY>
+	<VALUATION_METHODS>
+		<SALES_COMPARISON ValueIndicatedBySalesComparisonApproachAmount="185000">
+			<COMPARABLE_SALE PropertySequenceIdentifier="1" PropertySalesAmount="178000" SalePriceTotalAdjustmentAmount="3000" AdjustedSalesPriceAmount="181000">
+				<ADDRESS _StreetAddress="6 Mobile Home Ln" _City="Exampleville" _State="VA" _PostalCode="22040"/>
+				<STRUCTURE GrossLivingAreaSquareFeetCount="1380"/>
+			</COMPARABLE_SALE>
+		</SALES_COMPARISON>
+	</VALUATION_METHODS>
+	<VALUATION PropertyAppraisedValueAmount="185000" AppraisalEffectiveDate="2026-04-01"/>
+</VALUATION_RESPONSE>

@@ -15,7 +15,6 @@ import {
   COMPARISON_DETAIL_PATH,
   COMPARISON_LOCATION_DETAIL_PATH,
   COMPARISON_VIEW_DETAIL_PATH,
-  FORM_1004,
   PATHS,
   PROPERTY_TYPE_36_TO_26,
   PROPERTY_TYPE_PATH,
@@ -23,6 +22,7 @@ import {
   isSpillOnlyStructure,
   toShortDate
 } from './mapping.js';
+import { FORMS, formByType } from '../forms.js';
 
 const SHORT_DATE_EXTENSION =
   'COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION';
@@ -55,7 +55,12 @@ function writeNumber(root, path, value) {
 }
 
 /** Collect everything 2.6 cannot represent, plus where it will go. */
-function collectSpillover(data) {
+function collectSpillover(data, form) {
+  const holdsUnitCount = form.formType === '1025';
+  const holdsRentSchedule = form.formType === '1025';
+  const holdsManufactured = form.formType === '1004C';
+  const holdsMarketTrend = form.formType === '1004MC';
+  const holdsMultiFamily = form.formType === '1025';
   const groups = [];
 
   const structures = Array.isArray(data?.improvements?.structures) ? data.improvements.structures : [];
@@ -95,7 +100,7 @@ function collectSpillover(data) {
   }
 
   const addenda = (Array.isArray(data?.addenda) ? data.addenda : []).filter(
-    (addendum) => addendum?.title !== FORM_1004.addendumType
+    (addendum) => addendum?.title !== form.addendumType
   );
   if (addenda.length) {
     groups.push({
@@ -123,23 +128,31 @@ function collectSpillover(data) {
     if (value !== null && value !== undefined && value !== '') phase5.push({ path, value });
   };
   const subject = data?.subject || {};
-  // The 1004 is a one-unit form, so a multi-family property type has no field.
-  if (subject.propertyType === 'MultiFamily') addPhase5('subject.propertyType', subject.propertyType);
-  addPhase5('subject.unitCount', subject.unitCount);
-  addPhase5('subject.manufactured.hudTag', subject.manufactured?.hudTag);
-  addPhase5('subject.manufactured.serialNumber', subject.manufactured?.serialNumber);
-  addPhase5('subject.manufactured.titleNumber', subject.manufactured?.titleNumber);
-  addPhase5('subject.manufactured.foundationType', subject.manufactured?.foundationType);
-  for (const [index, entry] of (Array.isArray(subject.rentSchedule) ? subject.rentSchedule : []).entries()) {
-    addPhase5(`subject.rentSchedule[${index}].unit`, entry?.unit);
-    addPhase5(`subject.rentSchedule[${index}].monthlyRent`, entry?.monthlyRent);
-    addPhase5(`subject.rentSchedule[${index}].leaseTerm`, entry?.leaseTerm);
+  // A one-unit form has no multi-family property type field.
+  if (subject.propertyType === 'MultiFamily' && !holdsMultiFamily) {
+    addPhase5('subject.propertyType', subject.propertyType);
   }
-  const marketTrend = data?.neighborhood?.marketTrend || {};
-  addPhase5('neighborhood.marketTrend.months', marketTrend.months);
-  addPhase5('neighborhood.marketTrend.medianSalePrice', marketTrend.medianSalePrice);
-  addPhase5('neighborhood.marketTrend.daysOnMarket', marketTrend.daysOnMarket);
-  addPhase5('neighborhood.marketTrend.supplyMonths', marketTrend.supplyMonths);
+  if (!holdsUnitCount) addPhase5('subject.unitCount', subject.unitCount);
+  if (!holdsManufactured) {
+    addPhase5('subject.manufactured.hudTag', subject.manufactured?.hudTag);
+    addPhase5('subject.manufactured.serialNumber', subject.manufactured?.serialNumber);
+    addPhase5('subject.manufactured.titleNumber', subject.manufactured?.titleNumber);
+    addPhase5('subject.manufactured.foundationType', subject.manufactured?.foundationType);
+  }
+  if (!holdsRentSchedule) {
+    for (const [index, entry] of (Array.isArray(subject.rentSchedule) ? subject.rentSchedule : []).entries()) {
+      addPhase5(`subject.rentSchedule[${index}].unit`, entry?.unit);
+      addPhase5(`subject.rentSchedule[${index}].monthlyRent`, entry?.monthlyRent);
+      addPhase5(`subject.rentSchedule[${index}].leaseTerm`, entry?.leaseTerm);
+    }
+  }
+  if (!holdsMarketTrend) {
+    const marketTrend = data?.neighborhood?.marketTrend || {};
+    addPhase5('neighborhood.marketTrend.months', marketTrend.months);
+    addPhase5('neighborhood.marketTrend.medianSalePrice', marketTrend.medianSalePrice);
+    addPhase5('neighborhood.marketTrend.daysOnMarket', marketTrend.daysOnMarket);
+    addPhase5('neighborhood.marketTrend.supplyMonths', marketTrend.supplyMonths);
+  }
   for (const [index, comparable] of (Array.isArray(data?.salesComparison?.comparables)
     ? data.salesComparison.comparables
     : []
@@ -180,18 +193,19 @@ function collectSpillover(data) {
 export function composeUad26(data, options = {}) {
   const logger = createLogger('compose', options);
   const report = options.report || createReport();
+  const form = formByType(options.formType) || FORMS['1004'];
   report.sourceFormat = report.sourceFormat || data?.metadata?.sourceFormat || '3.6';
   report.targetFormat = '2.6';
-  report.formType = options.formType || FORM_1004.formType;
+  report.formType = form.formType;
 
   const root = baseDocument();
   const property = ensure(root, PATHS.property);
 
   // ---- report header ------------------------------------------------------
-  writePath(ensure(root, PATHS.report), '@AppraisalFormType', FORM_1004.formTypeCode);
+  writePath(ensure(root, PATHS.report), '@AppraisalFormType', form.formTypeCode);
   writePath(ensure(root, PATHS.report), '@AppraiserAdditionalFileIdentifier', data?.metadata?.appraisalId);
   writePath(ensure(root, PATHS.report), '@AppraiserReportSignedDate', data?.metadata?.reportDate);
-  writePath(ensure(root, 'REPORT/FORM'), '@AppraisalReportContentName', FORM_1004.reportContentName);
+  writePath(ensure(root, 'REPORT/FORM'), '@AppraisalReportContentName', form.reportContentName);
 
   // ---- parties ------------------------------------------------------------
   writePath(ensure(root, PATHS.lender), '@_UnparsedName', data?.assignment?.lenderName);
@@ -219,7 +233,8 @@ export function composeUad26(data, options = {}) {
   writePath(ensure(root, PATHS.legalDescription), '@_TextDescription', data?.subject?.legalDescription);
   writePath(ensure(root, PATHS.parcel), '@GSEAssessorsParcelIdentifier', data?.subject?.parcelId);
 
-  const propertyType26 = PROPERTY_TYPE_36_TO_26[data?.subject?.propertyType];
+  const propertyTypeMap = form.propertyTypeMap36 || PROPERTY_TYPE_36_TO_26;
+  const propertyType26 = propertyTypeMap[data?.subject?.propertyType];
   if (propertyType26) {
     const propertyType = ensure(root, PROPERTY_TYPE_PATH);
     propertyType.attrs.GSE_PropertyType = propertyType26;
@@ -237,6 +252,33 @@ export function composeUad26(data, options = {}) {
     writePath(project, '@_HomeownersAssociationDuesPeriodType', condo.hoaPeriod);
     writeNumber(project, '@_ProjectDwellingUnitCount', condo.unitsInProject);
     writePath(project, '@_ProjectPhaseIdentifier', condo.projectPhase);
+  }
+
+  if (form.formType === '1025') {
+    writeNumber(property, '@_UnitCount', data?.subject?.unitCount);
+    const rentSchedule = Array.isArray(data?.subject?.rentSchedule) ? data.subject.rentSchedule : [];
+    rentSchedule.forEach((entry, index) => {
+      const unit = ensure(root, `PROPERTY/RENT_SCHEDULE/RENT_SCHEDULE_UNIT[${index}]`);
+      writePath(unit, '@_UnitIdentifier', entry?.unit);
+      writeNumber(unit, '@_MonthlyRentAmount', entry?.monthlyRent);
+      writePath(unit, '@_LeaseTerm', entry?.leaseTerm);
+    });
+  }
+
+  if (form.formType === '1004C') {
+    const manufactured = ensure(property, 'MANUFACTURED_HOME');
+    writePath(manufactured, '@_HUDTagIdentifier', data?.subject?.manufactured?.hudTag);
+    writePath(manufactured, '@_SerialNumber', data?.subject?.manufactured?.serialNumber);
+    writePath(manufactured, '@_TitleNumber', data?.subject?.manufactured?.titleNumber);
+    writePath(manufactured, '@_FoundationType', data?.subject?.manufactured?.foundationType);
+  }
+
+  if (form.formType === '1004MC') {
+    const market = ensure(property, 'NEIGHBORHOOD/MARKET_CONDITIONS');
+    writeNumber(market, '@_Months', data?.neighborhood?.marketTrend?.months);
+    writeNumber(market, '@_MedianSalePriceAmount', data?.neighborhood?.marketTrend?.medianSalePrice);
+    writeNumber(market, '@_DaysOnMarketCount', data?.neighborhood?.marketTrend?.daysOnMarket);
+    writeNumber(market, '@_SupplyMonthsCount', data?.neighborhood?.marketTrend?.supplyMonths);
   }
 
   const contract = ensure(root, PATHS.salesContract);
@@ -334,9 +376,9 @@ export function composeUad26(data, options = {}) {
   // A 2.6 addendum block round-trips straight back into the Additional
   // Features comment; everything else is appended below it.
   const directAddendum = (Array.isArray(data?.addenda) ? data.addenda : []).find(
-    (addendum) => addendum?.title === FORM_1004.addendumType
+    (addendum) => addendum?.title === form.addendumType
   );
-  const spillGroups = collectSpillover(data);
+  const spillGroups = collectSpillover(data, form);
   const spillText = spillGroups
     .map((group) => formatSpilloverText(group.entries))
     .filter(Boolean)
@@ -346,12 +388,12 @@ export function composeUad26(data, options = {}) {
   if (commentParts.length) {
     if (options.spilloverToAddendum !== false) {
       const analysis = ensure(root, PATHS.propertyAnalysis);
-      analysis.attrs._Type = FORM_1004.addendumType;
+      analysis.attrs._Type = form.addendumType;
       analysis.attrs._Comment = commentParts.join('\n');
       for (const group of spillGroups) {
         addCombined(report, {
           sourcePaths: group.sourcePaths,
-          targetPath: FORM_1004.addendumCommentPath,
+          targetPath: form.addendumCommentPath,
           strategy: 'addendum',
           note: group.note
         });

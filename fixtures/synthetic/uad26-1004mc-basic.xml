@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+	<REPORT AppraisalFormType="FNM1004MC" AppraiserAdditionalFileIdentifier="SYN-1004MC-0001" AppraiserReportSignedDate="2026-04-05">
+		<FORM AppraisalReportContentName="Market Conditions Addendum to the Appraisal Report"/>
+	</REPORT>
+	<PARTIES>
+		<LENDER _UnparsedName="Synthetic Lender LLC"/>
+		<APPRAISER _Name="Dana Appraiser">
+			<APPRAISER_LICENSE _Type="License" _Identifier="CR-000555" _State="VA"/>
+		</APPRAISER>
+	</PARTIES>
+	<PROPERTY _StreetAddress="123 Synthetic Way" _City="Exampleville" _State="VA" _PostalCode="22000" _County="Example">
+		<PROPERTY_EXTENSION>
+			<PROPERTY_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+				<PROPERTY_EXTENSION_SECTION_DATA>
+					<PROPERTY_TYPE GSE_PropertyType="Detached" GSE_PUDIndicator="N"/>
+				</PROPERTY_EXTENSION_SECTION_DATA>
+			</PROPERTY_EXTENSION_SECTION>
+		</PROPERTY_EXTENSION>
+		<NEIGHBORHOOD _Name="Example Heights" PropertyNeighborhoodLocationType="Suburban" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable">
+			<MARKET_CONDITIONS _Months="12" _MedianSalePriceAmount="480000" _DaysOnMarketCount="28" _SupplyMonthsCount="3.5"/>
+		</NEIGHBORHOOD>
+		<SITE _AreaDescription="8712 sf" _ZoningClassificationIdentifier="R1-6" _ZoningComplianceType="Legal"/>
+		<STRUCTURE PropertyStructureBuiltYear="1998" GrossLivingAreaSquareFeetCount="1842" TotalRoomCount="8" TotalBedroomCount="4" TotalBathroomCount="2.1"/>
+	</PROPERTY>
+	<VALUATION PropertyAppraisedValueAmount="491000" AppraisalEffectiveDate="2026-03-10"/>
+</VALUATION_RESPONSE>

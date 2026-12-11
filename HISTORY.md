@@ -3,6 +3,28 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 6: additional 2.6 forms
+
+The 2.6 adapter now serves five forms through one registry: 1004, 1073, 1025,
+1004C and 1004MC. The parser reads `AppraisalFormType` and picks the form; the
+composer writes the matching form code and report title. Form-specific fields:
+
+- 1025: unit count and rent schedule.
+- 1004C: manufactured-home data.
+- 1004MC: market trend.
+- 1073: condo project data (already mapped in 5.3).
+
+Insights:
+
+- The forms share the VALUATION_RESPONSE structure, so one parse/compose path
+  with a form registry is smaller and safer than four copies.
+- The 1025 property type is `TwoToFourUnit`; the model calls it `MultiFamily`.
+  The registry carries the per-form type map.
+- The spill group is now form-aware: a 1025 keeps unit count and rent schedule,
+  a 1004C keeps manufactured data, a 1004MC keeps market trend.
+
+Tests: 38 pass (4 new form tests). Build clean.
+
 ## 2026-12-11 — Phase 5.5: Phase 5 closed out
 
 Phase 5 is complete: 3.6 and 2.6 field expansion, the anonymized testbed, and

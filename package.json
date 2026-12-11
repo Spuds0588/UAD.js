@@ -1,6 +1,6 @@
 {
   "name": "uad.js",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Parse, compose, and translate UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.",
   "type": "module",
   "main": "./dist/uad.umd.cjs",
@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js test/stress.test.js test/anonymize.test.js"
+    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js test/stress.test.js test/anonymize.test.js test/forms.test.js"
   },
   "keywords": [
     "uad",

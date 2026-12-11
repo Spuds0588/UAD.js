@@ -86,6 +86,9 @@ README that leads with the live demo and the author links.
 - **2.6 grid containers.** Sale type lives on `COMPARISON_DETAIL`; view and
   location have their own extension containers. Do not put them on
   `COMPARABLE_SALE`.
+- **One 2.6 adapter, many forms.** The form registry in
+  `src/adapters/uad26/forms.js` names each form. Add a form there and in the
+  shared parse/compose, not as a copy of the 1004 adapter.
 - **Values stay strings.** Money, ratings, and padded identifiers are never
   coerced to JS numbers; only true measurements become numbers in the model.
 

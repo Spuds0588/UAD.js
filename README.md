@@ -61,6 +61,9 @@ const { xml, report } = composeUad(data, {
 });
 ```
 
+`formType` selects the 2.6 form: `1004` (default), `1073`, `1025`, `1004C` or
+`1004MC`. The parser reads the form code from the file.
+
 ### One-call conversion
 
 ```javascript
@@ -219,6 +222,7 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Approaches and reconciliation | yes | yes |
 | Commentary / addenda | yes | Additional Features comment |
 | Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
+| 2.6 form adapters | URAR | 1004, 1073, 1025, 1004C, 1004MC |
 
 Known gaps:
 
@@ -231,7 +235,8 @@ Known gaps:
 - 2.6 comparable rows are treated as fully mapped; grid columns the v1 slice
   does not name are not carried. This is stated in `report.notes`.
 - A 2.6 sale date is `MM/YY`, so the model keeps `YYYY-MM` and the day is lost.
-- Only Form 1004 is supported for 2.6 output in v1.0. 3.6 output covers the URAR.
+- 3.6 output covers the URAR. 2.6 output covers Forms 1004, 1073, 1025, 1004C
+  and 1004MC.
 - `neighborhood.marketTrend` is model-only: neither the URAR nor the 1004
   carries the 1004MC market-trend block. It is Phase 6 work.
 - Comparable `dataSource` and `verificationSource` are not mapped: both formats

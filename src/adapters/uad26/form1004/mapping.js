@@ -36,7 +36,8 @@ export const PROPERTY_TYPE_26_TO_36 = {
   Condominium: 'Condo',
   Cooperative: 'Cooperative',
   PUD: 'PUD',
-  ManufacturedHome: 'ManufacturedHome'
+  ManufacturedHome: 'ManufacturedHome',
+  TwoToFourUnit: 'MultiFamily'
 };
 
 export const PROPERTY_TYPE_36_TO_26 = {
@@ -44,7 +45,8 @@ export const PROPERTY_TYPE_36_TO_26 = {
   Condo: 'Condominium',
   Cooperative: 'Cooperative',
   PUD: 'PUD',
-  ManufacturedHome: 'ManufacturedHome'
+  ManufacturedHome: 'ManufacturedHome',
+  MultiFamily: 'TwoToFourUnit'
 };
 
 export const PATHS = {

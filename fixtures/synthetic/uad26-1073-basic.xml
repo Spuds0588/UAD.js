@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+	<REPORT AppraisalFormType="FNM1073" AppraiserAdditionalFileIdentifier="SYN-1073-0001" AppraiserReportSignedDate="2026-04-02">
+		<FORM AppraisalReportContentName="Individual Condominium Unit Appraisal Report"/>
+	</REPORT>
+	<PARTIES>
+		<LENDER _UnparsedName="Synthetic Lender LLC"/>
+		<APPRAISER _Name="Dana Appraiser">
+			<APPRAISER_LICENSE _Type="License" _Identifier="CR-000222" _State="VA"/>
+		</APPRAISER>
+	</PARTIES>
+	<PROPERTY _StreetAddress="44 Condo Row" _City="Exampleville" _State="VA" _PostalCode="22020" _County="Example">
+		<PROPERTY_EXTENSION>
+			<PROPERTY_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+				<PROPERTY_EXTENSION_SECTION_DATA>
+					<PROPERTY_TYPE GSE_PropertyType="Condominium" GSE_PUDIndicator="N"/>
+				</PROPERTY_EXTENSION_SECTION_DATA>
+			</PROPERTY_EXTENSION_SECTION>
+		</PROPERTY_EXTENSION>
+		<PROJECT _Name="Condo Commons" _HomeownersAssociationDuesAmount="310" _HomeownersAssociationDuesPeriodType="Monthly" _ProjectDwellingUnitCount="36" _ProjectPhaseIdentifier="Phase 1"/>
+		<SALES_CONTRACT _Amount="300000" _Date="2026-03-01" _ArmsLengthIndicator="Y"/>
+		<NEIGHBORHOOD _Name="Example Heights" PropertyNeighborhoodLocationType="Suburban" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable"/>
+		<SITE _AreaDescription="0 sf" _ZoningClassificationIdentifier="R-5" _ZoningComplianceType="Legal"/>
+		<STRUCTURE PropertyStructureBuiltYear="2001" GrossLivingAreaSquareFeetCount="1150" TotalRoomCount="5" TotalBedroomCount="2" TotalBathroomCount="2"/>
+	</PROPERTY>
+	<VALUATION_METHODS>
+		<SALES_COMPARISON ValueIndicatedBySalesComparisonApproachAmount="305000">
+			<COMPARABLE_SALE PropertySequenceIdentifier="1" PropertySalesAmount="298000" SalePriceTotalAdjustmentAmount="4000" AdjustedSalesPriceAmount="302000">
+				<ADDRESS _StreetAddress="48 Condo Row" _City="Exampleville" _State="VA" _PostalCode="22020"/>
+				<STRUCTURE GrossLivingAreaSquareFeetCount="1120"/>
+			</COMPARABLE_SALE>
+		</SALES_COMPARISON>
+	</VALUATION_METHODS>
+	<VALUATION PropertyAppraisedValueAmount="305000" AppraisalEffectiveDate="2026-04-01"/>
+</VALUATION_RESPONSE>

@@ -25,13 +25,13 @@ import {
   COMPARISON_DETAIL_PATH,
   COMPARISON_LOCATION_DETAIL_PATH,
   COMPARISON_VIEW_DETAIL_PATH,
-  FORM_1004,
   PATHS,
   PROPERTY_TYPE_26_TO_36,
   PROPERTY_TYPE_PATH,
   fromShortDate,
   parseBathroomCount
 } from './mapping.js';
+import { FORMS, formByCode } from '../forms.js';
 
 const SEGMENT_RE = /^([^[\]]+)(?:\[(\d+)\])?$/;
 
@@ -110,15 +110,16 @@ export function parseUad26(xml, options = {}) {
   }
 
   const report = createReport({ sourceFormat: '2.6' });
-  const data = createUad36Record({ metadata: { sourceFormat: '2.6', formType: FORM_1004.formType } });
   const consumed = new Set();
   const consumedAttributes = new Map();
   const readRoot = (path) => read(root, path, consumed, consumedAttributes);
 
   // ---- metadata -----------------------------------------------------------
   const formCode = readRoot(`${PATHS.report}@AppraisalFormType`);
-  if (formCode && formCode !== FORM_1004.formTypeCode) {
-    report.notes.push(`Source declares AppraisalFormType "${formCode}"; parsed with the Form 1004 adapter.`);
+  const form = formByCode(formCode) || FORMS['1004'];
+  const data = createUad36Record({ metadata: { sourceFormat: '2.6', formType: form.formType } });
+  if (formCode && formCode !== form.formTypeCode) {
+    report.notes.push(`Source declares AppraisalFormType "${formCode}"; parsed with the ${form.formType} adapter.`);
   }
   readRoot('REPORT/FORM@AppraisalReportContentName');
   data.metadata.appraisalId = readRoot(`${PATHS.report}@AppraiserAdditionalFileIdentifier`);
@@ -149,7 +150,8 @@ export function parseUad26(xml, options = {}) {
   data.subject.legalDescription = readRoot(`${PATHS.legalDescription}@_TextDescription`);
   data.subject.parcelId = readRoot(`${PATHS.parcel}@GSEAssessorsParcelIdentifier`);
   const propertyType26 = readRoot(`${PROPERTY_TYPE_PATH}@GSE_PropertyType`);
-  data.subject.propertyType = PROPERTY_TYPE_26_TO_36[propertyType26] || propertyType26;
+  const propertyTypeMap = form.propertyTypeMap26 || PROPERTY_TYPE_26_TO_36;
+  data.subject.propertyType = propertyTypeMap[propertyType26] || propertyType26;
   if (!data.subject.propertyType && readRoot(`${PROPERTY_TYPE_PATH}@GSE_PUDIndicator`) === 'Y') {
     data.subject.propertyType = 'PUD';
   }
@@ -295,8 +297,44 @@ export function parseUad26(xml, options = {}) {
 
   // ---- addendum text ------------------------------------------------------
   readRoot('PROPERTY/PROPERTY_ANALYSIS@_Type');
-  const addendumComment = readRoot(FORM_1004.addendumCommentPath);
-  if (addendumComment) data.addenda.push({ title: FORM_1004.addendumType, text: addendumComment });
+  const addendumComment = readRoot(form.addendumCommentPath);
+  if (addendumComment) data.addenda.push({ title: form.addendumType, text: addendumComment });
+
+  // ---- form-specific fields ----------------------------------------------
+  if (form.formType === '1025') {
+    data.subject.unitCount = toNumber(readRoot('PROPERTY@_UnitCount'));
+    for (const unit of findElements(root, 'RENT_SCHEDULE_UNIT')) {
+      const label = attrOf(unit, '_UnitIdentifier');
+      const monthlyRent = toNumber(attrOf(unit, '_MonthlyRentAmount'));
+      const leaseTerm = attrOf(unit, '_LeaseTerm');
+      if (label || monthlyRent !== null || leaseTerm) {
+        data.subject.rentSchedule.push({ unit: label, monthlyRent, leaseTerm });
+      }
+      consumed.add(unit);
+    }
+  }
+
+  if (form.formType === '1004C') {
+    const manufactured = getChild(getChild(root, 'PROPERTY'), 'MANUFACTURED_HOME');
+    if (manufactured) {
+      data.subject.manufactured.hudTag = attrOf(manufactured, '_HUDTagIdentifier');
+      data.subject.manufactured.serialNumber = attrOf(manufactured, '_SerialNumber');
+      data.subject.manufactured.titleNumber = attrOf(manufactured, '_TitleNumber');
+      data.subject.manufactured.foundationType = attrOf(manufactured, '_FoundationType');
+      consumed.add(manufactured);
+    }
+  }
+
+  if (form.formType === '1004MC') {
+    const market = getChild(getChild(getChild(root, 'PROPERTY'), 'NEIGHBORHOOD'), 'MARKET_CONDITIONS');
+    if (market) {
+      data.neighborhood.marketTrend.months = toNumber(attrOf(market, '_Months'));
+      data.neighborhood.marketTrend.medianSalePrice = toNumber(attrOf(market, '_MedianSalePriceAmount'));
+      data.neighborhood.marketTrend.daysOnMarket = toNumber(attrOf(market, '_DaysOnMarketCount'));
+      data.neighborhood.marketTrend.supplyMonths = toNumber(attrOf(market, '_SupplyMonthsCount'));
+      consumed.add(market);
+    }
+  }
 
   // ---- unmapped capture ---------------------------------------------------
   data.unmappedFields = collectUnmappedFields(root, consumed, {
