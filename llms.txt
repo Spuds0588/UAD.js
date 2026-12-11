@@ -1,6 +1,6 @@
 # UAD.js
 
-> Parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers and Node.js through one canonical UAD 3.6 JSON model. Every call returns a report of dropped, combined and missing fields. MIT license. Synthetic test data only.
+> Parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML, including older MISMO 3.0–3.5 appraisal responses, in browsers, Web Workers and Node.js through one canonical UAD 3.6 JSON model. Every call returns a report of dropped, combined and missing fields. MIT license. Synthetic test data only.
 
 Read the agent guide first: https://raw.githubusercontent.com/Spuds0588/UAD.js/main/docs/ai-agents.md
 

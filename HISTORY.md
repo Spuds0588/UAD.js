@@ -3,6 +3,32 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Older MISMO 3.0–3.5 appraisal XML
+
+Added MISMO 3.0–3.5 appraisal responses as an input format. The detector reads
+`MISMOReferenceModelIdentifier` and accepts a `MESSAGE` that contains a
+`VALUATION_RESPONSE` as its exact minor version (`3.0` through `3.5`). A 3.4
+loan-application message, which has no valuation response, stays unsupported.
+
+There is no second parser. Older 3.x files go through the 3.6 adapter, which
+now starts from `VALUATION_RESPONSE` when the 3.6 `VALUATION_ANALYSIS` wrapper
+is absent. Path fallbacks cover the names that moved: singular `IMPROVEMENT`
+under `PROPERTY`, property-level `PROPERTY_DETAIL` year and GLA,
+`PROPERTY_UNIT_DETAIL/BathroomNumber` (`2.1` becomes two full and one half),
+`STRUCTURE_ANALYSIS_DETAIL` condition and quality, `LotSizeAreaNumber` with
+`UnitOfMeasureType`, `VALUATION_RECONCILIATION_SUMMARIES`, direct approach
+fields, `REPAIR_ITEM`, and property-level manufactured-home fields.
+
+The composer restores unmapped fields from any 3.x format at their recorded
+path, so a 3.4-only leaf survives the upgrade to 3.6. On a 2.6 target the same
+fields spill to the addendum. The report keeps the real source format (`3.4`)
+and adds a note that the file was parsed with the 3.6 adapter.
+
+Verified with a synthetic 3.4 URAR fixture built from the public 3.4 schema:
+detect, parse, 3.4 → 3.6, and 3.4 → 2.6, plus 3.0 and 3.5 detection. `npm test`
+is 56 pass, 0 fail, and `npm run build` is clean. No real 3.x appraisal sample
+was available, so the fixture is the only 3.x appraisal file exercised.
+
 ## 2026-12-11 — Documentation audit for external readers
 
 Checked `README.md`, `AGENTS.md`, `TODO.md`, `HISTORY.md`, `llms.txt` and the

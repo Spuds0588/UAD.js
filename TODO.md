@@ -175,6 +175,18 @@ Phase 6.
   approach sections; map the narrative to and from 3.6 update/completion blocks.
 - [x] 2026-12-11 — Synthetic 2.6 update and completion fixtures; 51 tests green.
 
+## Phase 13 — Older MISMO 3.0–3.5 appraisal XML
+
+- [x] 2026-12-11 — Detect MISMO 3.0–3.5 `MESSAGE` files that contain a
+  `VALUATION_RESPONSE`, and keep other 3.x messages unsupported.
+- [x] 2026-12-11 — Parse the older flat `VALUATION_RESPONSE` layout through the
+  3.6 adapter, with path fallbacks for 3.x names (singular `IMPROVEMENT`,
+  property-level GLA and year, `BathroomNumber`, structure ratings, lot area,
+  reconciliation summaries and direct approach fields).
+- [x] 2026-12-11 — Upgrade to UAD 3.6 and convert to UAD 2.6, restoring 3.x
+  unmapped fields on 3.6 output and spilling them on 2.6 output.
+- [x] 2026-12-11 — Synthetic 3.4 fixture and five tests; 56 tests green.
+
 ## Pending items (not done)
 
 These are known and tracked. They do not block v1.0.0.

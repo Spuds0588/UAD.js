@@ -411,7 +411,9 @@ export function composeUad36(data, options = {}) {
   const fromOtherFormats = [];
   for (const field of Array.isArray(data?.unmappedFields) ? data.unmappedFields : []) {
     if (!field || !field.path) continue;
-    if (field.format && field.format !== '3.6') {
+    // Older MISMO 3.x paths sit in the same containers as 3.6, so they can be
+    // restored at their recorded path. Only 2.6 and other formats spill.
+    if (field.format && field.format !== '3.6' && !/^3\.[0-5]$/.test(field.format)) {
       if (!mappedSourcePaths.has(field.path)) fromOtherFormats.push(field);
       continue;
     }
@@ -424,7 +426,7 @@ export function composeUad36(data, options = {}) {
       });
     }
   }
-  if (restored) addNote(report, `Restored ${restored} unmapped 3.6 field(s) at their original paths.`);
+  if (restored) addNote(report, `Restored ${restored} unmapped source field(s) at their original paths.`);
 
   // Market inventories are appended after the restore so a restored
   // PendingSales entry cannot overwrite the derived ActiveListings or

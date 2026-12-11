@@ -90,7 +90,7 @@
             "name": "Which appraisal forms are supported?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "UAD 3.6 URAR, appraisal update and completion reports. UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D update and completion reports. Other forms are out of scope."
+              "text": "UAD 3.6 URAR, appraisal update and completion reports. UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D update and completion reports. MISMO 3.0–3.5 appraisal responses upgrade to UAD 3.6. Other forms are out of scope."
             }
           },
           {
@@ -148,7 +148,8 @@
       <h1 id="docs-title">uad.js documentation</h1>
       <p class="lede">
         uad.js is an open-source JavaScript library that parses, composes and converts UAD 2.6
-        and UAD 3.6 appraisal XML. It runs in browsers, Web Workers and Node.js, uses one UAD 3.6
+        and UAD 3.6 appraisal XML. It also reads older MISMO 3.0–3.5 appraisal responses and
+        upgrades them to UAD 3.6. It runs in browsers, Web Workers and Node.js, uses one UAD 3.6
         JSON model, and returns a report for every conversion.
       </p>
       <nav class="toc" aria-label="On this page">
@@ -210,7 +211,7 @@ const { xml, report } = convertUad(xmlString, {
 const out = composeUad(data, { target: '3.6', attachments });
 
 // 4. Detect the source format and the 2.6 form
-detectUadFormat(xmlString); // '3.6' | '2.6' | 'custom' | 'unknown'
+detectUadFormat(xmlString); // '3.6' | '3.5'..'3.0' | '2.6' | 'custom' | 'unknown'
 detectUadForm(data);        // '1004' | '1073' | '1025' | '1004C' | '1004MC' | '1004D'
 
 console.log(report.message);
@@ -301,7 +302,7 @@ console.log(report.message);
       <ul>
         <li><strong>Loss is reported, never silent.</strong> Each call returns dropped, combined and missing fields plus a one-line message.</li>
         <li><strong>Addendum spillover is on by default.</strong> ADUs, extra structures, defects, commentary and unmapped fields that 2.6 cannot hold are appended to the 1004 Additional Features comment.</li>
-        <li><strong>Unknown fields are kept.</strong> Both parsers capture unmapped leaves with a rebuildable path, and the composer restores them.</li>
+        <li><strong>Unknown fields are kept.</strong> Both parsers capture unmapped leaves with a rebuildable path, and the composer restores them. This includes fields that moved between MISMO 3.0–3.5 and 3.6.</li>
         <li><strong>Update and completion reports.</strong> UAD 3.6 update and completion reports and UAD 2.6 Form 1004D parse and compose with their narratives, defects and skipped approach sections.</li>
         <li><strong>Attachments stay opaque.</strong> Base64 payloads move into <code>attachments[]</code> and back, untouched.</li>
         <li><strong>Web Worker and Node safe.</strong> No DOM APIs and no Node built-ins in <code>src/</code>. A test scans the source to enforce it.</li>
@@ -333,6 +334,7 @@ console.log(report.message);
           <tr><td>Embedded Base64 documents</td><td class="yes">Yes</td><td class="yes">Yes (REPORT/EMBEDDED_FILE)</td></tr>
           <tr><td>Appraisal update and completion</td><td class="yes">Yes (document type + blocks)</td><td class="yes">1004D update and completion</td></tr>
           <tr><td>2.6 form adapters</td><td class="yes">URAR, update, completion</td><td class="yes">1004, 1073, 1025, 1004C, 1004MC, 1004D</td></tr>
+          <tr><td>MISMO 3.0–3.5 appraisal input</td><td class="yes">Upgrades on parse</td><td class="yes">Through the 3.6 model</td></tr>
         </tbody>
       </table>
       <p class="note" style="margin-top:16px">

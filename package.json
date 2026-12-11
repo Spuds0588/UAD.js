@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js test/stress.test.js test/anonymize.test.js test/forms.test.js test/real-world-regressions.test.js",
+    "test": "node --test test/roundtrip.test.js test/spillover.test.js test/worker-compat.test.js test/api.test.js test/stress.test.js test/anonymize.test.js test/forms.test.js test/mismo3.test.js test/real-world-regressions.test.js",
     "corpus": "node scripts/fetch-real-corpus.mjs && node scripts/run-real-corpus.mjs"
   },
   "keywords": [

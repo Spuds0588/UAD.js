@@ -85,11 +85,35 @@ function readAreaSqFt(base, path, consumed) {
   for (const node of chain) consumed.add(node);
   const value = toNumber(textOf(current));
   if (value === null) return null;
-  const unit = attrOf(current, 'AreaUnitOfMeasureType') || '';
+  const unit = attrOf(current, 'AreaUnitOfMeasureType') || attrOf(current, 'UnitOfMeasureType') || '';
   if (unit === 'Acres') return value * 43560;
   if (unit === 'Hectares') return value * 107639.104;
   if (unit === 'SquareMeters') return value * 10.7639;
   return value;
+}
+
+/** Read the first area that exists from a list of paths. */
+function readAreaSqFtAny(base, paths, consumed) {
+  for (const path of paths) {
+    const value = readAreaSqFt(base, path, consumed);
+    if (value !== null) return value;
+  }
+  return null;
+}
+
+/** Mark a node and all of its descendants as read. */
+function markSubtree(node, consumed) {
+  if (!node) return;
+  consumed.add(node);
+  for (const child of node.children || []) markSubtree(child, consumed);
+}
+
+/** Convert a 3.x bath label ("2.1" = two full and one half) to the canonical total. */
+function bathTotal(value) {
+  const number = toNumber(value);
+  if (number === null) return null;
+  const full = Math.floor(number);
+  return full + (number - full > 0 ? 0.5 : 0);
 }
 
 /** Read garage or carport spaces from CAR_STORAGES, then the unit detail. */
@@ -152,17 +176,21 @@ function personName(party) {
  */
 export function parseUad36(xml, options = {}) {
   const logger = createLogger('parse', options);
+  const sourceFormat = options.sourceFormat || '3.6';
   const { xml: cleanXml, attachments } = stripBase64(xml, options);
   const { root } = parseXml(cleanXml);
 
-  const report = createReport({ sourceFormat: '3.6' });
+  const report = createReport({ sourceFormat });
   const data = createUad36Record();
   const consumed = new Set();
-  const analysis = findElement(root, 'VALUATION_ANALYSIS') || root;
+  // MISMO 3.0-3.5 puts PROPERTIES and VALUATION_REPORT directly under
+  // VALUATION_RESPONSE. 3.6 adds a VALUATION_ANALYSES wrapper.
+  const response = findElement(root, 'VALUATION_RESPONSE');
+  const analysis = findElement(root, 'VALUATION_ANALYSIS') || response || root;
   const deal = findElement(root, 'DEAL') || root;
 
   // ---- metadata -----------------------------------------------------------
-  data.metadata.sourceFormat = '3.6';
+  data.metadata.sourceFormat = sourceFormat;
   data.metadata.formType = 'URAR';
   const contentIdentifier = childText(
     getChild(getChild(analysis, 'VALUATION_REPORT'), 'VALUATION_REPORT_DETAIL'),
@@ -189,10 +217,18 @@ export function parseUad36(xml, options = {}) {
       `Source report content is "${contentIdentifier}"; parsed with the URAR adapter (v1.0 covers the URAR only).`
     );
   }
+  if (sourceFormat !== '3.6') {
+    report.notes.push(
+      `Source is MISMO ${sourceFormat}. Parsed with the 3.6 adapter; fields that moved between versions are kept in unmappedFields.`
+    );
+  }
   data.metadata.appraisalId = read(analysis, 'VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraiserFileIdentifier', consumed);
-  data.metadata.effectiveDate = read(
+  data.metadata.effectiveDate = readAny(
     analysis,
-    'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/AppraisalReportEffectiveDate',
+    [
+      'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/AppraisalReportEffectiveDate',
+      'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/AppraisalReportEffectiveDate'
+    ],
     consumed
   );
   data.metadata.reportDate = read(
@@ -285,7 +321,11 @@ export function parseUad36(xml, options = {}) {
     }
 
     const site = getChild(subject, 'SITE');
-    data.site.areaSqFt = readAreaSqFt(site, 'SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed);
+    data.site.areaSqFt = readAreaSqFtAny(
+      site,
+      ['SITE_SIZE_LAYOUT/LotSizeAreaMeasure', 'SITE_SIZE_LAYOUT/LotSizeAreaNumber'],
+      consumed
+    );
     data.site.areaDescription = readAny(
       site,
       ['SITE_SIZE_LAYOUT/SiteAreaDescription', 'SITE_SIZE_LAYOUT/SiteAreaDescriptionType'],
@@ -343,14 +383,34 @@ export function parseUad36(xml, options = {}) {
     data.improvements.overallQuality = read(subject, 'PROPERTY_DETAIL/OverallQualityRatingCode', consumed);
     data.improvements.overallCondition = read(subject, 'PROPERTY_DETAIL/OverallConditionRatingCode', consumed);
 
-    for (const improvement of getChildren(getChild(subject, 'IMPROVEMENTS'), 'IMPROVEMENT')) {
-      const isAdu = toBoolean(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/AccessoryDwellingUnitIndicator', consumed)) === true;
+    const improvementsNode = getChild(subject, 'IMPROVEMENTS');
+    let improvements = improvementsNode ? getChildren(improvementsNode, 'IMPROVEMENT') : [];
+    // MISMO 3.0-3.5 uses IMPROVEMENT directly under PROPERTY.
+    if (!improvements.length) improvements = getChildren(subject, 'IMPROVEMENT');
+    // 3.0-3.5 keeps the primary year and GLA on PROPERTY_DETAIL.
+    const propertyGla = toNumber(read(subject, 'PROPERTY_DETAIL/GrossLivingAreaSquareFeetNumber', consumed));
+    const propertyYear = toNumber(read(subject, 'PROPERTY_DETAIL/PropertyStructureBuiltYear', consumed));
+
+    for (const improvement of improvements) {
+      // 3.0-3.5 puts PROPERTY_UNITS on PROPERTY, not on IMPROVEMENT.
+      const unitsBase = getChild(improvement, 'PROPERTY_UNITS') ? improvement : subject;
+      const isAdu =
+        toBoolean(
+          read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/AccessoryDwellingUnitIndicator', consumed)
+        ) === true;
       const rawType = read(improvement, 'IMPROVEMENT_DETAIL/ImprovementType', consumed);
-      const fullBaths = toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed));
-      const halfBaths = toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed));
+      const fullBaths = toNumber(
+        read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed)
+      );
+      const halfBaths = toNumber(
+        read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed)
+      );
+      const bathroomNumber = bathTotal(
+        read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BathroomNumber', consumed)
+      );
       const roomCount = toNumber(
         readAny(
-          improvement,
+          unitsBase,
           [
             'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/RoomCount',
             'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/TotalRoomCount',
@@ -361,24 +421,63 @@ export function parseUad36(xml, options = {}) {
       );
       let totalRooms = roomCount;
       if (totalRooms === null) {
-        const firstUnit = getChild(getChild(improvement, 'PROPERTY_UNITS'), 'PROPERTY_UNIT');
+        const firstUnit = getChild(getChild(unitsBase, 'PROPERTY_UNITS'), 'PROPERTY_UNIT');
         const rooms = firstUnit ? findAllWhere(firstUnit, (node) => node.name === 'ROOM') : [];
         if (rooms.length) totalRooms = rooms.length;
       }
 
+      const isPrimary = data.improvements.structures.length === 0;
       data.improvements.structures.push({
         structureType: isAdu ? 'ADU' : rawType === 'Dwelling' ? 'PrimaryDwelling' : rawType || 'PrimaryDwelling',
-        yearBuilt: toNumber(read(improvement, 'IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)),
-        glaSqFt: toNumber(
-          read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
-        ),
+        yearBuilt:
+          toNumber(read(improvement, 'IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)) ??
+          (isPrimary ? propertyYear : null),
+        glaSqFt:
+          toNumber(
+            read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
+          ) ?? (isPrimary ? propertyGla : null),
         totalRooms,
-        bedrooms: toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount', consumed)),
-        bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
-        conditionRating: read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed),
-        qualityRating: read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed),
+        bedrooms: toNumber(
+          read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount', consumed)
+        ),
+        bathrooms:
+          fullBaths === null && halfBaths === null
+            ? bathroomNumber
+            : (fullBaths || 0) + (halfBaths || 0) * 0.5,
+        conditionRating:
+          read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed) ||
+          read(
+            improvement,
+            'STRUCTURE/STRUCTURE_ANALYSES/STRUCTURE_ANALYSIS/STRUCTURE_ANALYSIS_DETAIL/OverallConditionRatingIdentifier',
+            consumed
+          ),
+        qualityRating:
+          read(unitsBase, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed) ||
+          read(
+            improvement,
+            'STRUCTURE/STRUCTURE_ANALYSES/STRUCTURE_ANALYSIS/STRUCTURE_ANALYSIS_DETAIL/OverallQualityRatingIdentifier',
+            consumed
+          ),
         defects: []
       });
+
+      // 3.0-3.5 keeps the overall ratings on the structure analysis block.
+      if (isPrimary) {
+        if (!data.improvements.overallCondition) {
+          data.improvements.overallCondition = read(
+            improvement,
+            'STRUCTURE/STRUCTURE_ANALYSES/STRUCTURE_ANALYSIS/STRUCTURE_ANALYSIS_DETAIL/OverallConditionRatingIdentifier',
+            consumed
+          );
+        }
+        if (!data.improvements.overallQuality) {
+          data.improvements.overallQuality = read(
+            improvement,
+            'STRUCTURE/STRUCTURE_ANALYSES/STRUCTURE_ANALYSIS/STRUCTURE_ANALYSIS_DETAIL/OverallQualityRatingIdentifier',
+            consumed
+          );
+        }
+      }
 
       // Manufactured-home and rent-schedule data live on the primary dwelling.
       if (data.improvements.structures.length === 1) {
@@ -407,8 +506,14 @@ export function parseUad36(xml, options = {}) {
             consumed
           );
         }
-        for (const unit of getChildren(getChild(improvement, 'PROPERTY_UNITS'), 'PROPERTY_UNIT')) {
-          const monthlyRent = toNumber(read(unit, 'PROPERTY_UNIT_DETAIL/MonthlyRentAmount', consumed));
+        for (const unit of getChildren(getChild(unitsBase, 'PROPERTY_UNITS'), 'PROPERTY_UNIT')) {
+          const monthlyRent = toNumber(
+            readAny(
+              unit,
+              ['PROPERTY_UNIT_DETAIL/MonthlyRentAmount', 'PROPERTY_UNIT_DETAIL/PropertyDwellingUnitEligibleRentAmount'],
+              consumed
+            )
+          );
           const leaseTerm = read(unit, 'PROPERTY_UNIT_DETAIL/LeaseTerm', consumed);
           const label = read(unit, 'PROPERTY_UNIT_DETAIL/UnitIdentifier', consumed);
           if (monthlyRent !== null || leaseTerm || label) {
@@ -416,6 +521,38 @@ export function parseUad36(xml, options = {}) {
           }
         }
       }
+    }
+
+    // MISMO 3.0-3.5 keeps the manufactured-home block under PROPERTY.
+    const propertyManufactured = getChild(subject, 'MANUFACTURED_HOME');
+    if (propertyManufactured && !data.subject.manufactured.hudTag) {
+      if (!data.subject.propertyType) data.subject.propertyType = 'ManufacturedHome';
+      data.subject.manufactured.hudTag = readAny(
+        propertyManufactured,
+        [
+          'MANUFACTURED_HOME_DETAIL/ManufacturedHomeHUDTagIdentifier',
+          'MANUFACTURED_HOME_DETAIL/ManufacturedHomeHUDDataPlateIdentifier'
+        ],
+        consumed
+      );
+      data.subject.manufactured.serialNumber = read(
+        propertyManufactured,
+        'MANUFACTURED_HOME_DETAIL/ManufacturedHomeSerialNumberIdentifier',
+        consumed
+      );
+      data.subject.manufactured.titleNumber = read(
+        propertyManufactured,
+        'MANUFACTURED_HOME_DETAIL/ManufacturedHomeTitleIdentifier',
+        consumed
+      );
+      data.subject.manufactured.foundationType = readAny(
+        propertyManufactured,
+        [
+          'MANUFACTURED_HOME_DETAIL/ManufacturedHomeFoundationType',
+          'MANUFACTURED_HOME_DETAIL/ManufacturedHomeAttachedToFoundationDescription'
+        ],
+        consumed
+      );
     }
 
     const defectNodes = findAllWhere(subject, (node) => node.name === 'DEFECT');
@@ -453,6 +590,33 @@ export function parseUad36(xml, options = {}) {
       }
     }
 
+    // MISMO 3.0-3.5 keeps repair items under PROPERTY/REPAIR.
+    const repairItems = findAllWhere(subject, (node) => node.name === 'REPAIR_ITEM');
+    if (repairItems.length) {
+      let primary = data.improvements.structures[0];
+      if (!primary) {
+        primary = {
+          structureType: 'PrimaryDwelling',
+          yearBuilt: propertyYear,
+          glaSqFt: propertyGla,
+          totalRooms: null,
+          bedrooms: null,
+          bathrooms: null,
+          conditionRating: '',
+          qualityRating: '',
+          defects: []
+        };
+        data.improvements.structures.push(primary);
+      }
+      if (!Array.isArray(primary.defects)) primary.defects = [];
+      for (const item of repairItems) {
+        const description = read(item, 'RepairItemDescription', consumed);
+        const costToRepair = toNumber(read(item, 'RepairItemCostAmount', consumed));
+        if (!description && costToRepair === null) continue;
+        primary.defects.push({ component: '', severity: 'Cosmetic', description, costToRepair });
+      }
+    }
+
     data.assignment.contract.salePrice = toNumber(
       read(subject, 'SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractAmount', consumed)
     );
@@ -480,9 +644,14 @@ export function parseUad36(xml, options = {}) {
     const halfBaths = compUnit
       ? toNumber(read(compUnit, 'PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed))
       : null;
+    const comparableBathroomNumber = compUnit
+      ? bathTotal(read(compUnit, 'PROPERTY_UNIT_DETAIL/BathroomNumber', consumed))
+      : null;
     const comparable = createComparable({
       index:
-        toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ?? index + 1,
+        toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ??
+        toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/ComparableIdentifier', consumed)) ??
+        index + 1,
       address: {
         street: read(property, 'ADDRESS/AddressLineText', consumed),
         city: read(property, 'ADDRESS/CityName', consumed),
@@ -494,15 +663,24 @@ export function parseUad36(xml, options = {}) {
       ),
       saleDate: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferDate', consumed),
       saleType: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionType', consumed),
-      glaSqFt: compUnit
-        ? toNumber(read(compUnit, 'PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed))
-        : null,
+      glaSqFt:
+        (compUnit
+          ? toNumber(read(compUnit, 'PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed))
+          : null) ?? toNumber(read(property, 'PROPERTY_DETAIL/GrossLivingAreaSquareFeetNumber', consumed)),
       bedrooms: compUnit ? toNumber(read(compUnit, 'PROPERTY_UNIT_DETAIL/BedroomCount', consumed)) : null,
-      bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
-      yearBuilt: toNumber(
-        read(property, 'IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)
+      bathrooms:
+        fullBaths === null && halfBaths === null
+          ? comparableBathroomNumber
+          : (fullBaths || 0) + (halfBaths || 0) * 0.5,
+      yearBuilt:
+        toNumber(
+          read(property, 'IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)
+        ) ?? toNumber(read(property, 'PROPERTY_DETAIL/PropertyStructureBuiltYear', consumed)),
+      lotSizeSqFt: readAreaSqFtAny(
+        property,
+        ['SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaNumber'],
+        consumed
       ),
-      lotSizeSqFt: readAreaSqFt(property, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed),
       garageSpaces: readGarageSpaces(property, consumed),
       basementFinishedSqFt: compUnit
         ? toNumber(
@@ -520,7 +698,16 @@ export function parseUad36(xml, options = {}) {
       location: read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyLocationType', consumed),
       condition: compUnit ? read(compUnit, 'PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed) : '',
       quality: compUnit ? read(compUnit, 'PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed) : '',
-      netAdjustment: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount', consumed)),
+      netAdjustment: toNumber(
+        readAny(
+          property,
+          [
+            'COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount',
+            'COMPARABLE/COMPARABLE_DETAIL/SalePriceTotalAdjustmentAmount'
+          ],
+          consumed
+        )
+      ),
       adjustedSalePrice: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/AdjustedSalesPriceAmount', consumed)),
       proximityMiles: toNumber(
         read(property, 'COMPARABLE/COMPARABLE_DETAIL/ProximityToSubjectDistanceLinearMeasure', consumed)
@@ -583,13 +770,23 @@ export function parseUad36(xml, options = {}) {
   // ---- approaches and reconciliation --------------------------------------
   const reportNode = getChild(analysis, 'VALUATION_REPORT');
   const approaches = getChild(reportNode, 'APPROACH_TO_VALUE');
-  data.salesComparison.comments = read(
+  data.salesComparison.comments = readAny(
     approaches,
-    'SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/SalesComparisonCommentDescription',
+    [
+      'SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/SalesComparisonCommentDescription',
+      'SALES_COMPARISON_APPROACH/SalesComparisonCommentDescription'
+    ],
     consumed
   );
   data.reconciliation.salesComparisonValue = toNumber(
-    read(approaches, 'SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/ValueIndicatedBySalesComparisonAmount', consumed)
+    readAny(
+      approaches,
+      [
+        'SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL/ValueIndicatedBySalesComparisonAmount',
+        'SALES_COMPARISON_APPROACH/ValueIndicatedBySalesComparisonAmount'
+      ],
+      consumed
+    )
   );
   data.reconciliation.costApproachValue = toNumber(
     read(approaches, 'COST_APPROACH/COST_APPROACH_DETAIL/ValueIndicatedByCostApproachAmount', consumed)
@@ -600,7 +797,14 @@ export function parseUad36(xml, options = {}) {
 
   const reconciliation = getChild(reportNode, 'VALUATION_RECONCILIATION');
   data.reconciliation.indicatedValue = toNumber(
-    read(reconciliation, 'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount', consumed)
+    readAny(
+      reconciliation,
+      [
+        'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount',
+        'VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/OpinionOfValueAmount'
+      ],
+      consumed
+    )
   );
   data.reconciliation.asIsCondition = read(
     reconciliation,
@@ -624,14 +828,20 @@ export function parseUad36(xml, options = {}) {
   }
 
   // ---- unmapped capture ---------------------------------------------------
+  // PARTIES and DATA_SOURCES are read from their own containers. Exclude them
+  // so a composer does not copy them into VALUATION_ANALYSIS.
+  if (sourceFormat !== '3.6') {
+    markSubtree(getChild(analysis, 'PARTIES'), consumed);
+    markSubtree(getChild(analysis, 'DATA_SOURCES'), consumed);
+  }
   data.unmappedFields = collectUnmappedFields(analysis, consumed, {
-    format: '3.6',
+    format: sourceFormat,
     excludeAttribute: isMetadataAttribute
   });
 
   report.formType = data.metadata.formType;
   report.message =
-    `Parsed UAD 3.6 (${data.metadata.formType}): ` +
+    `Parsed UAD ${sourceFormat} (${data.metadata.formType}): ` +
     `${data.improvements.structures.length} structure(s), ` +
     `${data.salesComparison.comparables.length} comparable(s), ` +
     `${data.unmappedFields.length} unmapped field(s), ${attachments.length} attachment(s).`;
@@ -642,7 +852,7 @@ export function parseUad36(xml, options = {}) {
   }
 
   return {
-    sourceFormat: '3.6',
+    sourceFormat,
     formType: data.metadata.formType,
     data,
     attachments,

@@ -4,7 +4,7 @@
 > **Docs:** <https://spuds0588.github.io/UAD.js/docs/> — public functions, data model, coverage and questions
 > **Author:** [Corey Burns (Spuds0588)](https://github.com/Spuds0588) · [LinkedIn](https://www.linkedin.com/in/coreytburns) · [Linktree](https://linktr.ee/CoreyBurns) — open to consulting on MISMO / UAD / UCD integrations
 
-Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
+Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML, including older MISMO 3.0–3.5 appraisal responses, in browsers, Web Workers, and Node via a UAD 3.6 JSON model.
 
 `uad.js` is the sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js). It is built for the transition window: UAD 3.6 has been required since **November 2, 2026**, and UAD 2.6 retires **June 28, 2027**.
 
@@ -12,15 +12,16 @@ Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web
 
 Version 1.0.0. All roadmap phases are complete: the canonical model, both
 parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D,
-the anonymized testbed, and the live demo. Open items are listed in `TODO.md`
-under "Pending items".
+the anonymized testbed, and the live demo. MISMO 3.0–3.5 appraisal responses
+are a post-v1.0 addition and upgrade to UAD 3.6. Open items are listed in
+`TODO.md` under "Pending items".
 
 ## Features
 
 - **One canonical model.** Every parse produces a `Uad36Record`; every compose reads one. There is no direct 2.6 ↔ 3.6 converter to drift out of sync.
 - **Loss is reported, never silent.** Each operation returns a `TranslationReport` with `dropped`, `combined`, `missing`, and a one-line `message`.
 - **Addendum spillover on by default.** ADU structures, extra structures, defects, commentary, and unmapped fields that 2.6 cannot hold are appended to the 1004 Additional Features comment instead of being dropped.
-- **Unknown fields are kept.** Both parsers capture unmapped leaves with a rebuildable path, so a 3.6 → 3.6 round trip keeps domain values the v1 mapping does not name yet.
+- **Unknown fields are kept.** Both parsers capture unmapped leaves with a rebuildable path, so a 3.x → 3.6 round trip keeps domain values the v1 mapping does not name yet.
 - **Update and completion reports.** UAD 3.6 `ValuationUpdate` / `ValuationCompletion` and UAD 2.6 Form 1004D parse and compose with their narratives, defects and skipped approach sections.
 - **Large Base64 stays out of the JSON.** Payloads are extracted into `attachments[]` as opaque strings, then rehydrated untouched on output.
 - **Web Worker and Node safe.** No DOM APIs, no Node built-ins in `src/`; the XML library is isolated in one module.
@@ -36,7 +37,7 @@ npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
 npm run dev     # local copy of the demo page
 ```
 
-`npm test` runs eight suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the 2.6 forms, and the real-world regression guards.
+`npm test` runs nine suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the 2.6 forms, older MISMO 3.0–3.5 appraisal responses, and the real-world regression guards.
 
 ## For AI coding agents
 
@@ -55,7 +56,7 @@ const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString
   debug: false
 });
 
-// sourceFormat: '3.6' | '2.6'
+// sourceFormat: '3.6' | '3.5'..'3.0' | '2.6'
 // formType: 'URAR' (3.6) | '1004' | '1073' | '1025' | '1004C' | '1004MC' | '1004D' (2.6)
 // data: Uad36Record
 // report: TranslationReport, with a one-line parse summary:
@@ -98,8 +99,18 @@ console.log(report.message);
 ```javascript
 import { detectUadFormat } from 'uad.js';
 
-detectUadFormat(xmlString); // '3.6' | '2.6' | 'custom' | 'unknown'
+detectUadFormat(xmlString); // '3.6' | '3.5'..'3.0' | '2.6' | 'custom' | 'unknown'
 ```
+
+### Older MISMO 3.0–3.5
+
+A MISMO 3.0–3.5 `MESSAGE` that contains an appraisal `VALUATION_RESPONSE` is
+detected as its exact version, for example `3.4`. It parses into the same
+`Uad36Record` and upgrades to UAD 3.6 by default. Fields that moved between 3.x
+and 3.6 are read with path fallbacks; anything still unmapped stays in
+`unmappedFields` and is restored on 3.6 output. A 3.x message without an
+appraisal response stays unsupported. 3.6-only fields may be blank after the
+upgrade.
 
 ### Detect the 2.6 form
 
@@ -253,9 +264,13 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
 | Appraisal update / completion | yes (document type + blocks) | yes (1004D update and completion; blocks, defects and skipped approaches) |
 | 2.6 form adapters | URAR, AppraisalUpdate, CompletionReport | 1004, 1073, 1025, 1004C, 1004MC, 1004D |
+| MISMO 3.0–3.5 appraisal input | upgrades on parse | converts through the 3.6 model |
 
 Known gaps:
 
+- A MISMO 3.0–3.5 upgrade starts from an older schema. Fields that only exist in
+  3.6 (for example newer UAD codes or containers) are blank until they are
+  filled in.
 - A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output, because
   UAD 3.6 delivers documents as separate files. The payload stays in
   `attachments[]` and `report.notes` says so.

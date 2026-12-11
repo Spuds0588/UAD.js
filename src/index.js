@@ -4,7 +4,7 @@
  *   parseUad(xml, options)          XML        -> { data, attachments, report }
  *   composeUad(data, options)       data       -> { xml, report }
  *   convertUad(xml, options)        XML        -> XML (via the canonical model)
- *   detectUadFormat(xml)            XML        -> '3.6' | '2.6' | 'custom' | 'unknown'
+ *   detectUadFormat(xml)            XML        -> '3.6' | '3.5'..'3.0' | '2.6' | 'custom' | 'unknown'
  *   detectUadForm(data)             model      -> '1004' | '1073' | '1025' | '1004C' | '1004MC'
  *
  * Everything is string in / string out so the same code runs in a browser, a
@@ -25,7 +25,7 @@ export { parseXml, buildXml, stripBase64, rehydrateBase64 } from './xml/codec.js
 /**
  * Detect which UAD format an XML string uses.
  * @param {string} xml
- * @returns {'3.6'|'2.6'|'custom'|'unknown'}
+ * @returns {'3.6'|'3.5'|'3.4'|'3.3'|'3.2'|'3.1'|'3.0'|'2.6'|'custom'|'unknown'}
  */
 export function detectUadFormat(xml) {
   if (typeof xml !== 'string' || xml.trim() === '') return 'unknown';
@@ -35,8 +35,14 @@ export function detectUadFormat(xml) {
   if (localName === 'VALUATION_RESPONSE') return '2.6';
   if (localName === 'MESSAGE') {
     const reference = /MISMOReferenceModelIdentifier\s*=\s*"([^"]+)"/.exec(xml);
-    if (!reference || reference[1].startsWith('3.6')) return '3.6';
-    return 'custom';
+    if (!reference) return '3.6';
+    const [major, minor] = reference[1].split('.');
+    const version = major === '3' ? Number(minor) : NaN;
+    if (!Number.isInteger(version) || version < 0 || version > 6) return 'custom';
+    if (version === 6) return '3.6';
+    // MISMO 3.0-3.5 support covers appraisal responses, which contain a
+    // VALUATION_RESPONSE. Other 3.x messages stay unsupported.
+    return /<(?:[\w.-]+:)?VALUATION_RESPONSE[\s>]/.test(xml) ? `3.${version}` : 'custom';
   }
   return 'unknown';
 }
@@ -44,13 +50,15 @@ export function detectUadFormat(xml) {
 /**
  * Parse any supported UAD XML into the canonical record.
  * @param {string} xml
- * @param {{ sourceFormat?: '2.6'|'3.6', debug?: boolean, silent?: boolean }} [options]
+ * @param {{ sourceFormat?: '2.6'|'3.0'|'3.1'|'3.2'|'3.3'|'3.4'|'3.5'|'3.6', debug?: boolean, silent?: boolean }} [options]
  */
 export function parseUad(xml, options = {}) {
   const logger = createLogger('detect', options);
   const format = options.sourceFormat || detectUadFormat(xml);
   logger.info(`format detected: ${format}`);
-  if (format === '3.6') return parseUad36(xml, options);
+  if (format === '3.6' || /^3\.[0-5]$/.test(format)) {
+    return parseUad36(xml, { ...options, sourceFormat: format });
+  }
   if (format === '2.6') return parseUad26(xml, options);
   throw new Error(`uad.js: unsupported or unknown UAD format (${format}).`);
 }
