@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAD.js — Parse, convert &amp; translate UAD 2.6 ↔ UAD 3.6 appraisal XML</title>
+  <meta name="description" content="UAD.js: isomorphic JavaScript library to parse, compose, and convert UAD 2.6 and UAD 3.6 appraisal XML through a 3.6 JSON model, with explicit loss reporting and addendum spillover." />
+  <meta name="keywords" content="UAD XML, UAD 3.6, UAD 2.6, URAR, MISMO, appraisal XML, JavaScript XML parser, Form 1004, web worker, isomorphic, addendum spillover" />
+  <meta name="author" content="Corey Burns (Spuds0588)" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#4e5d6c" />
+  <link rel="canonical" href="https://spuds0588.github.io/UAD.js/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="UAD.js" />
+  <meta property="og:title" content="UAD.js — parse, convert &amp; translate UAD 2.6 ↔ UAD 3.6 appraisal XML" />
+  <meta property="og:description" content="Isomorphic JavaScript library for UAD 2.6 and UAD 3.6 appraisal XML. One canonical 3.6 JSON model, explicit loss telemetry, and automatic addendum spillover." />
+  <meta property="og:url" content="https://spuds0588.github.io/UAD.js/" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="UAD.js — parse, convert &amp; translate UAD 2.6 ↔ UAD 3.6" />
+  <meta name="twitter:description" content="One canonical 3.6 JSON model, explicit loss reporting, addendum spillover. Runs in browsers, Web Workers, and Node." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "UAD.js",
+    "alternateName": "uad.js",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (browser, Web Worker, Node.js)",
+    "description": "Isomorphic JavaScript library to parse, compose, and convert UAD 2.6 and UAD 3.6 appraisal XML through a canonical UAD 3.6 JSON model with loss telemetry and addendum spillover.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "license": "https://github.com/Spuds0588/UAD.js/blob/main/LICENSE",
+    "author": { "@type": "Person", "name": "Corey Burns", "url": "https://github.com/Spuds0588" }
+  }
+  </script>
+
+  <style>
+    :root {
+      --paper: #f7f5f1;
+      --surface: #ffffff;
+      --ink: #2a2722;
+      --slate: #5f5a50;
+      --faint: #9b9588;
+      --line: #e3dfd4;
+      --accent: #4e5d6c;
+      --accent-deep: #38444f;
+      --accent-soft: #eef1f3;
+      --green: #4f6b57;
+      --amber: #8a6b3a;
+      --red: #8a4b42;
+      --code-bg: #24272c;
+      --code-fg: #e6e3da;
+      --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      --shadow: 0 1px 2px rgba(42, 39, 34, 0.05);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      font-size: 17px;
+    }
+
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0 0 0.5em; }
+    h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); letter-spacing: -0.02em; }
+    h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+    h3 { font-size: 1.1rem; }
+    p { margin: 0 0 1em; }
+    a { color: var(--accent-deep); }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+    .wash { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    section { padding: 64px 0; scroll-margin-top: 64px; }
+
+    header.site {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(247, 245, 241, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    header.site .wrap { display: flex; align-items: center; gap: 18px; padding-top: 12px; padding-bottom: 12px; }
+    .brand { font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; font-size: 1rem; }
+    .brand span { color: var(--faint); }
+    nav.top { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+    nav.top a { font-size: 0.9rem; color: var(--slate); text-decoration: none; }
+    nav.top a:hover { color: var(--ink); }
+
+    .eyebrow {
+      font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--faint); margin-bottom: 14px;
+    }
+
+    .hero { padding: 72px 0 56px; }
+    .hero .lede { font-size: 1.16rem; color: var(--slate); max-width: 63ch; }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 34px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: 8px;
+      border: 1px solid var(--accent-deep);
+      background: var(--accent-deep); color: #fff;
+      font-family: inherit; font-size: 0.94rem; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--accent); }
+    .btn.ghost { background: transparent; color: var(--accent-deep); border-color: var(--line); }
+    .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+    .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+    .stat b { display: block; font-family: var(--serif); font-size: 1.5rem; }
+    .stat small { color: var(--slate); font-size: 0.82rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .card p:last-child { margin-bottom: 0; }
+    .card h3 { color: var(--accent-deep); }
+
+    .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+    .panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fbfaf7; }
+    .panel-head strong { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate); }
+    .panel-head .spacer { flex: 1; }
+    .tabs { display: flex; gap: 4px; }
+    .tabs button {
+      font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+      border: 1px solid transparent; background: transparent; color: var(--faint);
+      padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .tabs button[aria-selected="true"] { color: var(--accent-deep); background: var(--accent-soft); border-color: var(--line); }
+
+    textarea, pre.code {
+      margin: 0; border: 0; background: var(--code-bg); color: var(--code-fg);
+      font-family: var(--mono); font-size: 0.78rem; line-height: 1.55;
+      width: 100%; resize: vertical; tab-size: 2;
+    }
+    textarea { padding: 14px; min-height: 300px; }
+    pre.code { padding: 14px; min-height: 300px; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+
+    .demo-bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; border-top: 1px solid var(--line); background: #fbfaf7; }
+    .demo-bar .btn { padding: 8px 13px; font-size: 0.85rem; }
+
+    .report { padding: 14px; font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; overflow: auto; max-height: 420px; }
+    .report .line { margin-bottom: 10px; }
+    .report .ok { color: var(--green); }
+    .report .warn { color: var(--amber); }
+    .report .err { color: var(--red); }
+    .report ul { margin: 4px 0 0 18px; padding: 0; }
+    .report li { margin: 2px 0; }
+
+    .steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .step::before {
+      counter-increment: step; content: counter(step);
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent-deep);
+      font-family: var(--mono); font-size: 0.8rem; margin-bottom: 10px;
+    }
+
+    pre.snippet { background: var(--code-bg); color: var(--code-fg); border-radius: var(--radius); padding: 16px; overflow: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.55; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate); }
+    td code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+    .yes { color: var(--green); font-weight: 600; }
+    .spill { color: var(--amber); font-weight: 600; }
+
+    details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+    details summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 10px 0 0; color: var(--slate); }
+
+    .cta { text-align: center; }
+    .cta .lede { max-width: 62ch; margin: 0 auto 22px; color: var(--slate); }
+
+    footer.site { border-top: 1px solid var(--line); padding: 30px 0 48px; color: var(--slate); font-size: 0.86rem; }
+    footer.site a { color: var(--slate); }
+    .foot-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+
+    .note { font-size: 0.86rem; color: var(--slate); }
+
+    @media (max-width: 860px) {
+      .demo, .grid-3, .steps, .hero-stats { grid-template-columns: 1fr; }
+      nav.top { display: none; }
+      section { padding: 46px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">uad<span>.js</span></div>
+    <nav class="top">
+      <a href="#demo">Live demo</a>
+      <a href="#features">Features</a>
+      <a href="#api">API</a>
+      <a href="#coverage">Coverage</a>
+      <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">UAD 3.6 mandate: 2 Nov 2026 · UAD 2.6 retires: 28 Jun 2027</div>
+    <h1>Translate appraisal XML between UAD 2.6 and UAD 3.6 without losing a field</h1>
+    <p class="lede">
+      <strong>uad.js</strong> parses, composes, and converts UAD appraisal XML through one canonical
+      UAD 3.6 JSON model. When a value cannot map, it tells you — and appends it to the addendum
+      instead of dropping it.
+    </p>
+    <div class="hero-cta">
+      <a class="btn" href="#demo">Try it in your browser</a>
+      <a class="btn ghost" href="https://github.com/Spuds0588/UAD.js">Read the source</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>2.6 ↔ 3.6</b><small>Both directions, one model</small></div>
+      <div class="stat"><b>0</b><small>DOM or Node-only APIs in <code>src/</code></small></div>
+      <div class="stat"><b>100%</b><small>Synthetic fixtures, no real data</small></div>
+      <div class="stat"><b>23</b><small>Tests: round trip, telemetry, worker guard</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="wash" id="demo">
+  <div class="wrap">
+    <h2>Paste an appraisal file. Convert it here.</h2>
+    <p class="note">Everything runs locally in this page. Nothing is uploaded. Drop in a UAD 2.6 Form 1004 or a UAD 3.6 URAR file, or start from a sample.</p>
+
+    <div class="demo">
+      <div class="panel">
+        <div class="panel-head">
+          <strong>Input XML</strong>
+          <span class="spacer"></span>
+          <div class="tabs">
+            <button type="button" data-sample="26">Sample 2.6</button>
+            <button type="button" data-sample="36">Sample 3.6</button>
+          </div>
+        </div>
+        <textarea id="input" spellcheck="false" aria-label="Appraisal XML input"></textarea>
+        <div class="demo-bar">
+          <label class="btn ghost" for="file" style="cursor:pointer">Upload .xml</label>
+          <input id="file" type="file" accept=".xml,application/xml,text/xml" hidden />
+          <button class="btn" type="button" id="to26">Convert → 2.6</button>
+          <button class="btn ghost" type="button" id="to36">Convert → 3.6</button>
+          <button class="btn ghost" type="button" id="parse">Parse → JSON</button>
+          <button class="btn ghost" type="button" id="download" disabled>Download</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <strong>Output</strong>
+          <span class="spacer"></span>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab="report">Report</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="xml">XML</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="json">Model</button>
+          </div>
+        </div>
+        <div id="report" class="report"></div>
+        <pre id="xml" class="code" hidden></pre>
+        <pre id="json" class="code" hidden></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Three steps, no DOM, no surprises</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>Parse once</h3>
+        <p>One call turns either format into a <code>Uad36Record</code> plus a translation report. Unknown 3.6 fields are captured with a rebuildable path, not thrown away.</p>
+      </div>
+      <div class="step">
+        <h3>Work on plain JSON</h3>
+        <p>The model is tree structured and readable. No xlink labels, no relationship tables, no nested attribute soup in your application code.</p>
+      </div>
+      <div class="step">
+        <h3>Compose the target</h3>
+        <p>Compose 2.6 or 3.6 from the same record. Fields the target cannot hold spill into the addendum, and the report lists every one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wash" id="features">
+  <div class="wrap">
+    <h2>Built for the 2.6 → 3.6 transition window</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Telemetry, not guesswork</h3>
+        <p>Every conversion returns <code>dropped</code>, <code>combined</code>, <code>missing</code>, and a one-line message. Log it, show it, or gate a UI on it.</p>
+      </div>
+      <div class="card">
+        <h3>Addendum spillover</h3>
+        <p>ADUs, extra structures, defects, and commentary have no UAD 2.6 data point. They append to the 1004 Additional Features comment instead of vanishing.</p>
+      </div>
+      <div class="card">
+        <h3>Large Base64 guardrail</h3>
+        <p>Images and PDFs are pulled out of the JSON as opaque attachments and put back untouched. They never bloat the model and never land in a text addendum.</p>
+      </div>
+      <div class="card">
+        <h3>Web Worker safe</h3>
+        <p>No <code>DOMParser</code>, no <code>window</code>, no <code>fs</code>. The only XML dependency sits in one module, verified by a test that scans the source.</p>
+      </div>
+      <div class="card">
+        <h3>Honest coverage</h3>
+        <p>The v1.0 slice maps the URAR and Form 1004 fields that matter first. What it does not map is reported, documented, and on the roadmap.</p>
+      </div>
+      <div class="card">
+        <h3>No compliance layer</h3>
+        <p>uad.js reports structural differences. It does not enforce GSE business rules or block a valid edit on its way to your users.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <div class="wrap">
+    <h2>API in one screen</h2>
+    <pre class="snippet"><code>import { parseUad, composeUad, convertUad, detectUadFormat } from 'uad.js';
+
+// 1. Parse either format into the canonical model
+const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString);
+
+// 2. Convert in one call (browser, Worker, Node)
+const { xml, report } = convertUad(xmlString, {
+  target: '2.6',              // '2.6' | '3.6'
+  formType: '1004',
+  spilloverToAddendum: true,  // default
+  debug: false
+});
+
+// 3. Or compose from a model you edited
+const out = composeUad(data, { target: '3.6', attachments });
+
+console.log(report.message);
+// Converted UAD 3.6 -> UAD 2.6 (1004): 0 dropped, 3 spilled to addendum, 0 combined, 0 missing.</code></pre>
+    <p class="note">
+      Plain <code>&lt;script&gt;</code> tag instead? Use
+      <code>dist/uad.iife.js</code> and call <code>UadJS.convertUad(...)</code>.
+      ES modules use <code>dist/uad.js</code>.
+    </p>
+  </div>
+</section>
+
+<section class="wash" id="coverage">
+  <div class="wrap">
+    <h2>v1.0 mapping coverage</h2>
+    <table>
+      <thead>
+        <tr><th>Area</th><th>UAD 3.6 URAR</th><th>UAD 2.6 Form 1004</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Subject address, legal description, parcel ID</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Contract price, date, arms length</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Lender, AMC, appraiser, borrower names</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Site, zoning, neighborhood</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Improvements, GLA, rooms, baths, ratings</td><td class="yes">Yes</td><td class="yes">First structure</td></tr>
+        <tr><td>Accessory dwelling unit</td><td class="yes">Yes</td><td class="spill">Spills to addendum</td></tr>
+        <tr><td>Defects and repair cost</td><td class="yes">Yes</td><td class="spill">Spills to addendum</td></tr>
+        <tr><td>Sales comparison grid</td><td class="yes">Yes</td><td class="yes">Primary columns</td></tr>
+        <tr><td>Approaches and reconciliation</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Commentary and addenda</td><td class="yes">Yes</td><td class="yes">Additional Features</td></tr>
+        <tr><td>Embedded Base64 documents</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:16px">
+      Form 1073, 1025, and 1004C are post-v1. No compliance validation is performed by design.
+    </p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions appraisers and engineers ask</h2>
+    <details open>
+      <summary>Does it lose my ADU data when I convert to UAD 2.6?</summary>
+      <p>No. UAD 2.6 has no ADU data point, so the ADU structure, its area, its rooms, and any defects are appended to the 1004 Additional Features comment and listed under <code>report.combined</code>. Set <code>spilloverToAddendum: false</code> only if you want them reported as dropped instead.</p>
+    </details>
+    <details>
+      <summary>Are images and PDFs decoded?</summary>
+      <p>Never. Base64 payloads are cut out of the XML into <code>attachments[]</code>, passed through as opaque strings, and reinserted untouched. 2.6 output embeds them at <code>REPORT/EMBEDDED_FILE</code>.</p>
+    </details>
+    <details>
+      <summary>Does it validate against GSE rules?</summary>
+      <p>No, on purpose. It reports structural differences between the source and target but never rejects a valid appraisal edit with UCDP or EAD business rules.</p>
+    </details>
+    <details>
+      <summary>What about forms other than 1004 and the URAR?</summary>
+      <p>v1.0 covers UAD 3.6 URAR and UAD 2.6 Form 1004. The 1073, 1025, and 1004C adapters are Phase 5 work; the adapter layout is already set up for them.</p>
+    </details>
+    <details>
+      <summary>Can I use it in a Web Worker?</summary>
+      <p>Yes. That is a hard rule in this project: <code>src/</code> uses no DOM and no Node built-ins, and a test scans the source to enforce it.</p>
+    </details>
+  </div>
+</section>
+
+<section class="wash" id="author">
+  <div class="wrap">
+    <h2>Built by Corey Burns</h2>
+    <p style="max-width:66ch">
+      Corey builds mortgage data tooling: MISMO parsers, UCD and ULAD pipelines, and
+      zero-backend document workflows. <strong>uad.js</strong> is the sister project to
+      <a href="https://github.com/Spuds0588/MISMO.js">mismo.js</a>.
+    </p>
+    <div class="hero-cta" style="margin-bottom:0">
+      <a class="btn ghost" href="https://github.com/Spuds0588">GitHub</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+      <a class="btn ghost" href="https://linktr.ee/CoreyBurns">Linktree</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Move your appraisal data forward without a data-loss incident</h2>
+    <p class="lede">MIT licensed, synthetic test data only, and every conversion explains itself.</p>
+    <a class="btn" href="https://github.com/Spuds0588/UAD.js">Get uad.js on GitHub</a>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div>uad.js — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
+    <div class="foot-links">
+      <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>
+      <a href="https://github.com/Spuds0588/MISMO.js">Sister project: mismo.js</a>
+    </div>
+    <div class="foot-links" style="margin-top:12px">
+      <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="./dist/uad.iife.js"></script>
+<script>
+  const SAMPLE_36 = `<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.mismo.org/residential/2009/schemas" MISMOReferenceModelIdentifier="3.6.0366">
+  <DOCUMENT_SETS><DOCUMENT_SET><DOCUMENTS><DOCUMENT>
+    <DEAL_SETS><DEAL_SET><DEALS><DEAL><SERVICES><SERVICE>
+      <PARTIES>
+        <PARTY><LEGAL_ENTITY><LEGAL_ENTITY_DETAIL><FullName>Synthetic Lender LLC</FullName></LEGAL_ENTITY_DETAIL></LEGAL_ENTITY>
+          <ROLES><ROLE><ROLE_DETAIL><PartyRoleType>Lender</PartyRoleType></ROLE_DETAIL></ROLE></ROLES></PARTY>
+      </PARTIES>
+      <VALUATION><VALUATION_RESPONSE><VALUATION_ANALYSES><VALUATION_ANALYSIS>
+        <PROPERTIES><PROPERTY ValuationUseType="SubjectProperty">
+          <ADDRESS><AddressLineText>123 Synthetic Way</AddressLineText><CityName>Exampleville</CityName>
+            <StateCode>VA</StateCode><PostalCode>22000</PostalCode><CountyName>Example</CountyName></ADDRESS>
+          <SALES_CONTRACTS><SALES_CONTRACT><SALES_CONTRACT_DETAIL>
+            <SalesContractAmount>485000</SalesContractAmount><SalesContractDate>2026-02-20</SalesContractDate>
+            <ArmsLengthIndicator>true</ArmsLengthIndicator></SALES_CONTRACT_DETAIL></SALES_CONTRACT></SALES_CONTRACTS>
+          <NEIGHBORHOOD><NEIGHBORHOOD_DETAIL><NeighborhoodName>Example Heights</NeighborhoodName>
+            <BuiltUpRangeType>Over75</BuiltUpRangeType><PropertyValueTrendType>Stable</PropertyValueTrendType>
+          </NEIGHBORHOOD_DETAIL></NEIGHBORHOOD>
+          <SITE><SITE_SIZE_LAYOUT><LotSizeAreaMeasure>8712</LotSizeAreaMeasure></SITE_SIZE_LAYOUT>
+            <SITE_ZONING><SITE_ZONING_DETAIL><SiteZoningClassificationIdentifier>R1-6</SiteZoningClassificationIdentifier>
+              <SiteZoningComplianceType>Legal</SiteZoningComplianceType></SITE_ZONING_DETAIL></SITE_ZONING></SITE>
+          <IMPROVEMENTS>
+            <IMPROVEMENT><IMPROVEMENT_DETAIL><ImprovementType>Dwelling</ImprovementType>
+              <PropertyStructureBuiltYear>1998</PropertyStructureBuiltYear></IMPROVEMENT_DETAIL>
+              <PROPERTY_UNITS><PROPERTY_UNIT><PROPERTY_UNIT_DETAIL>
+                <AccessoryDwellingUnitIndicator>false</AccessoryDwellingUnitIndicator>
+                <BedroomCount>4</BedroomCount><FullBathroomCount>2</FullBathroomCount><HalfBathroomCount>1</HalfBathroomCount>
+                <InteriorConditionRatingCode>C3</InteriorConditionRatingCode>
+                <InteriorQualityRatingCode>Q3</InteriorQualityRatingCode></PROPERTY_UNIT_DETAIL>
+                <PROPERTY_UNIT_AREA><UnitStandardAboveGradeFinishedAreaMeasure>1842</UnitStandardAboveGradeFinishedAreaMeasure></PROPERTY_UNIT_AREA>
+              </PROPERTY_UNIT></PROPERTY_UNITS></IMPROVEMENT>
+            <IMPROVEMENT><IMPROVEMENT_DETAIL><ImprovementType>Dwelling</ImprovementType>
+              <PropertyStructureBuiltYear>2021</PropertyStructureBuiltYear></IMPROVEMENT_DETAIL>
+              <PROPERTY_UNITS><PROPERTY_UNIT><PROPERTY_UNIT_DETAIL>
+                <AccessoryDwellingUnitIndicator>true</AccessoryDwellingUnitIndicator><BedroomCount>1</BedroomCount>
+                <FullBathroomCount>1</FullBathroomCount></PROPERTY_UNIT_DETAIL>
+                <PROPERTY_UNIT_AREA><UnitStandardAboveGradeFinishedAreaMeasure>640</UnitStandardAboveGradeFinishedAreaMeasure></PROPERTY_UNIT_AREA>
+              </PROPERTY_UNIT></PROPERTY_UNITS></IMPROVEMENT>
+          </IMPROVEMENTS>
+          <PROPERTY_DETAIL><OverallConditionRatingCode>C3</OverallConditionRatingCode>
+            <OverallQualityRatingCode>Q3</OverallQualityRatingCode></PROPERTY_DETAIL>
+        </PROPERTY></PROPERTIES>
+        <VALUATION_REPORT>
+          <APPROACH_TO_VALUE><SALES_COMPARISON_APPROACH><SALES_COMPARISON_APPROACH_DETAIL>
+            <ValueIndicatedBySalesComparisonAmount>491000</ValueIndicatedBySalesComparisonAmount>
+          </SALES_COMPARISON_APPROACH_DETAIL></SALES_COMPARISON_APPROACH></APPROACH_TO_VALUE>
+          <VALUATION_RECONCILIATION><VALUATION_RECONCILIATION_SUMMARY><VALUATION_RECONCILIATION_SUMMARY_DETAIL>
+            <AppraisalReportEffectiveDate>2026-03-10</AppraisalReportEffectiveDate>
+            <OpinionOfValueAmount>491000</OpinionOfValueAmount>
+          </VALUATION_RECONCILIATION_SUMMARY_DETAIL></VALUATION_RECONCILIATION_SUMMARY></VALUATION_RECONCILIATION>
+        </VALUATION_REPORT>
+      </VALUATION_ANALYSIS></VALUATION_ANALYSES></VALUATION_RESPONSE></VALUATION>
+    </SERVICE></SERVICES></DEAL></DEALS></DEAL_SET></DEAL_SETS>
+  </DOCUMENT></DOCUMENTS></DOCUMENT_SET></DOCUMENT_SETS>
+</MESSAGE>`;
+
+  const SAMPLE_26 = `<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+  <REPORT AppraisalFormType="FNM1004" AppraiserAdditionalFileIdentifier="SYN-1004-0001" AppraiserReportSignedDate="2026-03-20"/>
+  <PARTIES>
+    <LENDER _UnparsedName="Synthetic Lender LLC"/>
+    <APPRAISER _Name="Dana Appraiser"><APPRAISER_LICENSE _Type="License" _Identifier="CR-000111" _State="VA"/></APPRAISER>
+  </PARTIES>
+  <PROPERTY _StreetAddress="123 Synthetic Way" _City="Exampleville" _State="VA" _PostalCode="22000" _County="Example">
+    <SALES_CONTRACT _Amount="485000" _Date="2026-02-20" _ArmsLengthIndicator="Y"/>
+    <NEIGHBORHOOD _Name="Example Heights" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable"/>
+    <SITE _AreaDescription="8712 sf" _ZoningClassificationIdentifier="R1-6" _ZoningComplianceType="Legal"/>
+    <STRUCTURE PropertyStructureBuiltYear="1998" GrossLivingAreaSquareFeetCount="1842" TotalRoomCount="8" TotalBedroomCount="4" TotalBathroomCount="2.1"/>
+    <PROPERTY_ANALYSIS _Type="AdditionalFeatures" _Comment="Solar lease transferred to buyer."/>
+  </PROPERTY>
+  <VALUATION_METHODS>
+    <SALES_COMPARISON ValueIndicatedBySalesComparisonApproachAmount="491000">
+      <COMPARABLE_SALE PropertySequenceIdentifier="0">
+        <COMPARISON_DETAIL_EXTENSION><COMPARISON_DETAIL_EXTENSION_SECTION>
+          <COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+            <COMPARISON_DETAIL GSEOverallConditionType="C3" GSEQualityOfConstructionRatingType="Q3"/>
+          </COMPARISON_DETAIL_EXTENSION_SECTION_DATA>
+        </COMPARISON_DETAIL_EXTENSION_SECTION></COMPARISON_DETAIL_EXTENSION>
+      </COMPARABLE_SALE>
+      <COMPARABLE_SALE PropertySequenceIdentifier="1" PropertySalesAmount="472500" SalePriceTotalAdjustmentAmount="9500" AdjustedSalesPriceAmount="482000">
+        <ADDRESS _StreetAddress="11 Example Ct" _City="Exampleville" _State="VA" _PostalCode="22001"/>
+        <STRUCTURE GrossLivingAreaSquareFeetCount="1750"/>
+      </COMPARABLE_SALE>
+    </SALES_COMPARISON>
+  </VALUATION_METHODS>
+  <VALUATION PropertyAppraisedValueAmount="491000" AppraisalEffectiveDate="2026-03-10">
+    <_RECONCILIATION _SummaryComment="Greatest weight to Comparable 1."/>
+  </VALUATION>
+</VALUATION_RESPONSE>`;
+
+  const input = document.getElementById('input');
+  const outputXml = document.getElementById('xml');
+  const outputJson = document.getElementById('json');
+  const reportEl = document.getElementById('report');
+  const downloadBtn = document.getElementById('download');
+
+  let lastXml = '';
+  let activeTab = 'report';
+
+  const escapeHtml = (text) =>
+    String(text).replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[char]));
+
+  function showTab(name) {
+    activeTab = name;
+    for (const button of document.querySelectorAll('[data-tab]')) {
+      button.setAttribute('aria-selected', String(button.dataset.tab === name));
+    }
+    reportEl.hidden = name !== 'report';
+    outputXml.hidden = name !== 'xml';
+    outputJson.hidden = name !== 'json';
+  }
+
+  function renderReport(report, sourceFormat, targetFormat) {
+    if (!report) {
+      reportEl.innerHTML = '<span class="warn">No report returned.</span>';
+      return;
+    }
+    const list = (title, items, render) =>
+      items.length
+        ? `<div class="line">${title}<ul>${items.map((item) => `<li>${render(item)}</li>`).join('')}</ul></div>`
+        : '';
+    reportEl.innerHTML =
+      `<div class="line ${report.dropped.length ? 'err' : 'ok'}">${escapeHtml(report.message || 'Done.')}</div>` +
+      `<div class="line">Source: <strong>UAD ${escapeHtml(sourceFormat || report.sourceFormat || '?')}</strong> · Target: <strong>UAD ${escapeHtml(targetFormat || report.targetFormat || 'model only')}</strong></div>` +
+      list('Spilled / combined', report.combined, (item) => `${escapeHtml(item.sourcePaths.join(', '))} → ${escapeHtml(item.targetPath)} <em>${escapeHtml(item.note || item.strategy)}</em>`) +
+      list('Dropped', report.dropped, (item) => `${escapeHtml(item.sourcePath)} — ${escapeHtml(item.reason)} (${escapeHtml(item.valuePreview)})`) +
+      list('Missing in target', report.missing, (item) => `${escapeHtml(item.targetPath)} <em>${escapeHtml(item.severity)}</em>`) +
+      list('Notes', report.notes || [], (note) => escapeHtml(note));
+  }
+
+  function ensureLibrary() {
+    if (window.UadJS) return true;
+    reportEl.innerHTML =
+      '<span class="err">The browser bundle is not loaded yet. Run <code>npm run build</code> so <code>dist/uad.iife.js</code> exists, then reload this page.</span>';
+    return false;
+  }
+
+  document.getElementById('parse').addEventListener('click', () => {
+    if (!ensureLibrary()) return;
+    try {
+      const parsed = UadJS.parseUad(input.value, { debug: false });
+      outputJson.textContent = JSON.stringify(parsed.data, null, 2);
+      lastXml = '';
+      downloadBtn.disabled = true;
+      renderReport(parsed.report, parsed.sourceFormat, null);
+      showTab('report');
+    } catch (error) {
+      reportEl.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
+      showTab('report');
+    }
+  });
+
+  function convert(target) {
+    if (!ensureLibrary()) return;
+    try {
+      const result = UadJS.convertUad(input.value, { target, debug: false });
+      lastXml = result.xml;
+      outputXml.textContent = result.xml;
+      outputJson.textContent = JSON.stringify(result.data, null, 2);
+      renderReport(result.report, result.report.sourceFormat, result.report.targetFormat);
+      downloadBtn.disabled = false;
+      showTab('report');
+    } catch (error) {
+      reportEl.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
+      showTab('report');
+    }
+  }
+
+  document.getElementById('to26').addEventListener('click', () => convert('2.6'));
+  document.getElementById('to36').addEventListener('click', () => convert('3.6'));
+
+  document.getElementById('download').addEventListener('click', () => {
+    if (!lastXml) return;
+    const target = /^<VALUATION_RESPONSE/.test(lastXml.replace(/^<\?xml[^>]*>\s*/, '')) ? '2.6' : '3.6';
+    const blob = new Blob([lastXml], { type: 'application/xml' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `uad-converted-${target}.xml`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  });
+
+  for (const button of document.querySelectorAll('[data-tab]')) {
+    button.addEventListener('click', () => showTab(button.dataset.tab));
+  }
+
+  for (const button of document.querySelectorAll('[data-sample]')) {
+    button.addEventListener('click', () => {
+      input.value = button.dataset.sample === '26' ? SAMPLE_26 : SAMPLE_36;
+      reportEl.innerHTML = '<span class="warn">Sample loaded. Choose Convert or Parse.</span>';
+      showTab('report');
+    });
+  }
+
+  document.getElementById('file').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    input.value = await file.text();
+    reportEl.innerHTML = `<span class="ok">Loaded ${escapeHtml(file.name)} (${Math.round(file.size / 1024)} KB).</span>`;
+    showTab('report');
+  });
+
+  input.value = SAMPLE_36;
+  reportEl.innerHTML = '<span class="warn">Load a sample or drop in your own file, then choose Convert.</span>';
+  showTab('report');
+</script>
+</body>
+</html>

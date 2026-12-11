@@ -153,6 +153,10 @@ test('parses a UAD 2.6 Form 1004 into the canonical record', () => {
   assert.equal(data.addenda[0].title, 'AdditionalFeatures');
   assert.match(data.addenda[0].text, /solar lease/);
   assert.ok(data.unmappedFields.every((field) => field.format === '2.6'));
+  const unmappedPaths26 = data.unmappedFields.map((field) => field.path).join('\n');
+  assert.doesNotMatch(unmappedPaths26, /GrossLivingAreaSquareFeetCount/, 'mapped 2.6 attributes are not unmapped');
+  assert.doesNotMatch(unmappedPaths26, /PropertySequenceIdentifier/);
+  assert.match(unmappedPaths26, /_ConditionsComment/, 'unmapped 2.6 attributes are still captured');
 });
 
 test('composes UAD 2.6 back from the record', () => {

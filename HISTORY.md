@@ -58,6 +58,14 @@ verified. Dates are ISO.
 10. **Spillover label format** is `Human Label: value`, one line per entry, so
     addendum text stays readable and deterministic; a 2.6 `AdditionalFeatures`
     addendum bypasses the label and round-trips byte-for-byte into the comment.
+11. **Attribute reads need their own bookkeeping.** Marking a 2.6 element as
+    consumed hides *all* of its attributes, so mapped attributes were reported
+    as unmapped (and spilled). The 2.6 parser now tracks consumed attributes
+    per node and marks only ancestors, never the element whose attribute it
+    read. Symptom to remember: `PROPERTY/STRUCTURE@GrossLivingAreaSquareFeetCount`
+    appearing in `report.combined`.
+12. **Vite caches `dist/` in dev.** After rebuilding the bundle, restart
+    `npm run dev` or the demo page keeps running the old library.
 
 ### Decisions
 

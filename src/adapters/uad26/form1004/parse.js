@@ -39,8 +39,11 @@ function childAt(node, segment) {
   return node.children.filter((child) => child.name === m[1])[index] || null;
 }
 
-/** Read a path and mark every element on it as consumed. */
-function read(base, path, consumed) {
+/**
+ * Read a path and mark every element on it as consumed. Attribute reads are
+ * remembered per node so only the attributes this slice maps are hidden.
+ */
+function read(base, path, consumed, consumedAttributes) {
   const { segments, attribute } = splitPath(path);
   let current = base;
   const chain = [];
@@ -49,8 +52,17 @@ function read(base, path, consumed) {
     if (!current) return '';
     chain.push(current);
   }
+  if (attribute) {
+    // Mark the ancestors, not the element itself: its other attributes are
+    // still candidates for unmapped capture.
+    for (const node of chain.slice(0, -1)) consumed.add(node);
+    const set = consumedAttributes.get(current) || new Set();
+    set.add(attribute);
+    consumedAttributes.set(current, set);
+    return attrOf(current, attribute);
+  }
   for (const node of chain) consumed.add(node);
-  return attribute ? attrOf(current, attribute) : textOf(current);
+  return textOf(current);
 }
 
 function toNumber(value) {
@@ -68,9 +80,9 @@ function toBoolean(value) {
 }
 
 /** First non-empty of several candidate paths. */
-function readFirst(base, paths, consumed) {
+function readFirst(base, paths, consumed, consumedAttributes) {
   for (const path of paths) {
-    const value = read(base, path, consumed);
+    const value = read(base, path, consumed, consumedAttributes);
     if (value) return value;
   }
   return '';
@@ -96,9 +108,15 @@ export function parseUad26(xml, options = {}) {
   const report = createReport({ sourceFormat: '2.6' });
   const data = createUad36Record({ metadata: { sourceFormat: '2.6', formType: FORM_1004.formType } });
   const consumed = new Set();
-  const readRoot = (path) => read(root, path, consumed);
+  const consumedAttributes = new Map();
+  const readRoot = (path) => read(root, path, consumed, consumedAttributes);
 
   // ---- metadata -----------------------------------------------------------
+  const formCode = readRoot(`${PATHS.report}@AppraisalFormType`);
+  if (formCode && formCode !== FORM_1004.formTypeCode) {
+    report.notes.push(`Source declares AppraisalFormType "${formCode}"; parsed with the Form 1004 adapter.`);
+  }
+  readRoot('REPORT/FORM@AppraisalReportContentName');
   data.metadata.appraisalId = readRoot(`${PATHS.report}@AppraiserAdditionalFileIdentifier`);
   data.metadata.reportDate = readRoot(`${PATHS.report}@AppraiserReportSignedDate`);
   data.metadata.effectiveDate = readRoot(`${PATHS.valuation}@AppraisalEffectiveDate`);
@@ -122,6 +140,8 @@ export function parseUad26(xml, options = {}) {
   data.subject.address.state = readRoot(`${PATHS.property}@_State`);
   data.subject.address.zip = readRoot(`${PATHS.property}@_PostalCode`);
   data.subject.address.county = readRoot(`${PATHS.property}@_County`);
+  readRoot(`${PATHS.legalDescription}@_Type`);
+  readRoot(`${PATHS.legalDescription}@_TypeOtherDescription`);
   data.subject.legalDescription = readRoot(`${PATHS.legalDescription}@_TextDescription`);
   data.subject.parcelId = readRoot(`${PATHS.parcel}@GSEAssessorsParcelIdentifier`);
 
@@ -154,18 +174,18 @@ export function parseUad26(xml, options = {}) {
     'COMPARISON_DETAIL@GSEQualityOfConstructionRatingType'
   ];
 
-  const subjectCondition = subjectGrid ? readFirst(subjectGrid, conditionPaths, consumed) : '';
-  const subjectQuality = subjectGrid ? readFirst(subjectGrid, qualityPaths, consumed) : '';
+  const subjectCondition = subjectGrid ? readFirst(subjectGrid, conditionPaths, consumed, consumedAttributes) : '';
+  const subjectQuality = subjectGrid ? readFirst(subjectGrid, qualityPaths, consumed, consumedAttributes) : '';
   data.improvements.overallQuality = subjectQuality;
   data.improvements.overallCondition = subjectCondition;
 
   data.improvements.structures.push({
     structureType: 'PrimaryDwelling',
-    yearBuilt: toNumber(read(structure, '@PropertyStructureBuiltYear', consumed)),
-    glaSqFt: toNumber(read(structure, '@GrossLivingAreaSquareFeetCount', consumed)),
-    totalRooms: toNumber(read(structure, '@TotalRoomCount', consumed)),
-    bedrooms: toNumber(read(structure, '@TotalBedroomCount', consumed)),
-    bathrooms: parseBathroomCount(read(structure, '@TotalBathroomCount', consumed)),
+    yearBuilt: toNumber(read(structure, '@PropertyStructureBuiltYear', consumed, consumedAttributes)),
+    glaSqFt: toNumber(read(structure, '@GrossLivingAreaSquareFeetCount', consumed, consumedAttributes)),
+    totalRooms: toNumber(read(structure, '@TotalRoomCount', consumed, consumedAttributes)),
+    bedrooms: toNumber(read(structure, '@TotalBedroomCount', consumed, consumedAttributes)),
+    bathrooms: parseBathroomCount(read(structure, '@TotalBathroomCount', consumed, consumedAttributes)),
     conditionRating: subjectCondition,
     qualityRating: subjectQuality,
     defects: []
@@ -193,12 +213,13 @@ export function parseUad26(xml, options = {}) {
             'COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION@GSEShortDateDescription',
             'COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION@GSEShortDateDescription'
           ],
-          consumed
+          consumed,
+          consumedAttributes
         )
       ),
-      glaSqFt: toNumber(read(comparable, 'STRUCTURE@GrossLivingAreaSquareFeetCount', consumed)),
-      condition: readFirst(comparable, conditionPaths, consumed),
-      quality: readFirst(comparable, qualityPaths, consumed),
+      glaSqFt: toNumber(read(comparable, 'STRUCTURE@GrossLivingAreaSquareFeetCount', consumed, consumedAttributes)),
+      condition: readFirst(comparable, conditionPaths, consumed, consumedAttributes),
+      quality: readFirst(comparable, qualityPaths, consumed, consumedAttributes),
       netAdjustment: toNumber(attrOf(comparable, 'SalePriceTotalAdjustmentAmount')),
       adjustedSalePrice: toNumber(attrOf(comparable, 'AdjustedSalesPriceAmount')),
       proximityMiles: null,
@@ -218,7 +239,12 @@ export function parseUad26(xml, options = {}) {
     readRoot(`${PATHS.incomeAnalysis}@ValueIndicatedByIncomeApproachAmount`)
   );
   data.reconciliation.indicatedValue = toNumber(readRoot(`${PATHS.valuation}@PropertyAppraisedValueAmount`));
-  data.reconciliation.finalComments = readFirst(root, [`${PATHS.reconciliation}@_SummaryComment`], consumed);
+  data.reconciliation.finalComments = readFirst(
+    root,
+    [`${PATHS.reconciliation}@_SummaryComment`],
+    consumed,
+    consumedAttributes
+  );
 
   // ---- addendum text ------------------------------------------------------
   readRoot('PROPERTY/PROPERTY_ANALYSIS@_Type');
@@ -228,6 +254,7 @@ export function parseUad26(xml, options = {}) {
   // ---- unmapped capture ---------------------------------------------------
   data.unmappedFields = collectUnmappedFields(root, consumed, {
     format: '2.6',
+    consumedAttributes,
     excludeAttribute: (name) => name === 'xmlns' || name.startsWith('xmlns:') || name.startsWith('xlink:')
   });
 

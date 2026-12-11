@@ -347,10 +347,12 @@ function segmentIn(parent, node) {
  * Paths are relative to `scope`, which is what lets a composer put values back.
  * @param {object} scope Root of the subtree to scan.
  * @param {Set<object>} consumed Elements already accounted for by a mapping.
- * @param {{ format?: string, excludeAttribute?: (name: string) => boolean }} [options]
+ * @param {{ format?: string, excludeAttribute?: (name: string) => boolean,
+ *   consumedAttributes?: Map<object, Set<string>> }} [options]
  */
 export function collectUnmappedFields(scope, consumed, options = {}) {
   const format = options.format || '';
+  const consumedAttributes = options.consumedAttributes || null;
   const excludeAttribute =
     options.excludeAttribute ||
     ((name) => name === 'xmlns' || name.startsWith('xmlns:') || name.startsWith('xlink:'));
@@ -358,8 +360,10 @@ export function collectUnmappedFields(scope, consumed, options = {}) {
 
   const walk = (node, path) => {
     if (!consumed.has(node)) {
+      const mappedAttrs = consumedAttributes ? consumedAttributes.get(node) : null;
       for (const [name, value] of Object.entries(node.attrs || {})) {
         if (excludeAttribute(name)) continue;
+        if (mappedAttrs && mappedAttrs.has(name)) continue;
         fields.push({ path: `${path}@${name}`, label: name, value: String(value), format });
       }
     }

@@ -69,3 +69,5 @@ Phase 5 and 6 are explicitly post-v1.
 - 2.6 sale dates are `MM/YY`; the model keeps `YYYY-MM` and the day is lost.
 - Zoning compliance attribute name in 2.6 (`_ZoningComplianceType`) is a
   best-effort match to the Appendix B data point; verify with a vendor file.
+- 2.6 `_RECONCILIATION@_ConditionsComment` has no v1 model field. It is kept as
+  an unmapped field, so it round-trips to 2.6 and spills to a 3.6 commentary.
