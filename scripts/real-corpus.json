@@ -36,7 +36,7 @@
       "expected": {
         "pass": 2,
         "unsupported": 1,
-        "reason": "The MISMO 3.4 file is a pre-UAD format and is outside the 2.6/3.6 scope."
+        "reason": "The MISMO 3.4 file is a loan application with no VALUATION_RESPONSE. MISMO 3.0-3.5 support covers appraisal responses only."
       }
     },
     {
