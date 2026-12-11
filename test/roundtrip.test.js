@@ -278,7 +278,8 @@ test('expanded 3.6 fixture round-trips the 0.2.0 fields', () => {
 });
 
 test('expanded 3.6 fields spill only what a 1004 cannot hold', () => {
-  const { xml, report } = convertUad(XML_36_EXPANDED, { target: '2.6', ...QUIET });
+  // The fixture is a manufactured home, so name Form 1004 explicitly.
+  const { xml, report } = convertUad(XML_36_EXPANDED, { target: '2.6', formType: '1004', ...QUIET });
 
   assert.equal(report.dropped.length, 0);
   const spill = report.combined.find((entry) => entry.note.includes('0.2.0 model'));

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.mismo.org/residential/2009/schemas" xmlns:gse="http://www.datamodelextension.org" MISMOReferenceModelIdentifier="3.6.0366">
+	<DOCUMENT_SETS>
+		<DOCUMENT_SET>
+			<DOCUMENTS>
+				<DOCUMENT>
+					<DOCUMENT_CLASSIFICATION>
+						<DOCUMENT_CLASSES>
+							<DOCUMENT_CLASS>
+								<DocumentType>ValuationUpdate</DocumentType>
+							</DOCUMENT_CLASS>
+						</DOCUMENT_CLASSES>
+					</DOCUMENT_CLASSIFICATION>
+					<DEAL_SETS>
+						<DEAL_SET>
+							<DEALS>
+								<DEAL>
+									<SERVICES>
+										<SERVICE>
+											<VALUATION>
+												<VALUATION_RESPONSE>
+													<VALUATION_ANALYSES>
+														<VALUATION_ANALYSIS>
+															<PROPERTIES>
+																<PROPERTY ValuationUseType="SubjectProperty">
+																	<ADDRESS>
+																		<AddressLineText>123 Falling Tree Ct</AddressLineText>
+																		<CityName>Treeville</CityName>
+																		<StateCode>VA</StateCode>
+																		<PostalCode>12345</PostalCode>
+																	</ADDRESS>
+																</PROPERTY>
+															</PROPERTIES>
+															<VALUATION_REPORT>
+																<VALUATION_REPORT_DETAIL>
+																	<ValuationReportContentIdentifier>Restricted Appraisal Update Report Delivery Specification v1.4</ValuationReportContentIdentifier>
+																</VALUATION_REPORT_DETAIL>
+															</VALUATION_REPORT>
+														</VALUATION_ANALYSIS>
+													</VALUATION_ANALYSES>
+												</VALUATION_RESPONSE>
+											</VALUATION>
+										</SERVICE>
+									</SERVICES>
+								</DEAL>
+							</DEALS>
+						</DEAL_SET>
+					</DEAL_SETS>
+				</DOCUMENT>
+			</DOCUMENTS>
+		</DOCUMENT_SET>
+	</DOCUMENT_SETS>
+</MESSAGE>

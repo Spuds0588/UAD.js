@@ -119,6 +119,9 @@ export function parseUad26(xml, options = {}) {
   const form = formByCode(formCode) || FORMS['1004'];
   const data = createUad36Record({ metadata: { sourceFormat: '2.6', formType: form.formType } });
   if (formCode && formCode !== form.formTypeCode) {
+    // Keep the original code so compose can refuse a form the library does not
+    // support instead of writing it back as a 1004.
+    data.metadata.sourceFormCode = formCode;
     report.notes.push(`Source declares AppraisalFormType "${formCode}"; parsed with the ${form.formType} adapter.`);
   }
   readRoot('REPORT/FORM@AppraisalReportContentName');

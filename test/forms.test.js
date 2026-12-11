@@ -74,6 +74,36 @@ test('1004C carries the manufactured-home data', () => {
   assert.equal(to36.data.subject.manufactured.hudTag, 'HUD-VA-000777');
 });
 
+test('a 3.6 update report is detected and refused for URAR output', () => {
+  const parsed = parseUad(readFixture('uad36-update.xml'), QUIET);
+  assert.equal(parsed.formType, 'AppraisalUpdate');
+  assert.match(parsed.report.notes.join(' '), /ValuationUpdate/);
+  assert.throws(() => composeUad(parsed.data, { target: '3.6', ...QUIET }), /URAR only/);
+  assert.throws(() => composeUad(parsed.data, { target: '2.6', ...QUIET }), /unsupported UAD 2\.6 form/);
+});
+
+test('3.6 property type selects the 2.6 form', () => {
+  const parsed = parseUad(readFixture('uad36-urar-expanded.xml'), QUIET);
+  const formFor = (propertyType) => {
+    parsed.data.subject.propertyType = propertyType;
+    return composeUad(parsed.data, { target: '2.6', ...QUIET }).report.formType;
+  };
+  assert.equal(formFor('Condo'), '1073');
+  assert.equal(formFor('MultiFamily'), '1025');
+  assert.equal(formFor('ManufacturedHome'), '1004C');
+  parsed.data.subject.unitCount = 1;
+  assert.equal(formFor('SingleFamily'), '1004');
+});
+
+test('an unsupported 2.6 form is refused on compose', () => {
+  const xml = readFixture('uad26-1004-basic.xml').replace('FNM1004', 'FNM2055');
+  const parsed = parseUad(xml, QUIET);
+  assert.equal(parsed.formType, '1004');
+  assert.equal(parsed.data.metadata.sourceFormCode, 'FNM2055');
+  assert.throws(() => composeUad(parsed.data, { target: '2.6', ...QUIET }), /FNM2055 is not supported/);
+  assert.throws(() => composeUad(parsed.data, { target: '3.6', ...QUIET }), /FNM2055 is not supported/);
+});
+
 test('1004MC carries the market-trend data', () => {
   const parsed = parseUad(readFixture('uad26-1004mc-basic.xml'), QUIET);
   assert.equal(parsed.formType, '1004MC');

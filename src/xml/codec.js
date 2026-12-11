@@ -73,9 +73,19 @@ export function parseXml(xml) {
     parseTagValue: false,
     parseAttributeValue: false,
     processEntities: true,
-    allowBooleanAttributes: true
+    allowBooleanAttributes: true,
+    // Real UAD files nest about 30 levels. The library default of 100 is too
+    // low for generated stress files; 1000 still stops a runaway document.
+    maxNestedTags: 1000
   });
-  const parsed = parser.parse(xml);
+  let parsed;
+  try {
+    parsed = parser.parse(xml);
+  } catch (error) {
+    // fast-xml-parser can throw a raw TypeError on truncated input. Always
+    // give the caller a uad.js error it can recognise.
+    throw new Error(`uad.js: malformed XML (${error.message}).`);
+  }
   const converted = convertNodes(parsed);
   const root = converted.elements[0];
   if (!root) throw new Error('uad.js: malformed payload, no root element found.');

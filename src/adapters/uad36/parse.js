@@ -120,7 +120,23 @@ export function parseUad36(xml, options = {}) {
     getChild(getChild(analysis, 'VALUATION_REPORT'), 'VALUATION_REPORT_DETAIL'),
     'ValuationReportContentIdentifier'
   );
-  if (contentIdentifier && !/URAR/i.test(contentIdentifier)) {
+  // The document class names the report type. Only the URAR is supported, but
+  // the record must not claim an update or completion report is a URAR.
+  const documentClass = findElement(root, 'DOCUMENT_CLASS');
+  const documentType = documentClass ? childText(documentClass, 'DocumentType') : '';
+  const formTypeByDocumentType = {
+    AppraisalReport: 'URAR',
+    ValuationUpdate: 'AppraisalUpdate',
+    ValuationCompletion: 'CompletionReport'
+  };
+  if (formTypeByDocumentType[documentType]) {
+    data.metadata.formType = formTypeByDocumentType[documentType];
+  }
+  if (data.metadata.formType !== 'URAR') {
+    report.notes.push(
+      `Source document type is "${documentType}"; parsed with the URAR adapter (v1.0 covers the URAR only).`
+    );
+  } else if (contentIdentifier && !/URAR/i.test(contentIdentifier)) {
     report.notes.push(
       `Source report content is "${contentIdentifier}"; parsed with the URAR adapter (v1.0 covers the URAR only).`
     );
@@ -199,6 +215,12 @@ export function parseUad36(xml, options = {}) {
       read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier', consumed);
     data.subject.propertyType = read(subject, 'PROPERTY_DETAIL/PropertyType', consumed);
     data.subject.unitCount = toNumber(read(subject, 'PROPERTY_DETAIL/PropertyUnitCount', consumed));
+    // Some 3.6 files carry one PROPERTY_UNIT per dwelling instead of a total.
+    if (data.subject.unitCount === null) {
+      const unitsNode = findElement(subject, 'PROPERTY_UNITS');
+      const units = unitsNode ? getChildren(unitsNode, 'PROPERTY_UNIT') : [];
+      if (units.length > 1) data.subject.unitCount = units.length;
+    }
 
     const project = getChild(subject, 'PROJECT');
     if (project) {
