@@ -7,6 +7,14 @@ Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web
 
 `uad.js` is the sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js). It is built for the transition window: UAD 3.6 is required from **November 2, 2026**, and UAD 2.6 retires **June 28, 2027**.
 
+## Status
+
+Version 1.0.0. All roadmap phases (0–6) are complete: the canonical model,
+both parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C and 1004MC,
+the anonymized testbed, and the live demo. Open items are listed in `TODO.md`
+under "Pending items". The main one is confirming the best-effort 2.6 field
+paths against a vendor file.
+
 ## Features
 
 - **One canonical model.** Every parse produces a `Uad36Record`; every compose reads one. There is no direct 2.6 ↔ 3.6 converter to drift out of sync.
@@ -27,7 +35,7 @@ npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
 npm run dev     # local copy of the demo page
 ```
 
-`npm test` runs five suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, and stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file).
+`npm test` runs seven suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, and the five 2.6 forms.
 
 ## Usage
 
@@ -41,7 +49,7 @@ const { sourceFormat, formType, data, attachments, report } = parseUad(xmlString
 });
 
 // sourceFormat: '3.6' | '2.6'
-// formType: 'URAR' (3.6) | '1004' (2.6)
+// formType: 'URAR' (3.6) | '1004' | '1073' | '1025' | '1004C' | '1004MC' (2.6)
 // data: Uad36Record
 // report: TranslationReport, with a one-line parse summary:
 //   'Parsed UAD 3.6 (URAR): 2 structure(s), 2 comparable(s), 16 unmapped field(s), 0 attachment(s).'
@@ -179,10 +187,10 @@ Enumerations use the UAD 3.6 words (`C1`–`C6`, `Q1`–`Q6`, `Over75`, `25To75`
 `Under25`, `Legal`, `LegalNonconforming`, …). The 2.6 adapter bridges its own
 enums (`Over75Percent`, `MM/YY` dates, `2.1` bathrooms) at the format edge.
 
-Version 0.2.0 adds the property-type, condo, manufactured-home, rent-schedule,
-market-trend and primary grid-column fields to the model. The 3.6 adapter maps
-them (Phase 5.2). The 2.6 adapter maps the ones a Form 1004 can hold (Phase
-5.3) and spills the rest to the addendum.
+Version 1.0.0 completes the roadmap. The model carries property type, condo,
+manufactured-home, rent-schedule, market-trend and primary grid-column fields.
+The 3.6 adapter maps them. The 2.6 adapter maps the ones each form can hold and
+spills the rest to the addendum.
 
 ## The TranslationReport
 
@@ -212,8 +220,9 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Contract price/date/arms length | yes | yes |
 | Parties, appraiser license | yes | yes |
 | Site, zoning, neighborhood | yes | yes |
-| Property type, units, condo/HOA, manufactured | yes | type + condo/HOA; units and manufactured spill |
-| Rent schedule (2-4 unit) | yes | spills to addendum |
+| Property type, units, condo/HOA, manufactured | yes | type + condo/HOA; units on 1025, manufactured on 1004C |
+| Rent schedule (2-4 unit) | yes | yes (1025) |
+| Market trend | yes | yes (1004MC) |
 | Primary comparable grid columns | yes | yes |
 | Improvements, GLA, rooms, baths | yes (multi-structure) | first structure |
 | ADU structures | yes | spills to addendum |

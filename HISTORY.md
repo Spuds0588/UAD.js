@@ -3,6 +3,16 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — v1.0.0: roadmap closeout
+
+Phases 0–6 are complete, and the master dev doc has no phase after 6. Version
+1.0.0. The roadmap now lists the open items as explicit pending items: the
+best-effort 2.6 field paths, the 3.6 data-source relationships, the 2.6
+comparable grid gaps, and the 2.6 → 3.6 embedded-document limit.
+
+Verified: 38 tests pass, build clean, Pages built for this commit, the live
+page shows v1.0.0 and 38 tests, and the cache-busted bundle returns 200.
+
 ## 2026-12-11 — Phase 6: additional 2.6 forms
 
 The 2.6 adapter now serves five forms through one registry: 1004, 1073, 1025,

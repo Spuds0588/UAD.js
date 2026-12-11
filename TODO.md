@@ -1,8 +1,7 @@
-# TODO — uad.js v1.0 (Phase 1 product)
+# TODO — uad.js v1.0.0
 
 Live plan. Mark an item done in the same commit that finishes it.
-Scope: the v1.0 MVP from the master dev doc (dev task list Phases 0–4).
-Phase 5 and 6 are explicitly post-v1.
+All roadmap phases (0–6) are complete. Open items are under "Pending items".
 
 ## Phase 0 — Repository and test harness
 
@@ -85,13 +84,7 @@ where the doc puts them.
   round-trip test that asserts every value survives.
 - [x] 2026-12-11 — 2.6 composer spills the new fields as one group until 5.3
   maps the ones the 1004 grid can hold.
-- [ ] Left unset on purpose: comparable `dataSource` / `verificationSource`
-  (MISMO 3.6 links them through `DATA_SOURCE` relationships, which the v1 model
-  lacks). `neighborhood.marketTrend` is mapped for 1004MC in Phase 6.
-- [ ] Best-effort paths, still to confirm with a vendor file:
-  `PROPERTY_DETAIL/PropertyType`, `PropertyUnitCount`, the PROJECT HOA fields,
-  `MANUFACTURED_HOME`, `RENT_SCHEDULE_UNIT`, `MARKET_CONDITIONS`, and comparable
-  garage/basement/location.
+- [x] 2026-12-11 — Open items moved to "Pending items" below.
 
 ### 5.3 2.6 Form 1004 mapping expansion
 
@@ -129,17 +122,34 @@ where the doc puts them.
 - [x] 2026-12-11 — 1004MC market conditions addendum (market trend).
 - [x] 2026-12-11 — Form registry, fixtures and round-trip tests; 38 tests green.
 
-## Known gaps (tracked, not hidden)
+## Phase 7 — Closeout (v1.0.0)
 
-- UAD 2.6 comparable rows are treated as fully mapped; unlisted grid columns
+- [x] 2026-12-11 — Roadmap reconciled: Phases 0–6 are done; the master dev doc
+  has no phase after 6.
+- [x] 2026-12-11 — Version 1.0.0; README status, coverage table and home page
+  updated; test count 38.
+- [x] 2026-12-11 — Full tests and build clean; committed, pushed, Pages
+  verified.
+
+## Pending items (not done)
+
+These are known and tracked. They do not block v1.0.0.
+
+- [ ] Confirm the best-effort 2.6 paths with a vendor file:
+  `PROPERTY_DETAIL/PropertyType`, `PropertyUnitCount`, the PROJECT HOA fields,
+  `MANUFACTURED_HOME`, `RENT_SCHEDULE_UNIT`, `MARKET_CONDITIONS`, and comparable
+  garage/basement/location.
+- [ ] Comparable `dataSource` / `verificationSource`: MISMO 3.6 links them
+  through `DATA_SOURCE` relationships, which the v1 model lacks.
+- [ ] UAD 2.6 comparable rows are treated as fully mapped; unlisted grid columns
   are not carried into the model (reported in `report.notes`).
-- 2.6 sale dates are `MM/YY`; the model keeps `YYYY-MM` and the day is lost.
-- Zoning compliance attribute name in 2.6 (`_ZoningComplianceType`) is a
+- [ ] 2.6 sale dates are `MM/YY`; the model keeps `YYYY-MM` and the day is lost.
+- [ ] Zoning compliance attribute name in 2.6 (`_ZoningComplianceType`) is a
   best-effort match to the Appendix B data point; verify with a vendor file.
-- 2.6 `_RECONCILIATION@_ConditionsComment` has no v1 model field. It is kept as
-  an unmapped field, so it round-trips to 2.6 and spills to a 3.6 commentary.
-- A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output (UAD 3.6
-  delivers documents as separate files). The payload stays in `attachments[]`
-  and `report.notes` records it.
-- The 3.6 composer writes `xlink:label` on comparable properties but emits no
-  `RELATIONSHIPS` arcs, because the v1 model carries no relationship data.
+- [ ] 2.6 `_RECONCILIATION@_ConditionsComment` has no v1 model field. It is kept
+  as an unmapped field, so it round-trips to 2.6 and spills to a 3.6 commentary.
+- [ ] A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output (UAD
+  3.6 delivers documents as separate files). The payload stays in
+  `attachments[]` and `report.notes` records it.
+- [ ] The 3.6 composer writes `xlink:label` on comparable properties but emits
+  no `RELATIONSHIPS` arcs, because the v1 model carries no relationship data.
