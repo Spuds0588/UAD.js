@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { composeUad, convertUad, parseUad } from '../src/index.js';
+import { composeUad, convertUad, detectUadFormat, parseUad } from '../src/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const readFixture = (name) => readFileSync(join(HERE, '..', 'fixtures', 'synthetic', name), 'utf8');
@@ -72,6 +72,22 @@ test('1004C carries the manufactured-home data', () => {
 
   const to36 = convertUad(xml, { target: '3.6', ...QUIET });
   assert.equal(to36.data.subject.manufactured.hudTag, 'HUD-VA-000777');
+});
+
+test('a namespace-prefixed 3.6 root parses like the default namespace', () => {
+  const plainXml = readFixture('uad36-urar-basic.xml');
+  const prefixedXml = readFixture('uad36-urar-prefixed.xml');
+  assert.equal(detectUadFormat(prefixedXml), '3.6');
+
+  const plain = parseUad(plainXml, QUIET);
+  const prefixed = parseUad(prefixedXml, QUIET);
+  assert.equal(prefixed.formType, 'URAR');
+  assert.equal(prefixed.formType, plain.formType);
+  assert.deepEqual(prefixed.data, plain.data);
+
+  const { xml } = composeUad(prefixed.data, { target: '3.6', ...QUIET });
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.data.subject.address.street, plain.data.subject.address.street);
 });
 
 test('a 3.6 update report is detected and refused for URAR output', () => {

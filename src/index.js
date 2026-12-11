@@ -30,8 +30,9 @@ export function detectUadFormat(xml) {
   if (typeof xml !== 'string' || xml.trim() === '') return 'unknown';
   // The first element decides; a 3.6 file also nests a VALUATION_RESPONSE.
   const rootName = (/<(?!\?|!)([A-Za-z_][\w.:-]*)/.exec(xml) || [])[1] || '';
-  if (rootName === 'VALUATION_RESPONSE') return '2.6';
-  if (rootName === 'MESSAGE') {
+  const localName = rootName.includes(':') ? rootName.slice(rootName.indexOf(':') + 1) : rootName;
+  if (localName === 'VALUATION_RESPONSE') return '2.6';
+  if (localName === 'MESSAGE') {
     const reference = /MISMOReferenceModelIdentifier\s*=\s*"([^"]+)"/.exec(xml);
     if (!reference || reference[1].startsWith('3.6')) return '3.6';
     return 'custom';

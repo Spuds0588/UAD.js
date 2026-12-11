@@ -47,9 +47,12 @@ function convertNodes(nodes) {
       continue;
     }
     if (item[COMMENT] !== undefined || item[DECLARATION] !== undefined) continue;
-    const name = Object.keys(item).find((key) => key !== ATTRS && key !== TEXT && key !== COMMENT);
-    if (!name) continue;
-    const converted = convertNodes(item[name] || []);
+    const rawName = Object.keys(item).find((key) => key !== ATTRS && key !== TEXT && key !== COMMENT);
+    if (!rawName) continue;
+    // Namespace prefixes are structural. Keep the local name so a prefixed
+    // document parses into the same model as a default-namespace document.
+    const name = rawName.includes(':') ? rawName.slice(rawName.indexOf(':') + 1) : rawName;
+    const converted = convertNodes(item[rawName] || []);
     elements.push(makeElement(name, item[ATTRS] || {}, converted.text, converted.elements));
   }
   return { elements, text };

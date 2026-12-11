@@ -131,6 +131,14 @@ where the doc puts them.
 - [x] 2026-12-11 — Full tests and build clean; committed, pushed, Pages
   verified.
 
+## Phase 8 — Namespace-prefixed 3.6 roots
+
+- [x] 2026-12-11 — Strip namespace prefixes from element names in the codec, so
+  a prefixed document parses into the same model as a default-namespace one.
+- [x] 2026-12-11 — Detect a prefixed `MESSAGE` / `VALUATION_RESPONSE` root.
+- [x] 2026-12-11 — Synthetic `uad36-urar-prefixed.xml` and a parity test;
+  42 tests green.
+
 ## Pending items (not done)
 
 These are known and tracked. They do not block v1.0.0.
