@@ -415,7 +415,10 @@ self.onmessage = (event) =&gt; {
   }
 
   function paint() {
-    return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 120)));
+    // Use a timer, not requestAnimationFrame. A hidden tab does not run
+    // animation frames, and the conversion must finish even when the user
+    // switches away.
+    return new Promise((resolve) => setTimeout(resolve, 140));
   }
 
   function resetDemo() {

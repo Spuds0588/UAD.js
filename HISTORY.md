@@ -26,6 +26,13 @@ Twitter tags, `SoftwareApplication` and `WebSite` schema on the home page, and
 markup matches the visible answers. `sitemap.xml` lists both pages and the home
 page links `llms.txt` as an alternate.
 
+The first live check found a bug: the progress stages waited on
+`requestAnimationFrame`, so the conversion stopped at 4% when the browser tab
+was not drawn. The stages now wait on a timer, so a conversion finishes even
+when the user switches tabs. Verified after the fix on the deployed page with a
+dropped 3.6 file: the log reached `[done]` and the download held a UAD 2.6
+`VALUATION_RESPONSE`.
+
 ## 2026-12-11 — Home page install focus and agent guide
 
 Reworked the home page. The hero now leads with "Add it to your project" and
