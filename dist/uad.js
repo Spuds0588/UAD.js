@@ -2,14 +2,14 @@ var wn = {}, Vt = {};
 (function(e) {
   const t = ":A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD", n = t + "\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040", o = "[" + t + "][" + n + "]*", i = new RegExp("^" + o + "$"), u = function(r, d) {
     const A = [];
-    let T = d.exec(r);
-    for (; T; ) {
+    let f = d.exec(r);
+    for (; f; ) {
       const B = [];
-      B.startIndex = d.lastIndex - T[0].length;
-      const P = T.length;
+      B.startIndex = d.lastIndex - f[0].length;
+      const P = f.length;
       for (let v = 0; v < P; v++)
-        B.push(T[v]);
-      A.push(B), T = d.exec(r);
+        B.push(f[v]);
+      A.push(B), f = d.exec(r);
     }
     return A;
   }, c = function(r) {
@@ -22,9 +22,9 @@ var wn = {}, Vt = {};
     return Object.keys(r).length === 0;
   }, e.merge = function(r, d, A) {
     if (d) {
-      const T = Object.keys(d), B = T.length;
+      const f = Object.keys(d), B = f.length;
       for (let P = 0; P < B; P++)
-        A === "strict" ? r[T[P]] = [d[T[P]]] : r[T[P]] = d[T[P]];
+        A === "strict" ? r[f[P]] = [d[f[P]]] : r[f[P]] = d[f[P]];
     }
   }, e.getValue = function(r) {
     return e.isExist(r) ? r : "";
@@ -55,7 +55,7 @@ wn.validate = function(e, t) {
   e[0] === "\uFEFF" && (e = e.substr(1));
   for (let u = 0; u < e.length; u++)
     if (e[u] === "<" && e[u + 1] === "?") {
-      if (u += 2, u = Nn(e, u), u.err) return u;
+      if (u += 2, u = gn(e, u), u.err) return u;
     } else if (e[u] === "<") {
       let c = u;
       if (u++, e[u] === "!") {
@@ -72,18 +72,18 @@ wn.validate = function(e, t) {
           let A;
           return s.trim().length === 0 ? A = "Invalid space after '<'." : A = "Tag '" + s + "' is an invalid name.", K("InvalidTag", A, Ee(e, u));
         }
-        const r = To(e, u);
+        const r = fo(e, u);
         if (r === !1)
           return K("InvalidAttr", "Attributes for '" + s + "' have open quote.", Ee(e, u));
         let d = r.value;
         if (u = r.index, d[d.length - 1] === "/") {
           const A = u - d.length;
           d = d.substring(0, d.length - 1);
-          const T = Pn(d, t);
-          if (T === !0)
+          const f = Pn(d, t);
+          if (f === !0)
             o = !0;
           else
-            return K(T.err.code, T.err.msg, Ee(e, A + T.err.line));
+            return K(f.err.code, f.err.msg, Ee(e, A + f.err.line));
         } else if (p)
           if (r.tagClosed) {
             if (d.trim().length > 0)
@@ -93,10 +93,10 @@ wn.validate = function(e, t) {
             {
               const A = n.pop();
               if (s !== A.tagName) {
-                let T = Ee(e, A.tagStartPos);
+                let f = Ee(e, A.tagStartPos);
                 return K(
                   "InvalidTag",
-                  "Expected closing tag '" + A.tagName + "' (opened in line " + T.line + ", col " + T.col + ") instead of closing tag '" + s + "'.",
+                  "Expected closing tag '" + A.tagName + "' (opened in line " + f.line + ", col " + f.col + ") instead of closing tag '" + s + "'.",
                   Ee(e, c)
                 );
               }
@@ -117,7 +117,7 @@ wn.validate = function(e, t) {
               u++, u = On(e, u);
               continue;
             } else if (e[u + 1] === "?") {
-              if (u = Nn(e, ++u), u.err) return u;
+              if (u = gn(e, ++u), u.err) return u;
             } else
               break;
           else if (e[u] === "&") {
@@ -125,12 +125,12 @@ wn.validate = function(e, t) {
             if (A == -1)
               return K("InvalidChar", "char '&' is not expected.", Ee(e, u));
             u = A;
-          } else if (i === !0 && !gn(e[u]))
+          } else if (i === !0 && !Nn(e[u]))
             return K("InvalidXml", "Extra text at the end", Ee(e, u));
         e[u] === "<" && u--;
       }
     } else {
-      if (gn(e[u]))
+      if (Nn(e[u]))
         continue;
       return K("InvalidChar", "char '" + e[u] + "' is not expected.", Ee(e, u));
     }
@@ -142,11 +142,11 @@ wn.validate = function(e, t) {
   } else return K("InvalidXml", "Start tag expected.", 1);
   return !0;
 };
-function gn(e) {
+function Nn(e) {
   return e === " " || e === "	" || e === `
 ` || e === "\r";
 }
-function Nn(e, t) {
+function gn(e, t) {
   const n = t;
   for (; t < e.length; t++)
     if (e[t] == "?" || e[t] == " ") {
@@ -184,11 +184,11 @@ function On(e, t) {
   }
   return t;
 }
-const po = '"', fo = "'";
-function To(e, t) {
+const po = '"', To = "'";
+function fo(e, t) {
   let n = "", o = "", i = !1;
   for (; t < e.length; t++) {
-    if (e[t] === po || e[t] === fo)
+    if (e[t] === po || e[t] === To)
       o === "" ? o = e[t] : o !== e[t] || (o = "");
     else if (e[t] === ">" && o === "") {
       i = !0;
@@ -370,7 +370,7 @@ const Ro = function(e) {
 };
 sn.buildOptions = Ro;
 sn.defaultOptions = Yn;
-class go {
+class No {
   constructor(t) {
     this.tagname = t, this.child = [], this[":@"] = {};
   }
@@ -381,7 +381,7 @@ class go {
     t.tagname === "__proto__" && (t.tagname = "#__proto__"), t[":@"] && Object.keys(t[":@"]).length > 0 ? this.child.push({ [t.tagname]: t.child, ":@": t[":@"] }) : this.child.push({ [t.tagname]: t.child });
   }
 }
-var No = go;
+var go = No;
 const jn = Vt;
 let Oo = class {
   constructor(t) {
@@ -627,7 +627,7 @@ function bo(e) {
   } : () => !1;
 }
 var wo = bo;
-const Gt = Vt, Qe = No, Fo = Po, vo = Do, Yo = wo;
+const Gt = Vt, Qe = go, Fo = Po, vo = Do, Yo = wo;
 let $o = class {
   constructor(t) {
     if (this.options = t, this.currentNode = null, this.tagsNodeStack = [], this.docTypeEntities = {}, this.lastEntities = {
@@ -728,8 +728,8 @@ const ko = function(e) {
         const s = qe(e, ">", c, "Closing Tag is not closed.");
         let r = e.substring(c + 2, s).trim();
         if (this.options.removeNSPrefix) {
-          const T = r.indexOf(":");
-          T !== -1 && (r = r.substr(T + 1));
+          const f = r.indexOf(":");
+          f !== -1 && (r = r.substr(f + 1));
         }
         this.options.transformTagName && (r = this.options.transformTagName(r)), n && (o = this.saveTextToParentTag(o, n, i));
         const d = i.substring(i.lastIndexOf(".") + 1);
@@ -763,7 +763,7 @@ const ko = function(e) {
       } else {
         let s = Jt(e, c, this.options.removeNSPrefix), r = s.tagName;
         const d = s.rawTagName;
-        let A = s.tagExp, T = s.attrExpPresent, B = s.closeIndex;
+        let A = s.tagExp, f = s.attrExpPresent, B = s.closeIndex;
         if (this.options.transformTagName) {
           const M = this.options.transformTagName(r);
           A === r && (A = M), r = M;
@@ -786,7 +786,7 @@ const ko = function(e) {
             c = q.i, M = q.tagContent;
           }
           const X = new Qe(r);
-          r !== A && T && (X[":@"] = this.buildAttributesMap(A, i, r)), M && (M = this.parseTextData(M, r, i, !0, T, !0, !0)), i = i.substr(0, i.lastIndexOf(".")), X.add(this.options.textNodeName, M), this.addChild(n, X, i, v);
+          r !== A && f && (X[":@"] = this.buildAttributesMap(A, i, r)), M && (M = this.parseTextData(M, r, i, !0, f, !0, !0)), i = i.substr(0, i.lastIndexOf(".")), X.add(this.options.textNodeName, M), this.addChild(n, X, i, v);
         } else {
           if (A.length > 0 && A.lastIndexOf("/") === A.length - 1) {
             if (r[r.length - 1] === "/" ? (r = r.substr(0, r.length - 1), i = i.substr(0, i.length - 1), A = r) : A = A.substr(0, A.length - 1), this.options.transformTagName) {
@@ -794,16 +794,16 @@ const ko = function(e) {
               A === r && (A = X), r = X;
             }
             const M = new Qe(r);
-            r !== A && T && (M[":@"] = this.buildAttributesMap(A, i, r)), this.addChild(n, M, i, v), i = i.substr(0, i.lastIndexOf("."));
+            r !== A && f && (M[":@"] = this.buildAttributesMap(A, i, r)), this.addChild(n, M, i, v), i = i.substr(0, i.lastIndexOf("."));
           } else if (this.options.unpairedTags.indexOf(r) !== -1) {
             const M = new Qe(r);
-            r !== A && T && (M[":@"] = this.buildAttributesMap(A, i)), this.addChild(n, M, i, v), i = i.substr(0, i.lastIndexOf(".")), c = s.closeIndex;
+            r !== A && f && (M[":@"] = this.buildAttributesMap(A, i)), this.addChild(n, M, i, v), i = i.substr(0, i.lastIndexOf(".")), c = s.closeIndex;
             continue;
           } else {
             const M = new Qe(r);
             if (this.tagsNodeStack.length > this.options.maxNestedTags)
               throw new Error("Maximum nested tags exceeded");
-            this.tagsNodeStack.push(n), r !== A && T && (M[":@"] = this.buildAttributesMap(A, i, r)), this.addChild(n, M, i), n = M;
+            this.tagsNodeStack.push(n), r !== A && f && (M[":@"] = this.buildAttributesMap(A, i, r)), this.addChild(n, M, i), n = M;
           }
           o = "", c = B;
         }
@@ -1069,8 +1069,8 @@ function et(e, t = {}) {
     }
   };
 }
-const fr = et("codec"), Je = "#text", _n = ":@", yn = "#comment", Tr = "?xml", Bn = '<?xml version="1.0" encoding="UTF-8"?>', Hn = "@@UADJS_B64_", ar = "@@", Er = /^([^[\]]+)(?:\[(\d+)\])?$/;
-function re(e, t = {}, n = "", o = []) {
+const Tr = et("codec"), Je = "#text", _n = ":@", yn = "#comment", fr = "?xml", Bn = '<?xml version="1.0" encoding="UTF-8"?>', Hn = "@@UADJS_B64_", ar = "@@", Er = /^([^[\]]+)(?:\[(\d+)\])?$/;
+function se(e, t = {}, n = "", o = []) {
   return { name: e, attrs: { ...t }, text: n, children: o };
 }
 function kn(e) {
@@ -1083,11 +1083,11 @@ function kn(e) {
       typeof p == "string" ? n += p : p && p[Je] !== void 0 && (n += String(p[Je]));
       continue;
     }
-    if (o[yn] !== void 0 || o[Tr] !== void 0) continue;
+    if (o[yn] !== void 0 || o[fr] !== void 0) continue;
     const i = Object.keys(o).find((p) => p !== _n && p !== Je && p !== yn);
     if (!i) continue;
     const u = i.includes(":") ? i.slice(i.indexOf(":") + 1) : i, c = kn(o[i] || []);
-    t.push(re(u, o[_n] || {}, c.text, c.elements));
+    t.push(se(u, o[_n] || {}, c.text, c.elements));
   }
   return { elements: t, text: n };
 }
@@ -1164,11 +1164,11 @@ function w(e, t) {
 function Se(e, t) {
   return !e || !e.children ? [] : e.children.filter((n) => n.name === t);
 }
-function le(e, t) {
+function re(e, t) {
   if (!e) return null;
   if (e.name === t) return e;
   for (const n of un(e)) {
-    const o = le(n, t);
+    const o = re(n, t);
     if (o) return o;
   }
   return null;
@@ -1207,7 +1207,7 @@ function Rr(e, t) {
   if (!n) return null;
   const o = e.children.filter((i) => i.name === n.name);
   for (; o.length <= n.index; ) {
-    const i = re(n.name);
+    const i = se(n.name);
     e.children.push(i), o.push(i);
   }
   return o[n.index];
@@ -1216,7 +1216,7 @@ function zt(e) {
   const t = e.lastIndexOf("@");
   return t === -1 ? { segments: e.split("/").filter(Boolean), attribute: null } : { segments: e.slice(0, t).split("/").filter(Boolean), attribute: e.slice(t + 1) };
 }
-function f(e, t, n) {
+function T(e, t, n) {
   if (n == null || String(n).trim() === "") return !1;
   const { segments: o, attribute: i } = zt(t);
   let u = e;
@@ -1224,7 +1224,7 @@ function f(e, t, n) {
     if (u = Rr(u, c), !u) return !1;
   return i ? u.attrs[i] = String(n) : Ir(u, n), !0;
 }
-function gr(e, t) {
+function Nr(e, t) {
   const n = Math.max(0, t - 400), i = [...e.slice(n, t).matchAll(/<MIMETypeIdentifier>\s*([^<]+?)\s*<\/MIMETypeIdentifier>/g)];
   return i.length ? i[i.length - 1][1] : "";
 }
@@ -1235,16 +1235,16 @@ function zn(e, t = {}) {
     if (s.length < n || s.length % 4 !== 0) return u;
     const r = (/([A-Za-z_][\w.:-]*)[^<>]*>\s*$/.exec(e.slice(Math.max(0, p - 200), p + 1)) || [])[1] || "";
     if (!(/[+/=]/.test(s) || /(Data|Document|Image|File|Base64|Embedded|Object)/i.test(r))) return u;
-    const A = o.length, T = `${Hn}${A}${ar}`;
+    const A = o.length, f = `${Hn}${A}${ar}`;
     return o.push({
       id: `attachment-${A + 1}`,
-      placeholder: T,
-      mimeType: gr(e, p),
+      placeholder: f,
+      mimeType: Nr(e, p),
       length: s.length,
       base64: s
-    }), `>${T}<`;
+    }), `>${f}<`;
   });
-  return o.length && fr.info(`extracted ${o.length} base64 attachment(s) from XML`), { xml: i, attachments: o };
+  return o.length && Tr.info(`extracted ${o.length} base64 attachment(s) from XML`), { xml: i, attachments: o };
 }
 function Ln(e, t) {
   const n = e.children.filter((o) => o.name === t.name);
@@ -1254,8 +1254,8 @@ function Wn(e, t, n = {}) {
   const o = n.format || "", i = n.consumedAttributes || null, u = n.excludeAttribute || ((s) => s === "xmlns" || s.startsWith("xmlns:") || s.startsWith("xlink:")), c = [], p = (s, r) => {
     if (!t.has(s)) {
       const d = i ? i.get(s) : null;
-      for (const [A, T] of Object.entries(s.attrs || {}))
-        u(A) || d && d.has(A) || c.push({ path: `${r}@${A}`, label: A, value: String(T), format: o });
+      for (const [A, f] of Object.entries(s.attrs || {}))
+        u(A) || d && d.has(A) || c.push({ path: `${r}@${A}`, label: A, value: String(f), format: o });
     }
     if (s.children.length === 0) {
       const d = xt(s);
@@ -1316,12 +1316,12 @@ function Jn(e) {
   const t = e.sourceFormat ? `UAD ${e.sourceFormat}` : "UAD source", n = e.targetFormat ? `UAD ${e.targetFormat}` : "UAD target", o = e.formType ? ` (${e.formType})` : "";
   return e.message = `Converted ${t} -> ${n}${o}: ${e.dropped.length} dropped, ${e.combined.length} combined/spilled to addendum, ${e.missing.length} missing.`, e;
 }
-function Nr(e) {
+function gr(e) {
   return e == null ? !0 : typeof e == "string" ? e.trim() === "" : Array.isArray(e) ? e.length === 0 : !1;
 }
 const Or = 2e3;
 function Pr(e, t) {
-  if (Nr(t)) return !0;
+  if (gr(t)) return !0;
   const n = String(t);
   if (n.includes(Hn) || n.length > Or) return !0;
   const o = String(e).toLowerCase();
@@ -1464,7 +1464,7 @@ function so(e) {
 }
 const Fr = "COMPARISON_DATE_EXTENSION/COMPARISON_DATE_EXTENSION_SECTION/COMPARISON_DATE_EXTENSION_SECTION_DATA/OFFERING_DISPOSITION";
 function vr() {
-  return re("VALUATION_RESPONSE");
+  return se("VALUATION_RESPONSE");
 }
 function C(e, t) {
   const n = t.split("/").filter(Boolean);
@@ -1474,7 +1474,7 @@ function C(e, t) {
     if (!u) return o;
     const c = u[2] === void 0 ? 0 : Number(u[2]), p = o.children.filter((s) => s.name === u[1]);
     for (; p.length <= c; ) {
-      const s = re(u[1]);
+      const s = se(u[1]);
       o.children.push(s), p.push(s);
     }
     o = p[c];
@@ -1482,10 +1482,10 @@ function C(e, t) {
   return o;
 }
 function H(e, t, n) {
-  n == null || n === "" || f(e, t, String(n));
+  n == null || n === "" || T(e, t, String(n));
 }
 function Yr(e, t, n = /* @__PURE__ */ new Set()) {
-  var X, q, Y, ne, N, Ae, fe, R, J;
+  var X, q, Y, ne, g, Ae, Te, R, J;
   const o = t.formType === "1025", i = t.formType === "1025", u = t.formType === "1004C", c = t.formType === "1004MC", p = t.formType === "1025", s = [], r = Array.isArray((X = e == null ? void 0 : e.improvements) == null ? void 0 : X.structures) ? e.improvements.structures : [], d = r.filter(
     (a) => Lr((a == null ? void 0 : a.structureType) || "PrimaryDwelling")
   );
@@ -1515,13 +1515,13 @@ function Yr(e, t, n = /* @__PURE__ */ new Set()) {
       { path: "improvements.defects.costToRepair", value: a == null ? void 0 : a.costToRepair }
     ])
   });
-  const T = (Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : []).filter(
+  const f = (Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : []).filter(
     (a) => (a == null ? void 0 : a.title) !== t.addendumType
   );
-  T.length && s.push({
-    sourcePaths: T.map((a, U) => `addenda[${U}]`),
-    note: `${T.length} addendum block(s) were appended to the 1004 Additional Features comment`,
-    entries: T.map((a) => ({
+  f.length && s.push({
+    sourcePaths: f.map((a, U) => `addenda[${U}]`),
+    note: `${f.length} addendum block(s) were appended to the 1004 Additional Features comment`,
+    entries: f.map((a) => ({
       path: `addenda.${(a == null ? void 0 : a.title) || "General Addendum"}`,
       value: a == null ? void 0 : a.text
     }))
@@ -1533,7 +1533,7 @@ function Yr(e, t, n = /* @__PURE__ */ new Set()) {
   const B = [], P = (a, U) => {
     U != null && U !== "" && B.push({ path: a, value: U });
   }, v = (e == null ? void 0 : e.subject) || {};
-  if (v.propertyType === "MultiFamily" && !p && P("subject.propertyType", v.propertyType), o || P("subject.unitCount", v.unitCount), u || (P("subject.manufactured.hudTag", (ne = v.manufactured) == null ? void 0 : ne.hudTag), P("subject.manufactured.serialNumber", (N = v.manufactured) == null ? void 0 : N.serialNumber), P("subject.manufactured.titleNumber", (Ae = v.manufactured) == null ? void 0 : Ae.titleNumber), P("subject.manufactured.foundationType", (fe = v.manufactured) == null ? void 0 : fe.foundationType)), !i)
+  if (v.propertyType === "MultiFamily" && !p && P("subject.propertyType", v.propertyType), o || P("subject.unitCount", v.unitCount), u || (P("subject.manufactured.hudTag", (ne = v.manufactured) == null ? void 0 : ne.hudTag), P("subject.manufactured.serialNumber", (g = v.manufactured) == null ? void 0 : g.serialNumber), P("subject.manufactured.titleNumber", (Ae = v.manufactured) == null ? void 0 : Ae.titleNumber), P("subject.manufactured.foundationType", (Te = v.manufactured) == null ? void 0 : Te.foundationType)), !i)
     for (const [a, U] of (Array.isArray(v.rentSchedule) ? v.rentSchedule : []).entries())
       P(`subject.rentSchedule[${a}].unit`, U == null ? void 0 : U.unit), P(`subject.rentSchedule[${a}].monthlyRent`, U == null ? void 0 : U.monthlyRent), P(`subject.rentSchedule[${a}].leaseTerm`, U == null ? void 0 : U.leaseTerm);
   if (!c) {
@@ -1558,150 +1558,150 @@ function Yr(e, t, n = /* @__PURE__ */ new Set()) {
   }), s;
 }
 function $r(e, t = {}) {
-  var Re, m, x, y, se, ge, Ce, _e, ye, Le, Ye, $e, D, $, ie, ee, oe, de, He, We, we, Fe, me, Ne, De, je, Ve, tt, nt, ot, rt, st, it, ut, lt, ct, pt, ft, Tt, at, Et, At, dt, mt, ht, It, St, Rt, gt, Nt, Ot, Pt, Ct, _t, yt, Lt, Mt, Ut, Dt, bt, wt, l, O, I, b, k, ue, Ie, W, te, Q, ke, xe, cn, pn, fn, Tn, an, En, An, dn, mn, hn, In, Sn;
+  var Re, m, x, y, ie, Ne, Ce, _e, ye, Le, Ye, $e, D, $, ue, ee, oe, de, He, We, we, Fe, me, ge, De, je, Ve, tt, nt, ot, rt, st, it, ut, lt, ct, pt, Tt, ft, at, Et, At, dt, mt, ht, It, St, Rt, Nt, gt, Ot, Pt, Ct, _t, yt, Lt, Mt, Ut, Dt, bt, wt, l, O, I, b, k, le, Ie, W, te, Q, ke, xe, cn, pn, Tn, fn, an, En, An, dn, mn, hn, In, Sn;
   const n = et("compose", t), o = t.report || Wt(), i = so(t.formType) || Be[1004], u = i.formType === "1004D", c = (Re = e == null ? void 0 : e.metadata) == null ? void 0 : Re.formType;
   o.sourceFormat = o.sourceFormat || ((m = e == null ? void 0 : e.metadata) == null ? void 0 : m.sourceFormat) || "3.6", o.targetFormat = "2.6", o.formType = i.formType;
   const p = vr(), s = C(p, S.property);
-  f(C(p, S.report), "@AppraisalFormType", i.formTypeCode), f(C(p, S.report), "@AppraiserAdditionalFileIdentifier", (x = e == null ? void 0 : e.metadata) == null ? void 0 : x.appraisalId), f(C(p, S.report), "@AppraiserReportSignedDate", (y = e == null ? void 0 : e.metadata) == null ? void 0 : y.reportDate), f(C(p, "REPORT/FORM"), "@AppraisalReportContentName", i.reportContentName), f(C(p, S.lender), "@_UnparsedName", (se = e == null ? void 0 : e.assignment) == null ? void 0 : se.lenderName), f(C(p, S.lender), "@AppraisalFormsUnparsedAddress", (ge = e == null ? void 0 : e.assignment) == null ? void 0 : ge.lenderAddress), f(C(p, S.amc), "@GSEManagementCompanyName", (Ce = e == null ? void 0 : e.assignment) == null ? void 0 : Ce.amcName);
+  T(C(p, S.report), "@AppraisalFormType", i.formTypeCode), T(C(p, S.report), "@AppraiserAdditionalFileIdentifier", (x = e == null ? void 0 : e.metadata) == null ? void 0 : x.appraisalId), T(C(p, S.report), "@AppraiserReportSignedDate", (y = e == null ? void 0 : e.metadata) == null ? void 0 : y.reportDate), T(C(p, "REPORT/FORM"), "@AppraisalReportContentName", i.reportContentName), T(C(p, S.lender), "@_UnparsedName", (ie = e == null ? void 0 : e.assignment) == null ? void 0 : ie.lenderName), T(C(p, S.lender), "@AppraisalFormsUnparsedAddress", (Ne = e == null ? void 0 : e.assignment) == null ? void 0 : Ne.lenderAddress), T(C(p, S.amc), "@GSEManagementCompanyName", (Ce = e == null ? void 0 : e.assignment) == null ? void 0 : Ce.amcName);
   const r = C(p, S.appraiser);
-  f(r, "@_Name", (ye = (_e = e == null ? void 0 : e.assignment) == null ? void 0 : _e.appraiser) == null ? void 0 : ye.name);
+  T(r, "@_Name", (ye = (_e = e == null ? void 0 : e.assignment) == null ? void 0 : _e.appraiser) == null ? void 0 : ye.name);
   const d = C(p, S.appraiserLicense);
-  f(d, "@_Type", ((Ye = (Le = e == null ? void 0 : e.assignment) == null ? void 0 : Le.appraiser) == null ? void 0 : Ye.licenseType) || "License"), f(d, "@_Identifier", (D = ($e = e == null ? void 0 : e.assignment) == null ? void 0 : $e.appraiser) == null ? void 0 : D.licenseId), f(d, "@_State", (ie = ($ = e == null ? void 0 : e.assignment) == null ? void 0 : $.appraiser) == null ? void 0 : ie.state), (Array.isArray((ee = e == null ? void 0 : e.assignment) == null ? void 0 : ee.borrowerNames) ? e.assignment.borrowerNames : []).forEach((g, j) => {
-    f(C(p, j === 0 ? S.borrowerName : `${S.borrowerName}[${j}]`), "@GSEBorrowerName", g);
-  }), f(s, "@_StreetAddress", (de = (oe = e == null ? void 0 : e.subject) == null ? void 0 : oe.address) == null ? void 0 : de.street), f(s, "@_StreetAddress2", (We = (He = e == null ? void 0 : e.subject) == null ? void 0 : He.address) == null ? void 0 : We.unit), f(s, "@_City", (Fe = (we = e == null ? void 0 : e.subject) == null ? void 0 : we.address) == null ? void 0 : Fe.city), f(s, "@_State", (Ne = (me = e == null ? void 0 : e.subject) == null ? void 0 : me.address) == null ? void 0 : Ne.state), f(s, "@_PostalCode", (je = (De = e == null ? void 0 : e.subject) == null ? void 0 : De.address) == null ? void 0 : je.zip), f(s, "@_County", (tt = (Ve = e == null ? void 0 : e.subject) == null ? void 0 : Ve.address) == null ? void 0 : tt.county), f(C(p, S.legalDescription), "@_TextDescription", (nt = e == null ? void 0 : e.subject) == null ? void 0 : nt.legalDescription), f(C(p, S.parcel), "@GSEAssessorsParcelIdentifier", (ot = e == null ? void 0 : e.subject) == null ? void 0 : ot.parcelId);
+  T(d, "@_Type", ((Ye = (Le = e == null ? void 0 : e.assignment) == null ? void 0 : Le.appraiser) == null ? void 0 : Ye.licenseType) || "License"), T(d, "@_Identifier", (D = ($e = e == null ? void 0 : e.assignment) == null ? void 0 : $e.appraiser) == null ? void 0 : D.licenseId), T(d, "@_State", (ue = ($ = e == null ? void 0 : e.assignment) == null ? void 0 : $.appraiser) == null ? void 0 : ue.state), (Array.isArray((ee = e == null ? void 0 : e.assignment) == null ? void 0 : ee.borrowerNames) ? e.assignment.borrowerNames : []).forEach((N, j) => {
+    T(C(p, j === 0 ? S.borrowerName : `${S.borrowerName}[${j}]`), "@GSEBorrowerName", N);
+  }), T(s, "@_StreetAddress", (de = (oe = e == null ? void 0 : e.subject) == null ? void 0 : oe.address) == null ? void 0 : de.street), T(s, "@_StreetAddress2", (We = (He = e == null ? void 0 : e.subject) == null ? void 0 : He.address) == null ? void 0 : We.unit), T(s, "@_City", (Fe = (we = e == null ? void 0 : e.subject) == null ? void 0 : we.address) == null ? void 0 : Fe.city), T(s, "@_State", (ge = (me = e == null ? void 0 : e.subject) == null ? void 0 : me.address) == null ? void 0 : ge.state), T(s, "@_PostalCode", (je = (De = e == null ? void 0 : e.subject) == null ? void 0 : De.address) == null ? void 0 : je.zip), T(s, "@_County", (tt = (Ve = e == null ? void 0 : e.subject) == null ? void 0 : Ve.address) == null ? void 0 : tt.county), T(C(p, S.legalDescription), "@_TextDescription", (nt = e == null ? void 0 : e.subject) == null ? void 0 : nt.legalDescription), T(C(p, S.parcel), "@GSEAssessorsParcelIdentifier", (ot = e == null ? void 0 : e.subject) == null ? void 0 : ot.parcelId);
   const B = (i.propertyTypeMap36 || ro)[(rt = e == null ? void 0 : e.subject) == null ? void 0 : rt.propertyType];
   if (B) {
-    const g = C(p, nn);
-    g.attrs.GSE_PropertyType = B, e.subject.propertyType === "PUD" && (g.attrs.GSE_PUDIndicator = "Y");
+    const N = C(p, nn);
+    N.attrs.GSE_PropertyType = B, e.subject.propertyType === "PUD" && (N.attrs.GSE_PUDIndicator = "Y");
   }
   const P = ((st = e == null ? void 0 : e.subject) == null ? void 0 : st.condo) || {};
   if ([P.projectName, P.hoaDues, P.hoaPeriod, P.unitsInProject, P.projectPhase].some(
-    (g) => g != null && g !== ""
+    (N) => N != null && N !== ""
   )) {
-    const g = C(s, "PROJECT");
-    f(g, "@_Name", P.projectName), H(g, "@_HomeownersAssociationDuesAmount", P.hoaDues), f(g, "@_HomeownersAssociationDuesPeriodType", P.hoaPeriod), H(g, "@_ProjectDwellingUnitCount", P.unitsInProject), f(g, "@_ProjectPhaseIdentifier", P.projectPhase);
+    const N = C(s, "PROJECT");
+    T(N, "@_Name", P.projectName), H(N, "@_HomeownersAssociationDuesAmount", P.hoaDues), T(N, "@_HomeownersAssociationDuesPeriodType", P.hoaPeriod), H(N, "@_ProjectDwellingUnitCount", P.unitsInProject), T(N, "@_ProjectPhaseIdentifier", P.projectPhase);
   }
   if (i.formType === "1025" && (H(s, "@_UnitCount", (it = e == null ? void 0 : e.subject) == null ? void 0 : it.unitCount), (Array.isArray((ut = e == null ? void 0 : e.subject) == null ? void 0 : ut.rentSchedule) ? e.subject.rentSchedule : []).forEach((j, Oe) => {
     const be = C(p, `PROPERTY/RENT_SCHEDULE/RENT_SCHEDULE_UNIT[${Oe}]`);
-    f(be, "@_UnitIdentifier", j == null ? void 0 : j.unit), H(be, "@_MonthlyRentAmount", j == null ? void 0 : j.monthlyRent), f(be, "@_LeaseTerm", j == null ? void 0 : j.leaseTerm);
+    T(be, "@_UnitIdentifier", j == null ? void 0 : j.unit), H(be, "@_MonthlyRentAmount", j == null ? void 0 : j.monthlyRent), T(be, "@_LeaseTerm", j == null ? void 0 : j.leaseTerm);
   })), i.formType === "1004C") {
-    const g = C(s, "MANUFACTURED_HOME");
-    f(g, "@_HUDTagIdentifier", (ct = (lt = e == null ? void 0 : e.subject) == null ? void 0 : lt.manufactured) == null ? void 0 : ct.hudTag), f(g, "@_SerialNumber", (ft = (pt = e == null ? void 0 : e.subject) == null ? void 0 : pt.manufactured) == null ? void 0 : ft.serialNumber), f(g, "@_TitleNumber", (at = (Tt = e == null ? void 0 : e.subject) == null ? void 0 : Tt.manufactured) == null ? void 0 : at.titleNumber), f(g, "@_FoundationType", (At = (Et = e == null ? void 0 : e.subject) == null ? void 0 : Et.manufactured) == null ? void 0 : At.foundationType);
+    const N = C(s, "MANUFACTURED_HOME");
+    T(N, "@_HUDTagIdentifier", (ct = (lt = e == null ? void 0 : e.subject) == null ? void 0 : lt.manufactured) == null ? void 0 : ct.hudTag), T(N, "@_SerialNumber", (Tt = (pt = e == null ? void 0 : e.subject) == null ? void 0 : pt.manufactured) == null ? void 0 : Tt.serialNumber), T(N, "@_TitleNumber", (at = (ft = e == null ? void 0 : e.subject) == null ? void 0 : ft.manufactured) == null ? void 0 : at.titleNumber), T(N, "@_FoundationType", (At = (Et = e == null ? void 0 : e.subject) == null ? void 0 : Et.manufactured) == null ? void 0 : At.foundationType);
   }
   if (i.formType === "1004MC") {
-    const g = C(s, "NEIGHBORHOOD/MARKET_CONDITIONS");
-    H(g, "@_Months", (mt = (dt = e == null ? void 0 : e.neighborhood) == null ? void 0 : dt.marketTrend) == null ? void 0 : mt.months), H(g, "@_MedianSalePriceAmount", (It = (ht = e == null ? void 0 : e.neighborhood) == null ? void 0 : ht.marketTrend) == null ? void 0 : It.medianSalePrice), H(g, "@_DaysOnMarketCount", (Rt = (St = e == null ? void 0 : e.neighborhood) == null ? void 0 : St.marketTrend) == null ? void 0 : Rt.daysOnMarket), H(g, "@_SupplyMonthsCount", (Nt = (gt = e == null ? void 0 : e.neighborhood) == null ? void 0 : gt.marketTrend) == null ? void 0 : Nt.supplyMonths);
+    const N = C(s, "NEIGHBORHOOD/MARKET_CONDITIONS");
+    H(N, "@_Months", (mt = (dt = e == null ? void 0 : e.neighborhood) == null ? void 0 : dt.marketTrend) == null ? void 0 : mt.months), H(N, "@_MedianSalePriceAmount", (It = (ht = e == null ? void 0 : e.neighborhood) == null ? void 0 : ht.marketTrend) == null ? void 0 : It.medianSalePrice), H(N, "@_DaysOnMarketCount", (Rt = (St = e == null ? void 0 : e.neighborhood) == null ? void 0 : St.marketTrend) == null ? void 0 : Rt.daysOnMarket), H(N, "@_SupplyMonthsCount", (gt = (Nt = e == null ? void 0 : e.neighborhood) == null ? void 0 : Nt.marketTrend) == null ? void 0 : gt.supplyMonths);
   }
   const M = C(p, S.salesContract);
-  H(M, "@_Amount", (Pt = (Ot = e == null ? void 0 : e.assignment) == null ? void 0 : Ot.contract) == null ? void 0 : Pt.salePrice), f(M, "@_Date", (_t = (Ct = e == null ? void 0 : e.assignment) == null ? void 0 : Ct.contract) == null ? void 0 : _t.contractDate), ((Lt = (yt = e == null ? void 0 : e.assignment) == null ? void 0 : yt.contract) == null ? void 0 : Lt.isArmLength) !== null && ((Ut = (Mt = e == null ? void 0 : e.assignment) == null ? void 0 : Mt.contract) == null ? void 0 : Ut.isArmLength) !== void 0 && f(M, "@_ArmsLengthIndicator", e.assignment.contract.isArmLength ? "Y" : "N");
+  H(M, "@_Amount", (Pt = (Ot = e == null ? void 0 : e.assignment) == null ? void 0 : Ot.contract) == null ? void 0 : Pt.salePrice), T(M, "@_Date", (_t = (Ct = e == null ? void 0 : e.assignment) == null ? void 0 : Ct.contract) == null ? void 0 : _t.contractDate), ((Lt = (yt = e == null ? void 0 : e.assignment) == null ? void 0 : yt.contract) == null ? void 0 : Lt.isArmLength) !== null && ((Ut = (Mt = e == null ? void 0 : e.assignment) == null ? void 0 : Mt.contract) == null ? void 0 : Ut.isArmLength) !== void 0 && T(M, "@_ArmsLengthIndicator", e.assignment.contract.isArmLength ? "Y" : "N");
   const X = C(p, S.site);
-  f(X, "@_AreaDescription", ((Dt = e == null ? void 0 : e.site) == null ? void 0 : Dt.areaDescription) || ((bt = e == null ? void 0 : e.site) == null ? void 0 : bt.areaSqFt)), f(X, "@_ZoningClassificationIdentifier", (wt = e == null ? void 0 : e.site) == null ? void 0 : wt.zoningCode), f(X, "@_ZoningComplianceType", (l = e == null ? void 0 : e.site) == null ? void 0 : l.zoningCompliance);
+  T(X, "@_AreaDescription", ((Dt = e == null ? void 0 : e.site) == null ? void 0 : Dt.areaDescription) || ((bt = e == null ? void 0 : e.site) == null ? void 0 : bt.areaSqFt)), T(X, "@_ZoningClassificationIdentifier", (wt = e == null ? void 0 : e.site) == null ? void 0 : wt.zoningCode), T(X, "@_ZoningComplianceType", (l = e == null ? void 0 : e.site) == null ? void 0 : l.zoningCompliance);
   const q = C(p, S.neighborhood);
-  f(q, "@_Name", (O = e == null ? void 0 : e.neighborhood) == null ? void 0 : O.name), f(q, "@PropertyNeighborhoodLocationType", (I = e == null ? void 0 : e.neighborhood) == null ? void 0 : I.locationType), f(
+  T(q, "@_Name", (O = e == null ? void 0 : e.neighborhood) == null ? void 0 : O.name), T(q, "@PropertyNeighborhoodLocationType", (I = e == null ? void 0 : e.neighborhood) == null ? void 0 : I.locationType), T(
     q,
     "@_BuiltupRangeType",
     _r[(b = e == null ? void 0 : e.neighborhood) == null ? void 0 : b.builtUp] || ((k = e == null ? void 0 : e.neighborhood) == null ? void 0 : k.builtUp)
-  ), f(q, "@_PropertyValueTrendType", (ue = e == null ? void 0 : e.neighborhood) == null ? void 0 : ue.propertyValuesTrend);
+  ), T(q, "@_PropertyValueTrendType", (le = e == null ? void 0 : e.neighborhood) == null ? void 0 : le.propertyValuesTrend);
   const Y = (Array.isArray((Ie = e == null ? void 0 : e.improvements) == null ? void 0 : Ie.structures) ? e.improvements.structures : [])[0] || null, ne = C(p, S.structure);
-  if (H(ne, "@PropertyStructureBuiltYear", Y == null ? void 0 : Y.yearBuilt), H(ne, "@GrossLivingAreaSquareFeetCount", Y == null ? void 0 : Y.glaSqFt), H(ne, "@TotalRoomCount", Y == null ? void 0 : Y.totalRooms), H(ne, "@TotalBedroomCount", Y == null ? void 0 : Y.bedrooms), f(ne, "@TotalBathroomCount", Ur(Y == null ? void 0 : Y.bathrooms)), !u) {
-    const g = C(p, S.salesComparison);
+  if (H(ne, "@PropertyStructureBuiltYear", Y == null ? void 0 : Y.yearBuilt), H(ne, "@GrossLivingAreaSquareFeetCount", Y == null ? void 0 : Y.glaSqFt), H(ne, "@TotalRoomCount", Y == null ? void 0 : Y.totalRooms), H(ne, "@TotalBedroomCount", Y == null ? void 0 : Y.bedrooms), T(ne, "@TotalBathroomCount", Ur(Y == null ? void 0 : Y.bathrooms)), !u) {
+    const N = C(p, S.salesComparison);
     H(
-      g,
+      N,
       "@ValueIndicatedBySalesComparisonApproachAmount",
       (W = e == null ? void 0 : e.reconciliation) == null ? void 0 : W.salesComparisonValue
     );
     const j = C(p, `${S.comparableSale}[0]`);
     j.attrs.PropertySequenceIdentifier = "0";
     const Oe = C(j, Pe);
-    f(Oe, "@GSEOverallConditionType", (te = e == null ? void 0 : e.improvements) == null ? void 0 : te.overallCondition), f(Oe, "@GSEQualityOfConstructionRatingType", (Q = e == null ? void 0 : e.improvements) == null ? void 0 : Q.overallQuality), (Array.isArray((ke = e == null ? void 0 : e.salesComparison) == null ? void 0 : ke.comparables) ? e.salesComparison.comparables : []).forEach((h, Ge) => {
+    T(Oe, "@GSEOverallConditionType", (te = e == null ? void 0 : e.improvements) == null ? void 0 : te.overallCondition), T(Oe, "@GSEQualityOfConstructionRatingType", (Q = e == null ? void 0 : e.improvements) == null ? void 0 : Q.overallQuality), (Array.isArray((ke = e == null ? void 0 : e.salesComparison) == null ? void 0 : ke.comparables) ? e.salesComparison.comparables : []).forEach((h, Ge) => {
       var Bt, Ft, ae, ve;
       const pe = C(p, `${S.comparableSale}[${Ge + 1}]`);
       pe.attrs.PropertySequenceIdentifier = String((h == null ? void 0 : h.index) || Ge + 1), H(pe, "@PropertySalesAmount", h == null ? void 0 : h.salePrice), H(pe, "@SalePriceTotalAdjustmentAmount", h == null ? void 0 : h.netAdjustment), H(pe, "@AdjustedSalesPriceAmount", h == null ? void 0 : h.adjustedSalePrice);
       const Me = C(pe, "ADDRESS");
       Me.attrs._StreetAddress = ((Bt = h == null ? void 0 : h.address) == null ? void 0 : Bt.street) || "", Me.attrs._City = ((Ft = h == null ? void 0 : h.address) == null ? void 0 : Ft.city) || "", Me.attrs._State = ((ae = h == null ? void 0 : h.address) == null ? void 0 : ae.state) || "", Me.attrs._PostalCode = ((ve = h == null ? void 0 : h.address) == null ? void 0 : ve.zip) || "", H(C(pe, "STRUCTURE"), "@GrossLivingAreaSquareFeetCount", h == null ? void 0 : h.glaSqFt);
-      const Te = C(pe, Pe);
-      if (f(Te, "@GSEOverallConditionType", h == null ? void 0 : h.condition), f(Te, "@GSEQualityOfConstructionRatingType", h == null ? void 0 : h.quality), f(Te, "@GSESaleType", h == null ? void 0 : h.saleType), H(Te, "@GSEBedroomCount", h == null ? void 0 : h.bedrooms), (h == null ? void 0 : h.bathrooms) !== null && (h == null ? void 0 : h.bathrooms) !== void 0 && h.bathrooms !== "") {
+      const fe = C(pe, Pe);
+      if (T(fe, "@GSEOverallConditionType", h == null ? void 0 : h.condition), T(fe, "@GSEQualityOfConstructionRatingType", h == null ? void 0 : h.quality), T(fe, "@GSESaleType", h == null ? void 0 : h.saleType), H(fe, "@GSEBedroomCount", h == null ? void 0 : h.bedrooms), (h == null ? void 0 : h.bathrooms) !== null && (h == null ? void 0 : h.bathrooms) !== void 0 && h.bathrooms !== "") {
         const Ze = Math.floor(Number(h.bathrooms)), Rn = Number(h.bathrooms) - Ze >= 0.5 ? 1 : 0;
-        f(Te, "@GSEFullBathroomCount", String(Ze)), Rn && f(Te, "@GSEHalfBathroomCount", String(Rn));
+        T(fe, "@GSEFullBathroomCount", String(Ze)), Rn && T(fe, "@GSEHalfBathroomCount", String(Rn));
       }
-      H(Te, "@GSEYearBuilt", h == null ? void 0 : h.yearBuilt), H(Te, "@GSELotSizeArea", h == null ? void 0 : h.lotSizeSqFt), H(Te, "@GSEGarageCarportCount", h == null ? void 0 : h.garageSpaces), H(Te, "@GSEBasementFinishedArea", h == null ? void 0 : h.basementFinishedSqFt), f(C(pe, to), "@GSEViewType", h == null ? void 0 : h.view), f(C(pe, no), "@GSELocationType", h == null ? void 0 : h.location), f(C(pe, Fr), "@GSEShortDateDescription", Dr(h == null ? void 0 : h.saleDate));
+      H(fe, "@GSEYearBuilt", h == null ? void 0 : h.yearBuilt), H(fe, "@GSELotSizeArea", h == null ? void 0 : h.lotSizeSqFt), H(fe, "@GSEGarageCarportCount", h == null ? void 0 : h.garageSpaces), H(fe, "@GSEBasementFinishedArea", h == null ? void 0 : h.basementFinishedSqFt), T(C(pe, to), "@GSEViewType", h == null ? void 0 : h.view), T(C(pe, no), "@GSELocationType", h == null ? void 0 : h.location), T(C(pe, Fr), "@GSEShortDateDescription", Dr(h == null ? void 0 : h.saleDate));
     }), H(C(p, S.costAnalysis), "@ValueIndicatedByCostApproachAmount", (xe = e == null ? void 0 : e.reconciliation) == null ? void 0 : xe.costApproachValue), H(
       C(p, S.incomeAnalysis),
       "@ValueIndicatedByIncomeApproachAmount",
       (cn = e == null ? void 0 : e.reconciliation) == null ? void 0 : cn.incomeApproachValue
     );
   }
-  H(C(p, S.valuation), "@PropertyAppraisedValueAmount", (pn = e == null ? void 0 : e.reconciliation) == null ? void 0 : pn.indicatedValue), f(C(p, S.valuation), "@AppraisalEffectiveDate", (fn = e == null ? void 0 : e.metadata) == null ? void 0 : fn.effectiveDate), f(C(p, S.reconciliation), "@_SummaryComment", (Tn = e == null ? void 0 : e.reconciliation) == null ? void 0 : Tn.finalComments);
-  const N = /* @__PURE__ */ new Set();
+  H(C(p, S.valuation), "@PropertyAppraisedValueAmount", (pn = e == null ? void 0 : e.reconciliation) == null ? void 0 : pn.indicatedValue), T(C(p, S.valuation), "@AppraisalEffectiveDate", (Tn = e == null ? void 0 : e.metadata) == null ? void 0 : Tn.effectiveDate), T(C(p, S.reconciliation), "@_SummaryComment", (fn = e == null ? void 0 : e.reconciliation) == null ? void 0 : fn.finalComments);
+  const g = /* @__PURE__ */ new Set();
   if (u) {
-    const g = C(p, "APPRAISAL_UPDATE"), j = c === "CompletionReport";
-    g.attrs.AppraisalUpdateIndicator = j ? "N" : "Y", g.attrs.AppraisalCompletionCertificateIndicator = j ? "Y" : "N";
+    const N = C(p, "APPRAISAL_UPDATE"), j = c === "CompletionReport";
+    N.attrs.AppraisalUpdateIndicator = j ? "N" : "Y", N.attrs.AppraisalCompletionCertificateIndicator = j ? "Y" : "N";
     const Oe = (pe) => (Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : []).find(
       (Me) => {
-        var Te;
-        return (Me == null ? void 0 : Me.format) === "3.6" && ((Te = Me.path) == null ? void 0 : Te.endsWith(pe));
+        var fe;
+        return (Me == null ? void 0 : Me.format) === "3.6" && ((fe = Me.path) == null ? void 0 : fe.endsWith(pe));
       }
     ), be = Oe(
       j ? "VALUATION_COMPLETION/VALUATION_COMPLETION_DETAIL/AppraisalCompletionCommentText" : "VALUATION_UPDATE/AppraisalUpdateCommentDescription"
     ), h = Oe(
       j ? "VALUATION_COMPLETION/VALUATION_COMPLETION_DETAIL/AppraisalCompletionReportEffectiveDate" : "VALUATION_UPDATE/AppraisalUpdateReportEffectiveDate"
     );
-    be != null && be.value && (f(
-      g,
+    be != null && be.value && (T(
+      N,
       j ? "@AppraisalCompletionCertificateComment" : "@AppraisalUpdateComment",
       be.value
-    ), N.add(be.path)), h != null && h.value && !((an = e == null ? void 0 : e.metadata) != null && an.effectiveDate) && (f(C(p, S.valuation), "@AppraisalEffectiveDate", h.value), N.add(h.path));
+    ), g.add(be.path)), h != null && h.value && !((an = e == null ? void 0 : e.metadata) != null && an.effectiveDate) && (T(C(p, S.valuation), "@AppraisalEffectiveDate", h.value), g.add(h.path));
     const Ge = ((dn = (An = (En = e == null ? void 0 : e.improvements) == null ? void 0 : En.structures) == null ? void 0 : An[0]) == null ? void 0 : dn.defects) || [];
     if (Ge.length) {
-      const pe = C(p, S.reconciliation), Me = Ge.some((ae) => (ae == null ? void 0 : ae.severity) === "Structural") ? "SubjectToRepairs" : "SubjectToCompletion", Te = C(pe, "_CONDITION_OF_APPRAISAL");
-      Te.attrs._Type = Me;
+      const pe = C(p, S.reconciliation), Me = Ge.some((ae) => (ae == null ? void 0 : ae.severity) === "Structural") ? "SubjectToRepairs" : "SubjectToCompletion", fe = C(pe, "_CONDITION_OF_APPRAISAL");
+      fe.attrs._Type = Me;
       const Bt = C(pe, "REPAIRS"), Ft = Ge.reduce((ae, ve) => ae + (Number(ve == null ? void 0 : ve.costToRepair) || 0), 0);
       Ft && (Bt.attrs._TotalCostAmount = String(Ft)), Ge.forEach((ae, ve) => {
         const Ze = C(pe, `REPAIRS/REPAIR_ITEM[${ve}]`);
-        Ze.attrs._SequenceIdentifier = String(ve + 1), f(Ze, "@_Description", ae == null ? void 0 : ae.description), H(Ze, "@_CostAmount", ae == null ? void 0 : ae.costToRepair);
+        Ze.attrs._SequenceIdentifier = String(ve + 1), T(Ze, "@_Description", ae == null ? void 0 : ae.description), H(Ze, "@_CostAmount", ae == null ? void 0 : ae.costToRepair);
       });
     }
   }
   const Ae = (Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : []).find(
-    (g) => (g == null ? void 0 : g.title) === i.addendumType
-  ), fe = Yr(e, i, N), R = fe.map((g) => eo(g.entries)).filter(Boolean).join(`
+    (N) => (N == null ? void 0 : N.title) === i.addendumType
+  ), Te = Yr(e, i, g), R = Te.map((N) => eo(N.entries)).filter(Boolean).join(`
 `), J = [(Ae == null ? void 0 : Ae.text) || "", R].filter(Boolean);
   if (J.length)
     if (t.spilloverToAddendum !== !1) {
-      const g = C(p, S.propertyAnalysis);
-      g.attrs._Type = i.addendumType, g.attrs._Comment = J.join(`
+      const N = C(p, S.propertyAnalysis);
+      N.attrs._Type = i.addendumType, N.attrs._Comment = J.join(`
 `);
-      for (const j of fe)
+      for (const j of Te)
         Kn(o, {
           sourcePaths: j.sourcePaths,
           targetPath: i.addendumCommentPath,
           strategy: "addendum",
           note: j.note
         });
-      fe.length && qt(o, `Spilled ${fe.length} field group(s) into the 1004 Additional Features comment.`);
+      Te.length && qt(o, `Spilled ${Te.length} field group(s) into the 1004 Additional Features comment.`);
     } else
-      for (const g of fe)
-        for (const j of g.entries)
+      for (const N of Te)
+        for (const j of N.entries)
           tn(o, {
             sourcePath: j.path,
             reason: "No UAD 2.6 representation and spillover disabled",
             value: j.value
           });
   let a = 0;
-  for (const g of Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : [])
-    (g == null ? void 0 : g.format) !== "2.6" || !g.path || f(p, g.path, g.value) && (a += 1);
+  for (const N of Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : [])
+    (N == null ? void 0 : N.format) !== "2.6" || !N.path || T(p, N.path, N.value) && (a += 1);
   a && qt(o, `Restored ${a} unmapped 2.6 field(s) at their original paths.`);
   const U = Array.isArray(t.attachments) ? t.attachments : [];
-  U.forEach((g, j) => {
-    if (!(g != null && g.placeholder)) return;
+  U.forEach((N, j) => {
+    if (!(N != null && N.placeholder)) return;
     const Oe = C(
       p,
       j === 0 ? "REPORT/EMBEDDED_FILE/DOCUMENT" : `REPORT/EMBEDDED_FILE/DOCUMENT[${j}]`
     );
-    g.mimeType && (Oe.attrs.MIMETypeIdentifier = g.mimeType), Oe.text = g.placeholder;
+    N.mimeType && (Oe.attrs.MIMETypeIdentifier = N.mimeType), Oe.text = N.placeholder;
   }), (hn = (mn = e == null ? void 0 : e.subject) == null ? void 0 : mn.address) != null && hn.street || Xt(o, { targetPath: "subject.address.street" }), (((In = e == null ? void 0 : e.reconciliation) == null ? void 0 : In.indicatedValue) === null || ((Sn = e == null ? void 0 : e.reconciliation) == null ? void 0 : Sn.indicatedValue) === void 0) && Xt(o, { targetPath: "reconciliation.indicatedValue", severity: "error" });
   const ce = Zn(qn(p), U);
-  return Jn(o), n.info(`UAD 2.6 composed: ${o.message}`), o.combined.length && n.debug(`spilled: ${o.combined.map((g) => g.sourcePaths.join(", ")).join(" | ")}`), { xml: ce, report: o };
+  return Jn(o), n.info(`UAD 2.6 composed: ${o.message}`), o.combined.length && n.debug(`spilled: ${o.combined.map((N) => N.sourcePaths.join(", ")).join(" | ")}`), { xml: ce, report: o };
 }
 function jt(e) {
   if (Array.isArray(e)) return e.map(jt);
@@ -1869,18 +1869,18 @@ function kr(e, t = {}) {
   const n = et("parse", t), { xml: o, attachments: i } = zn(e, t), { root: u } = Gn(o);
   if (u.name !== "VALUATION_RESPONSE")
     throw new Error(`uad.js: expected a UAD 2.6 VALUATION_RESPONSE root, found <${u.name}>.`);
-  const c = Wt({ sourceFormat: "2.6" }), p = /* @__PURE__ */ new Set(), s = /* @__PURE__ */ new Map(), r = (R) => z(u, R, p, s), d = r(`${S.report}@AppraisalFormType`), A = wr(d) || Be[1004], T = uo({ metadata: { sourceFormat: "2.6", formType: A.formType } });
-  d && d !== A.formTypeCode && (T.metadata.sourceFormCode = d, c.notes.push(`Source declares AppraisalFormType "${d}"; parsed with the ${A.formType} adapter.`)), r("REPORT/FORM@AppraisalReportContentName"), T.metadata.appraisalId = r(`${S.report}@AppraiserAdditionalFileIdentifier`), T.metadata.reportDate = r(`${S.report}@AppraiserReportSignedDate`), T.metadata.effectiveDate = r(`${S.valuation}@AppraisalEffectiveDate`), T.assignment.lenderName = r(`${S.lender}@_UnparsedName`), T.assignment.lenderAddress = r(`${S.lender}@AppraisalFormsUnparsedAddress`), T.assignment.amcName = r(`${S.amc}@GSEManagementCompanyName`), T.assignment.appraiser.name = r(`${S.appraiser}@_Name`), T.assignment.appraiser.licenseId = r(`${S.appraiserLicense}@_Identifier`), T.assignment.appraiser.licenseType = r(`${S.appraiserLicense}@_Type`), T.assignment.appraiser.state = r(`${S.appraiserLicense}@_State`);
+  const c = Wt({ sourceFormat: "2.6" }), p = /* @__PURE__ */ new Set(), s = /* @__PURE__ */ new Map(), r = (R) => z(u, R, p, s), d = r(`${S.report}@AppraisalFormType`), A = wr(d) || Be[1004], f = uo({ metadata: { sourceFormat: "2.6", formType: A.formType } });
+  d && d !== A.formTypeCode && (f.metadata.sourceFormCode = d, c.notes.push(`Source declares AppraisalFormType "${d}"; parsed with the ${A.formType} adapter.`)), r("REPORT/FORM@AppraisalReportContentName"), f.metadata.appraisalId = r(`${S.report}@AppraiserAdditionalFileIdentifier`), f.metadata.reportDate = r(`${S.report}@AppraiserReportSignedDate`), f.metadata.effectiveDate = r(`${S.valuation}@AppraisalEffectiveDate`), f.assignment.lenderName = r(`${S.lender}@_UnparsedName`), f.assignment.lenderAddress = r(`${S.lender}@AppraisalFormsUnparsedAddress`), f.assignment.amcName = r(`${S.amc}@GSEManagementCompanyName`), f.assignment.appraiser.name = r(`${S.appraiser}@_Name`), f.assignment.appraiser.licenseId = r(`${S.appraiserLicense}@_Identifier`), f.assignment.appraiser.licenseType = r(`${S.appraiserLicense}@_Type`), f.assignment.appraiser.state = r(`${S.appraiserLicense}@_State`);
   const B = r(`${S.borrowerName}@GSEBorrowerName`);
-  B && T.assignment.borrowerNames.push(B), T.subject.address.street = r(`${S.property}@_StreetAddress`), T.subject.address.unit = r(`${S.property}@_StreetAddress2`), T.subject.address.city = r(`${S.property}@_City`), T.subject.address.state = r(`${S.property}@_State`), T.subject.address.zip = r(`${S.property}@_PostalCode`), T.subject.address.county = r(`${S.property}@_County`), r(`${S.legalDescription}@_Type`), r(`${S.legalDescription}@_TypeOtherDescription`), T.subject.legalDescription = r(`${S.legalDescription}@_TextDescription`), T.subject.parcelId = r(`${S.parcel}@GSEAssessorsParcelIdentifier`);
+  B && f.assignment.borrowerNames.push(B), f.subject.address.street = r(`${S.property}@_StreetAddress`), f.subject.address.unit = r(`${S.property}@_StreetAddress2`), f.subject.address.city = r(`${S.property}@_City`), f.subject.address.state = r(`${S.property}@_State`), f.subject.address.zip = r(`${S.property}@_PostalCode`), f.subject.address.county = r(`${S.property}@_County`), r(`${S.legalDescription}@_Type`), r(`${S.legalDescription}@_TypeOtherDescription`), f.subject.legalDescription = r(`${S.legalDescription}@_TextDescription`), f.subject.parcelId = r(`${S.parcel}@GSEAssessorsParcelIdentifier`);
   const P = r(`${nn}@GSE_PropertyType`), v = A.propertyTypeMap26 || oo;
-  T.subject.propertyType = v[P] || P, !T.subject.propertyType && r(`${nn}@GSE_PUDIndicator`) === "Y" && (T.subject.propertyType = "PUD");
+  f.subject.propertyType = v[P] || P, !f.subject.propertyType && r(`${nn}@GSE_PUDIndicator`) === "Y" && (f.subject.propertyType = "PUD");
   const M = w(w(u, "PROPERTY"), "PROJECT");
-  M && (T.subject.condo.projectName = z(M, "@_Name", p, s), T.subject.condo.hoaDues = V(
+  M && (f.subject.condo.projectName = z(M, "@_Name", p, s), f.subject.condo.hoaDues = V(
     z(M, "@_HomeownersAssociationDuesAmount", p, s)
-  ), T.subject.condo.hoaPeriod = z(M, "@_HomeownersAssociationDuesPeriodType", p, s), T.subject.condo.unitsInProject = V(
+  ), f.subject.condo.hoaPeriod = z(M, "@_HomeownersAssociationDuesPeriodType", p, s), f.subject.condo.unitsInProject = V(
     z(M, "@_ProjectDwellingUnitCount", p, s)
-  ), T.subject.condo.projectPhase = z(M, "@_ProjectPhaseIdentifier", p, s)), T.assignment.contract.salePrice = V(r(`${S.salesContract}@_Amount`)), T.assignment.contract.contractDate = r(`${S.salesContract}@_Date`), T.assignment.contract.isArmLength = Hr(r(`${S.salesContract}@_ArmsLengthIndicator`)), T.site.areaDescription = r(`${S.site}@_AreaDescription`), T.site.areaSqFt = V(T.site.areaDescription), T.site.zoningCode = r(`${S.site}@_ZoningClassificationIdentifier`), T.site.zoningCompliance = r(`${S.site}@_ZoningComplianceType`), T.neighborhood.name = r(`${S.neighborhood}@_Name`), T.neighborhood.locationType = r(`${S.neighborhood}@PropertyNeighborhoodLocationType`), T.neighborhood.builtUp = yr[r(`${S.neighborhood}@_BuiltupRangeType`)] || "", T.neighborhood.propertyValuesTrend = r(`${S.neighborhood}@_PropertyValueTrendType`);
+  ), f.subject.condo.projectPhase = z(M, "@_ProjectPhaseIdentifier", p, s)), f.assignment.contract.salePrice = V(r(`${S.salesContract}@_Amount`)), f.assignment.contract.contractDate = r(`${S.salesContract}@_Date`), f.assignment.contract.isArmLength = Hr(r(`${S.salesContract}@_ArmsLengthIndicator`)), f.site.areaDescription = r(`${S.site}@_AreaDescription`), f.site.areaSqFt = V(f.site.areaDescription), f.site.zoningCode = r(`${S.site}@_ZoningClassificationIdentifier`), f.site.zoningCompliance = r(`${S.site}@_ZoningComplianceType`), f.neighborhood.name = r(`${S.neighborhood}@_Name`), f.neighborhood.locationType = r(`${S.neighborhood}@PropertyNeighborhoodLocationType`), f.neighborhood.builtUp = yr[r(`${S.neighborhood}@_BuiltupRangeType`)] || "", f.neighborhood.propertyValuesTrend = r(`${S.neighborhood}@_PropertyValueTrendType`);
   const X = w(w(u, "PROPERTY"), "STRUCTURE"), q = kt(u, "COMPARABLE_SALE").find(
     (R) => F(R, "PropertySequenceIdentifier") === "0"
   );
@@ -1891,15 +1891,15 @@ function kr(e, t = {}) {
   ], ne = [
     `${Pe}@GSEQualityOfConstructionRatingType`,
     "COMPARISON_DETAIL@GSEQualityOfConstructionRatingType"
-  ], N = q ? Ke(q, Y, p, s) : "", Ae = q ? Ke(q, ne, p, s) : "";
-  T.improvements.overallQuality = Ae, T.improvements.overallCondition = N, T.improvements.structures.push({
+  ], g = q ? Ke(q, Y, p, s) : "", Ae = q ? Ke(q, ne, p, s) : "";
+  f.improvements.overallQuality = Ae, f.improvements.overallCondition = g, f.improvements.structures.push({
     structureType: "PrimaryDwelling",
     yearBuilt: V(z(X, "@PropertyStructureBuiltYear", p, s)),
     glaSqFt: V(z(X, "@GrossLivingAreaSquareFeetCount", p, s)),
     totalRooms: V(z(X, "@TotalRoomCount", p, s)),
     bedrooms: V(z(X, "@TotalBedroomCount", p, s)),
     bathrooms: Mr(z(X, "@TotalBathroomCount", p, s)),
-    conditionRating: N,
+    conditionRating: g,
     qualityRating: Ae,
     defects: []
   });
@@ -1913,7 +1913,7 @@ function kr(e, t = {}) {
     ), ce = V(
       z(R, `${Pe}@GSEHalfBathroomCount`, p, s)
     );
-    T.salesComparison.comparables.push(io({
+    f.salesComparison.comparables.push(io({
       index: Number(J),
       address: {
         street: F(a, "_StreetAddress"),
@@ -1961,42 +1961,42 @@ function kr(e, t = {}) {
       weight: ""
     })), p.add(R);
   }
-  T.reconciliation.salesComparisonValue = V(
+  f.reconciliation.salesComparisonValue = V(
     r(`${S.salesComparison}@ValueIndicatedBySalesComparisonApproachAmount`)
-  ), T.reconciliation.costApproachValue = V(
+  ), f.reconciliation.costApproachValue = V(
     r(`${S.costAnalysis}@ValueIndicatedByCostApproachAmount`)
-  ), T.reconciliation.incomeApproachValue = V(
+  ), f.reconciliation.incomeApproachValue = V(
     r(`${S.incomeAnalysis}@ValueIndicatedByIncomeApproachAmount`)
-  ), T.reconciliation.indicatedValue = V(r(`${S.valuation}@PropertyAppraisedValueAmount`)), T.reconciliation.finalComments = Ke(
+  ), f.reconciliation.indicatedValue = V(r(`${S.valuation}@PropertyAppraisedValueAmount`)), f.reconciliation.finalComments = Ke(
     u,
     [`${S.reconciliation}@_SummaryComment`],
     p,
     s
   ), r("PROPERTY/PROPERTY_ANALYSIS@_Type");
-  const fe = r(A.addendumCommentPath);
-  if (fe && T.addenda.push({ title: A.addendumType, text: fe }), A.formType === "1025") {
-    T.subject.unitCount = V(r("PROPERTY@_UnitCount"));
+  const Te = r(A.addendumCommentPath);
+  if (Te && f.addenda.push({ title: A.addendumType, text: Te }), A.formType === "1025") {
+    f.subject.unitCount = V(r("PROPERTY@_UnitCount"));
     for (const R of kt(u, "RENT_SCHEDULE_UNIT")) {
       const J = F(R, "_UnitIdentifier"), a = V(F(R, "_MonthlyRentAmount")), U = F(R, "_LeaseTerm");
-      (J || a !== null || U) && T.subject.rentSchedule.push({ unit: J, monthlyRent: a, leaseTerm: U }), p.add(R);
+      (J || a !== null || U) && f.subject.rentSchedule.push({ unit: J, monthlyRent: a, leaseTerm: U }), p.add(R);
     }
   }
   if (A.formType === "1004C") {
     const R = w(w(u, "PROPERTY"), "MANUFACTURED_HOME");
-    R && (T.subject.manufactured.hudTag = F(R, "_HUDTagIdentifier"), T.subject.manufactured.serialNumber = F(R, "_SerialNumber"), T.subject.manufactured.titleNumber = F(R, "_TitleNumber"), T.subject.manufactured.foundationType = F(R, "_FoundationType"), p.add(R));
+    R && (f.subject.manufactured.hudTag = F(R, "_HUDTagIdentifier"), f.subject.manufactured.serialNumber = F(R, "_SerialNumber"), f.subject.manufactured.titleNumber = F(R, "_TitleNumber"), f.subject.manufactured.foundationType = F(R, "_FoundationType"), p.add(R));
   }
   if (A.formType === "1004MC") {
     const R = w(w(w(u, "PROPERTY"), "NEIGHBORHOOD"), "MARKET_CONDITIONS");
-    R && (T.neighborhood.marketTrend.months = V(F(R, "_Months")), T.neighborhood.marketTrend.medianSalePrice = V(F(R, "_MedianSalePriceAmount")), T.neighborhood.marketTrend.daysOnMarket = V(F(R, "_DaysOnMarketCount")), T.neighborhood.marketTrend.supplyMonths = V(F(R, "_SupplyMonthsCount")), p.add(R));
+    R && (f.neighborhood.marketTrend.months = V(F(R, "_Months")), f.neighborhood.marketTrend.medianSalePrice = V(F(R, "_MedianSalePriceAmount")), f.neighborhood.marketTrend.daysOnMarket = V(F(R, "_DaysOnMarketCount")), f.neighborhood.marketTrend.supplyMonths = V(F(R, "_SupplyMonthsCount")), p.add(R));
   }
   if (A.formType === "1004D") {
     const R = w(u, "APPRAISAL_UPDATE"), J = R ? F(R, "AppraisalCompletionCertificateIndicator") : "";
-    T.metadata.formType = J === "Y" ? "CompletionReport" : "AppraisalUpdate";
+    f.metadata.formType = J === "Y" ? "CompletionReport" : "AppraisalUpdate";
     const a = w(w(u, "VALUATION"), "_RECONCILIATION"), ce = (a ? Se(a, "_CONDITION_OF_APPRAISAL") : []).map((m) => F(m, "_Type")).find(Boolean) || "", Re = a ? w(a, "REPAIRS") : null;
     if (Re)
       for (const m of Se(Re, "REPAIR_ITEM")) {
         const x = z(m, "@_Description", p, s), y = V(z(m, "@_CostAmount", p, s));
-        !x && y === null || T.improvements.structures[0].defects.push({
+        !x && y === null || f.improvements.structures[0].defects.push({
           component: ce || "RepairItem",
           severity: ce === "SubjectToRepairs" ? "Structural" : "Cosmetic",
           description: x,
@@ -2007,16 +2007,16 @@ function kr(e, t = {}) {
       "UAD 2.6 Form 1004D update/completion report: the APPRAISAL_UPDATE block is preserved and REPAIR_ITEM entries are mapped to defects."
     );
   }
-  return T.unmappedFields = Wn(u, p, {
+  return f.unmappedFields = Wn(u, p, {
     format: "2.6",
     consumedAttributes: s,
     excludeAttribute: (R) => R === "xmlns" || R.startsWith("xmlns:") || R.startsWith("xlink:")
   }), c.notes.push(
     "UAD 2.6 Form 1004 v1.0 maps the primary grid columns. Comparable rows are taken as fully mapped, so other grid columns are not carried into the model."
-  ), c.formType = T.metadata.formType, c.message = `Parsed UAD 2.6 (${T.metadata.formType}): ${T.improvements.structures.length} structure(s), ${T.salesComparison.comparables.length} comparable(s), ${T.unmappedFields.length} unmapped field(s), ${i.length} attachment(s).`, n.info(c.message), T.unmappedFields.length && n.debug(`unmapped paths: ${T.unmappedFields.map((R) => R.path).join(", ")}`), {
+  ), c.formType = f.metadata.formType, c.message = `Parsed UAD 2.6 (${f.metadata.formType}): ${f.improvements.structures.length} structure(s), ${f.salesComparison.comparables.length} comparable(s), ${f.unmappedFields.length} unmapped field(s), ${i.length} attachment(s).`, n.info(c.message), f.unmappedFields.length && n.debug(`unmapped paths: ${f.unmappedFields.map((R) => R.path).join(", ")}`), {
     sourceFormat: "2.6",
-    formType: T.metadata.formType,
-    data: T,
+    formType: f.metadata.formType,
+    data: f,
     attachments: i,
     report: c
   };
@@ -2091,7 +2091,7 @@ function bn(e) {
   return n + (t - n > 0 ? 0.5 : 0);
 }
 function qr(e, t) {
-  const n = le(e, "CAR_STORAGES");
+  const n = re(e, "CAR_STORAGES");
   let o = null;
   if (n)
     for (const u of Se(n, "CAR_STORAGE")) {
@@ -2101,7 +2101,7 @@ function qr(e, t) {
       E(u, "CAR_STORAGE_DETAIL/CarStorageType", t), s !== null && (o = (o || 0) + s);
     }
   if (o !== null) return o;
-  const i = le(e, "PROPERTY_UNIT");
+  const i = re(e, "PROPERTY_UNIT");
   return i ? _(E(i, "PROPERTY_UNIT_DETAIL/GarageCarportCount", t)) : null;
 }
 function zr(e) {
@@ -2116,18 +2116,18 @@ function $t(e, t) {
 }
 function Kt(e) {
   if (!e) return "";
-  const t = le(e, "NAME");
+  const t = re(e, "NAME");
   if (!t) return "";
   const n = Z(t, "FullName");
   return n || [Z(t, "FirstName"), Z(t, "MiddleName"), Z(t, "LastName")].filter(Boolean).join(" ").trim();
 }
 function Wr(e, t = {}) {
-  const n = et("parse", t), o = t.sourceFormat || "3.6", { xml: i, attachments: u } = zn(e, t), { root: c } = Gn(i), p = Wt({ sourceFormat: o }), s = uo(), r = /* @__PURE__ */ new Set(), d = le(c, "VALUATION_RESPONSE"), A = le(c, "VALUATION_ANALYSIS") || d || c, T = le(c, "DEAL") || c;
+  const n = et("parse", t), o = t.sourceFormat || "3.6", { xml: i, attachments: u } = zn(e, t), { root: c } = Gn(i), p = Wt({ sourceFormat: o }), s = uo(), r = /* @__PURE__ */ new Set(), d = re(c, "VALUATION_RESPONSE"), A = o === "3.6" ? re(c, "VALUATION_ANALYSIS") || d || c : d || re(c, "VALUATION_ANALYSIS") || c, f = re(c, "DEAL") || c;
   s.metadata.sourceFormat = o, s.metadata.formType = "URAR";
   const B = Z(
     w(w(A, "VALUATION_REPORT"), "VALUATION_REPORT_DETAIL"),
     "ValuationReportContentIdentifier"
-  ), P = le(c, "DOCUMENT_CLASS"), v = P ? Z(P, "DocumentType") : "", M = {
+  ), P = re(c, "DOCUMENT_CLASS"), v = P ? Z(P, "DocumentType") : "", M = {
     AppraisalReport: "URAR",
     ValuationUpdate: "AppraisalUpdate",
     ValuationCompletion: "CompletionReport"
@@ -2142,7 +2142,8 @@ function Wr(e, t = {}) {
     A,
     [
       "VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/AppraisalReportEffectiveDate",
-      "VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/AppraisalReportEffectiveDate"
+      "VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/AppraisalReportEffectiveDate",
+      "VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraisalReportEffectiveDate"
     ],
     r
   ), s.metadata.reportDate = E(
@@ -2150,10 +2151,10 @@ function Wr(e, t = {}) {
     "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate",
     r
   );
-  const X = $t(T, "Lender");
+  const X = $t(f, "Lender");
   if (X) {
-    s.assignment.lenderName = Z(le(X, "LEGAL_ENTITY_DETAIL"), "FullName");
-    const m = le(X, "ADDRESS");
+    s.assignment.lenderName = Z(re(X, "LEGAL_ENTITY_DETAIL"), "FullName");
+    const m = re(X, "ADDRESS");
     s.assignment.lenderAddress = m ? [
       Z(m, "AddressLineText"),
       Z(m, "CityName"),
@@ -2161,29 +2162,29 @@ function Wr(e, t = {}) {
       Z(m, "PostalCode")
     ].filter(Boolean).join(", ") : "";
   }
-  const q = $t(T, "ManagementCompany") || $t(T, "AppraisalManagementCompany");
-  q && (s.assignment.amcName = Z(le(q, "LEGAL_ENTITY_DETAIL"), "FullName") || Kt(q));
-  const Y = $t(T, "Appraiser");
+  const q = $t(f, "ManagementCompany") || $t(f, "AppraisalManagementCompany");
+  q && (s.assignment.amcName = Z(re(q, "LEGAL_ENTITY_DETAIL"), "FullName") || Kt(q));
+  const Y = $t(f, "Appraiser");
   if (Y) {
     s.assignment.appraiser.name = Kt(Y);
-    const m = le(Y, "LICENSE_DETAIL");
-    m && (s.assignment.appraiser.licenseId = Z(m, "LicenseIdentifier"), s.assignment.appraiser.state = Z(m, "LicenseIssuingAuthorityStateCode")), s.assignment.appraiser.licenseType = Z(le(Y, "APPRAISER_LICENSE"), "AppraiserLicenseType"), s.assignment.appraiser.companyName = Z(le(Y, "APPRAISER_DETAIL"), "AppraiserCompanyName");
+    const m = re(Y, "LICENSE_DETAIL");
+    m && (s.assignment.appraiser.licenseId = Z(m, "LicenseIdentifier"), s.assignment.appraiser.state = Z(m, "LicenseIssuingAuthorityStateCode")), s.assignment.appraiser.licenseType = Z(re(Y, "APPRAISER_LICENSE"), "AppraiserLicenseType"), s.assignment.appraiser.companyName = Z(re(Y, "APPRAISER_DETAIL"), "AppraiserCompanyName");
   }
   for (const m of ["Borrower", "CoBorrower"]) {
-    const x = Kt($t(T, m));
+    const x = Kt($t(f, m));
     x && s.assignment.borrowerNames.push(x);
   }
-  const ne = Se(w(A, "PROPERTIES"), "PROPERTY"), N = ne.find((m) => F(m, "ValuationUseType") === "SubjectProperty") || ne[0] || null, Ae = ne.filter((m) => F(m, "ValuationUseType") === "SalesComparable");
-  if (!N)
+  const ne = Se(w(A, "PROPERTIES"), "PROPERTY"), g = ne.find((m) => F(m, "ValuationUseType") === "SubjectProperty") || ne[0] || null, Ae = ne.filter((m) => F(m, "ValuationUseType") === "SalesComparable");
+  if (!g)
     p.missing.push({ targetPath: "PROPERTIES/PROPERTY[SubjectProperty]", severity: "error" });
   else {
-    if (r.add(N), s.subject.address.street = E(N, "ADDRESS/AddressLineText", r), s.subject.address.unit = E(N, "ADDRESS/AddressAdditionalLineText", r), s.subject.address.city = E(N, "ADDRESS/CityName", r), s.subject.address.state = E(N, "ADDRESS/StateCode", r), s.subject.address.zip = E(N, "ADDRESS/PostalCode", r), s.subject.address.county = E(N, "ADDRESS/CountyName", r), s.subject.legalDescription = E(N, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", r), s.subject.parcelId = E(N, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier", r) || E(N, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier", r), s.subject.propertyType = E(N, "PROPERTY_DETAIL/PropertyType", r), s.subject.unitCount = _(E(N, "PROPERTY_DETAIL/PropertyUnitCount", r)) ?? _(E(N, "PROPERTY_DETAIL/DwellingCount", r)) ?? _(E(N, "PROPERTY_DETAIL/LivingUnitExcludingADUCount", r)), s.subject.unitCount === null) {
-      const D = le(N, "PROPERTY_UNITS"), $ = D ? Se(D, "PROPERTY_UNIT") : [];
+    if (r.add(g), s.subject.address.street = E(g, "ADDRESS/AddressLineText", r), s.subject.address.unit = E(g, "ADDRESS/AddressAdditionalLineText", r), s.subject.address.city = E(g, "ADDRESS/CityName", r), s.subject.address.state = E(g, "ADDRESS/StateCode", r), s.subject.address.zip = E(g, "ADDRESS/PostalCode", r), s.subject.address.county = E(g, "ADDRESS/CountyName", r), s.subject.legalDescription = E(g, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", r), s.subject.parcelId = E(g, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier", r) || E(g, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier", r), s.subject.propertyType = E(g, "PROPERTY_DETAIL/PropertyType", r), s.subject.unitCount = _(E(g, "PROPERTY_DETAIL/PropertyUnitCount", r)) ?? _(E(g, "PROPERTY_DETAIL/DwellingCount", r)) ?? _(E(g, "PROPERTY_DETAIL/LivingUnitExcludingADUCount", r)), s.subject.unitCount === null) {
+      const D = re(g, "PROPERTY_UNITS"), $ = D ? Se(D, "PROPERTY_UNIT") : [];
       $.length > 1 && (s.subject.unitCount = $.length);
     }
-    const m = w(N, "PROJECT");
+    const m = w(g, "PROJECT");
     m && (s.subject.propertyType || (s.subject.propertyType = "Condo"), s.subject.condo.projectName = E(m, "PROJECT_DETAIL/ProjectName", r), s.subject.condo.unitsInProject = _(E(m, "PROJECT_DETAIL/ProjectDwellingUnitCount", r)), s.subject.condo.hoaDues = _(E(m, "PROJECT_DETAIL/HomeownersAssociationDuesAmount", r)), s.subject.condo.hoaPeriod = E(m, "PROJECT_DETAIL/HomeownersAssociationDuesPeriodType", r), s.subject.condo.projectPhase = E(m, "PROJECT_DETAIL/ProjectPhaseIdentifier", r));
-    const x = w(N, "SITE");
+    const x = w(g, "SITE");
     s.site.areaSqFt = Dn(
       x,
       ["SITE_SIZE_LAYOUT/LotSizeAreaMeasure", "SITE_SIZE_LAYOUT/LotSizeAreaNumber"],
@@ -2193,33 +2194,33 @@ function Wr(e, t = {}) {
       ["SITE_SIZE_LAYOUT/SiteAreaDescription", "SITE_SIZE_LAYOUT/SiteAreaDescriptionType"],
       r
     ), s.site.zoningCode = E(x, "SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", r), s.site.zoningCompliance = E(x, "SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", r);
-    const y = w(N, "NEIGHBORHOOD");
+    const y = w(g, "NEIGHBORHOOD");
     s.neighborhood.name = E(y, "NEIGHBORHOOD_DETAIL/NeighborhoodName", r), s.neighborhood.locationType = E(y, "NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", r) || E(y, "NEIGHBORHOOD_DETAIL/NeighborhoodLocationType", r), s.neighborhood.builtUp = E(y, "NEIGHBORHOOD_DETAIL/BuiltUpRangeType", r), s.neighborhood.propertyValuesTrend = E(y, "NEIGHBORHOOD_DETAIL/PropertyValueTrendType", r);
-    const se = w(N, "MARKET");
-    if (se) {
-      const D = w(se, "MARKET_DETAIL");
+    const ie = w(g, "MARKET");
+    if (ie) {
+      const D = w(ie, "MARKET_DETAIL");
       s.neighborhood.marketTrend.months = _(
         E(D, "MarketInventoryLookbackMonthsCount", r)
       );
-      const $ = Se(w(se, "MARKET_INVENTORIES"), "MARKET_INVENTORY");
-      let ie = null, ee = null;
+      const $ = Se(w(ie, "MARKET_INVENTORIES"), "MARKET_INVENTORY");
+      let ue = null, ee = null;
       for (const oe of $) {
         const de = Z(oe, "MarketInventoryType");
-        de === "ActiveListings" ? (ie = _(E(oe, "MarketInventoryCount", r)), s.neighborhood.marketTrend.daysOnMarket = _(
+        de === "ActiveListings" ? (ue = _(E(oe, "MarketInventoryCount", r)), s.neighborhood.marketTrend.daysOnMarket = _(
           E(oe, "MarketInventoryMedianDaysOnMarketCount", r)
         ), E(oe, "MarketInventoryType", r)) : de === "TotalSales" && (ee = _(E(oe, "MarketInventoryCount", r)), s.neighborhood.marketTrend.medianSalePrice = _(
           E(oe, "MarketInventoryMedianPriceAmount", r)
         ), E(oe, "MarketInventoryType", r));
       }
-      s.neighborhood.marketTrend.activeListings = ie, s.neighborhood.marketTrend.totalSales = ee, ie !== null && ee !== null && ee > 0 && s.neighborhood.marketTrend.months > 0 && (s.neighborhood.marketTrend.supplyMonths = Math.round(ie / (ee / s.neighborhood.marketTrend.months) * 10) / 10);
+      s.neighborhood.marketTrend.activeListings = ue, s.neighborhood.marketTrend.totalSales = ee, ue !== null && ee !== null && ee > 0 && s.neighborhood.marketTrend.months > 0 && (s.neighborhood.marketTrend.supplyMonths = Math.round(ue / (ee / s.neighborhood.marketTrend.months) * 10) / 10);
     }
-    s.improvements.overallQuality = E(N, "PROPERTY_DETAIL/OverallQualityRatingCode", r), s.improvements.overallCondition = E(N, "PROPERTY_DETAIL/OverallConditionRatingCode", r);
-    const ge = w(N, "IMPROVEMENTS");
-    let Ce = ge ? Se(ge, "IMPROVEMENT") : [];
-    Ce.length || (Ce = Se(N, "IMPROVEMENT"));
-    const _e = _(E(N, "PROPERTY_DETAIL/GrossLivingAreaSquareFeetNumber", r)), ye = _(E(N, "PROPERTY_DETAIL/PropertyStructureBuiltYear", r));
+    s.improvements.overallQuality = E(g, "PROPERTY_DETAIL/OverallQualityRatingCode", r), s.improvements.overallCondition = E(g, "PROPERTY_DETAIL/OverallConditionRatingCode", r);
+    const Ne = w(g, "IMPROVEMENTS");
+    let Ce = Ne ? Se(Ne, "IMPROVEMENT") : [];
+    Ce.length || (Ce = Se(g, "IMPROVEMENT"));
+    const _e = _(E(g, "PROPERTY_DETAIL/GrossLivingAreaSquareFeetNumber", r)), ye = _(E(g, "PROPERTY_DETAIL/PropertyStructureBuiltYear", r));
     for (const D of Ce) {
-      const $ = w(D, "PROPERTY_UNITS") ? D : N, ie = Qt(
+      const $ = w(D, "PROPERTY_UNITS") ? D : g, ue = Qt(
         E($, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/AccessoryDwellingUnitIndicator", r)
       ) === !0, ee = E(D, "IMPROVEMENT_DETAIL/ImprovementType", r), oe = _(
         E($, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount", r)
@@ -2240,12 +2241,12 @@ function Wr(e, t = {}) {
         )
       );
       if (we === null) {
-        const me = w(w($, "PROPERTY_UNITS"), "PROPERTY_UNIT"), Ne = me ? ze(me, (De) => De.name === "ROOM") : [];
-        Ne.length && (we = Ne.length);
+        const me = w(w($, "PROPERTY_UNITS"), "PROPERTY_UNIT"), ge = me ? ze(me, (De) => De.name === "ROOM") : [];
+        ge.length && (we = ge.length);
       }
       const Fe = s.improvements.structures.length === 0;
       if (s.improvements.structures.push({
-        structureType: ie ? "ADU" : ee === "Dwelling" ? "PrimaryDwelling" : ee || "PrimaryDwelling",
+        structureType: ue ? "ADU" : ee === "Dwelling" ? "PrimaryDwelling" : ee || "PrimaryDwelling",
         yearBuilt: _(E(D, "IMPROVEMENT_DETAIL/PropertyStructureBuiltYear", r)) ?? (Fe ? ye : null),
         glaSqFt: _(
           E($, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", r)
@@ -2293,19 +2294,19 @@ function Wr(e, t = {}) {
           "MANUFACTURED_HOME_DETAIL/ManufacturedHomeFoundationType",
           r
         ));
-        for (const Ne of Se(w($, "PROPERTY_UNITS"), "PROPERTY_UNIT")) {
+        for (const ge of Se(w($, "PROPERTY_UNITS"), "PROPERTY_UNIT")) {
           const De = _(
             Ue(
-              Ne,
+              ge,
               ["PROPERTY_UNIT_DETAIL/MonthlyRentAmount", "PROPERTY_UNIT_DETAIL/PropertyDwellingUnitEligibleRentAmount"],
               r
             )
-          ), je = E(Ne, "PROPERTY_UNIT_DETAIL/LeaseTerm", r), Ve = E(Ne, "PROPERTY_UNIT_DETAIL/UnitIdentifier", r);
+          ), je = E(ge, "PROPERTY_UNIT_DETAIL/LeaseTerm", r), Ve = E(ge, "PROPERTY_UNIT_DETAIL/UnitIdentifier", r);
           (De !== null || je || Ve) && s.subject.rentSchedule.push({ unit: Ve, monthlyRent: De, leaseTerm: je });
         }
       }
     }
-    const Le = w(N, "MANUFACTURED_HOME");
+    const Le = w(g, "MANUFACTURED_HOME");
     Le && !s.subject.manufactured.hudTag && (s.subject.propertyType || (s.subject.propertyType = "ManufacturedHome"), s.subject.manufactured.hudTag = Ue(
       Le,
       [
@@ -2329,7 +2330,7 @@ function Wr(e, t = {}) {
       ],
       r
     ));
-    const Ye = ze(N, (D) => D.name === "DEFECT");
+    const Ye = ze(g, (D) => D.name === "DEFECT");
     if (Ye.length) {
       let D = s.improvements.structures[0];
       D || (D = {
@@ -2344,16 +2345,16 @@ function Wr(e, t = {}) {
         defects: []
       }, s.improvements.structures.push(D)), Array.isArray(D.defects) || (D.defects = []);
       for (const $ of Ye) {
-        const ie = Qt(E($, "DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator", r)), ee = E($, "DEFECT_DETAIL/DefectComponentLabelType", r), oe = E($, "DEFECT_DETAIL/DefectItemDescription", r), de = _(E($, "DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount", r));
-        !ee && !oe && ie === null && de === null || D.defects.push({
+        const ue = Qt(E($, "DEFECT_DETAIL/DefectItemAffectsSoundnessStructuralIntegrityIndicator", r)), ee = E($, "DEFECT_DETAIL/DefectComponentLabelType", r), oe = E($, "DEFECT_DETAIL/DefectItemDescription", r), de = _(E($, "DEFECT_DETAIL/DefectItemEstimatedCostToRepairAmount", r));
+        !ee && !oe && ue === null && de === null || D.defects.push({
           component: ee,
-          severity: ie === !0 ? "Structural" : "Cosmetic",
+          severity: ue === !0 ? "Structural" : "Cosmetic",
           description: oe,
           costToRepair: de
         });
       }
     }
-    const $e = ze(N, (D) => D.name === "REPAIR_ITEM");
+    const $e = ze(g, (D) => D.name === "REPAIR_ITEM");
     if ($e.length) {
       let D = s.improvements.structures[0];
       D || (D = {
@@ -2368,26 +2369,26 @@ function Wr(e, t = {}) {
         defects: []
       }, s.improvements.structures.push(D)), Array.isArray(D.defects) || (D.defects = []);
       for (const $ of $e) {
-        const ie = E($, "RepairItemDescription", r), ee = _(E($, "RepairItemCostAmount", r));
-        !ie && ee === null || D.defects.push({ component: "", severity: "Cosmetic", description: ie, costToRepair: ee });
+        const ue = E($, "RepairItemDescription", r), ee = _(E($, "RepairItemCostAmount", r));
+        !ue && ee === null || D.defects.push({ component: "", severity: "Cosmetic", description: ue, costToRepair: ee });
       }
     }
     s.assignment.contract.salePrice = _(
-      E(N, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractAmount", r)
+      E(g, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractAmount", r)
     ), s.assignment.contract.contractDate = E(
-      N,
+      g,
       "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/SalesContractDate",
       r
     ), s.assignment.contract.isArmLength = Qt(
-      E(N, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/ArmsLengthIndicator", r)
+      E(g, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/ArmsLengthIndicator", r)
     ), s.assignment.contract.concessionAmount = _(
-      E(N, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/TotalSalesConcessionAmount", r)
+      E(g, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL/TotalSalesConcessionAmount", r)
     );
   }
-  const fe = /* @__PURE__ */ new Map();
+  const Te = /* @__PURE__ */ new Map();
   Ae.forEach((m, x) => {
     r.add(m);
-    const y = le(m, "PROPERTY_UNIT"), se = y ? _(E(y, "PROPERTY_UNIT_DETAIL/FullBathroomCount", r)) : null, ge = y ? _(E(y, "PROPERTY_UNIT_DETAIL/HalfBathroomCount", r)) : null, Ce = y ? bn(E(y, "PROPERTY_UNIT_DETAIL/BathroomNumber", r)) : null, _e = io({
+    const y = re(m, "PROPERTY_UNIT"), ie = y ? _(E(y, "PROPERTY_UNIT_DETAIL/FullBathroomCount", r)) : null, Ne = y ? _(E(y, "PROPERTY_UNIT_DETAIL/HalfBathroomCount", r)) : null, Ce = y ? bn(E(y, "PROPERTY_UNIT_DETAIL/BathroomNumber", r)) : null, _e = io({
       index: _(E(m, "COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber", r)) ?? _(E(m, "COMPARABLE/COMPARABLE_DETAIL/ComparableIdentifier", r)) ?? x + 1,
       address: {
         street: E(m, "ADDRESS/AddressLineText", r),
@@ -2402,7 +2403,7 @@ function Wr(e, t = {}) {
       saleType: E(m, "SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionType", r),
       glaSqFt: (y ? _(E(y, "PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", r)) : null) ?? _(E(m, "PROPERTY_DETAIL/GrossLivingAreaSquareFeetNumber", r)),
       bedrooms: y ? _(E(y, "PROPERTY_UNIT_DETAIL/BedroomCount", r)) : null,
-      bathrooms: se === null && ge === null ? Ce : (se || 0) + (ge || 0) * 0.5,
+      bathrooms: ie === null && Ne === null ? Ce : (ie || 0) + (Ne || 0) * 0.5,
       yearBuilt: _(
         E(m, "IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear", r)
       ) ?? _(E(m, "PROPERTY_DETAIL/PropertyStructureBuiltYear", r)),
@@ -2444,9 +2445,9 @@ function Wr(e, t = {}) {
     });
     s.salesComparison.comparables.push(_e);
     const ye = F(m, "xlink:label");
-    ye && fe.set(ye, _e);
+    ye && Te.set(ye, _e);
   });
-  const R = /* @__PURE__ */ new Map(), J = le(c, "DATA_SOURCES");
+  const R = /* @__PURE__ */ new Map(), J = re(c, "DATA_SOURCES");
   if (J)
     for (const m of Se(J, "DATA_SOURCE")) {
       const x = F(m, "xlink:label");
@@ -2455,13 +2456,13 @@ function Wr(e, t = {}) {
         type: Z(m, "DataSourceType")
       });
     }
-  const a = le(c, "RELATIONSHIPS");
+  const a = re(c, "RELATIONSHIPS");
   if (a)
     for (const m of Se(a, "RELATIONSHIP")) {
       if (!(F(m, "xlink:arcrole") || "").endsWith("DATA_SOURCE_IsDataSourceFor_PROPERTY")) continue;
-      const y = R.get(F(m, "xlink:from")), se = fe.get(F(m, "xlink:to"));
-      if (!y || !se || !y.type) continue;
-      y.type === "ExteriorInspection" || y.type === "PhysicalMeasurement" ? se.verificationSource || (se.verificationSource = y.type) : se.dataSource || (se.dataSource = y.type), r.add(y.node), r.add(m);
+      const y = R.get(F(m, "xlink:from")), ie = Te.get(F(m, "xlink:to"));
+      if (!y || !ie || !y.type) continue;
+      y.type === "ExteriorInspection" || y.type === "PhysicalMeasurement" ? ie.verificationSource || (ie.verificationSource = y.type) : ie.dataSource || (ie.dataSource = y.type), r.add(y.node), r.add(m);
     }
   if (a)
     for (const m of Se(a, "RELATIONSHIP")) {
@@ -2500,7 +2501,8 @@ function Wr(e, t = {}) {
       Re,
       [
         "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount",
-        "VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/OpinionOfValueAmount"
+        "VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/OpinionOfValueAmount",
+        "VALUATION_RECONCILIATION_DETAIL/OpinionOfValueAmount"
       ],
       r
     )
@@ -2531,7 +2533,7 @@ function Wr(e, t = {}) {
 }
 const Zr = "http://www.mismo.org/residential/2009/schemas", Qr = "http://www.w3.org/1999/xlink", Kr = "http://www.datamodelextension.org", Jr = "3.6.0366";
 function es() {
-  return re("MESSAGE", {
+  return se("MESSAGE", {
     "xmlns:xlink": Qr,
     xmlns: Zr,
     "xmlns:gse": Kr,
@@ -2546,7 +2548,7 @@ function L(e, t) {
     if (!u) return o;
     const c = u[2] === void 0 ? 0 : Number(u[2]), p = o.children.filter((s) => s.name === u[1]);
     for (; p.length <= c; ) {
-      const s = re(u[1]);
+      const s = se(u[1]);
       o.children.push(s), p.push(s);
     }
     o = p[c];
@@ -2554,7 +2556,7 @@ function L(e, t) {
   return o;
 }
 function G(e, t, n) {
-  n == null || n === "" || f(e, t, String(n));
+  n == null || n === "" || T(e, t, String(n));
 }
 function ts(e, t, n) {
   const o = L(e, t);
@@ -2563,40 +2565,40 @@ function ts(e, t, n) {
   return o;
 }
 function ns(e, t = {}) {
-  var Re, m, x, y, se, ge, Ce, _e, ye, Le, Ye, $e, D, $, ie, ee, oe, de, He, We, we, Fe, me, Ne, De, je, Ve, tt, nt, ot, rt, st, it, ut, lt, ct, pt, ft, Tt, at, Et, At, dt, mt, ht, It, St, Rt, gt, Nt, Ot, Pt, Ct, _t, yt, Lt, Mt, Ut, Dt, bt, wt;
+  var Re, m, x, y, ie, Ne, Ce, _e, ye, Le, Ye, $e, D, $, ue, ee, oe, de, He, We, we, Fe, me, ge, De, je, Ve, tt, nt, ot, rt, st, it, ut, lt, ct, pt, Tt, ft, at, Et, At, dt, mt, ht, It, St, Rt, Nt, gt, Ot, Pt, Ct, _t, yt, Lt, Mt, Ut, Dt, bt, wt;
   const n = et("compose", t), o = Wt({ sourceFormat: ((Re = e == null ? void 0 : e.metadata) == null ? void 0 : Re.sourceFormat) || "3.6", targetFormat: "3.6" });
   o.formType = t.formType || ((m = e == null ? void 0 : e.metadata) == null ? void 0 : m.formType) || "URAR";
   const i = es(), u = L(i, Un), c = ts(u, "PROPERTIES/PROPERTY", { ValuationUseType: "SubjectProperty" });
-  if (f(c, "ADDRESS/AddressLineText", (y = (x = e == null ? void 0 : e.subject) == null ? void 0 : x.address) == null ? void 0 : y.street), f(c, "ADDRESS/AddressAdditionalLineText", (ge = (se = e == null ? void 0 : e.subject) == null ? void 0 : se.address) == null ? void 0 : ge.unit), f(c, "ADDRESS/CityName", (_e = (Ce = e == null ? void 0 : e.subject) == null ? void 0 : Ce.address) == null ? void 0 : _e.city), f(c, "ADDRESS/StateCode", (Le = (ye = e == null ? void 0 : e.subject) == null ? void 0 : ye.address) == null ? void 0 : Le.state), f(c, "ADDRESS/PostalCode", ($e = (Ye = e == null ? void 0 : e.subject) == null ? void 0 : Ye.address) == null ? void 0 : $e.zip), f(c, "ADDRESS/CountyName", ($ = (D = e == null ? void 0 : e.subject) == null ? void 0 : D.address) == null ? void 0 : $.county), f(c, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", (ie = e == null ? void 0 : e.subject) == null ? void 0 : ie.legalDescription), (ee = e == null ? void 0 : e.subject) != null && ee.parcelId) {
+  if (T(c, "ADDRESS/AddressLineText", (y = (x = e == null ? void 0 : e.subject) == null ? void 0 : x.address) == null ? void 0 : y.street), T(c, "ADDRESS/AddressAdditionalLineText", (Ne = (ie = e == null ? void 0 : e.subject) == null ? void 0 : ie.address) == null ? void 0 : Ne.unit), T(c, "ADDRESS/CityName", (_e = (Ce = e == null ? void 0 : e.subject) == null ? void 0 : Ce.address) == null ? void 0 : _e.city), T(c, "ADDRESS/StateCode", (Le = (ye = e == null ? void 0 : e.subject) == null ? void 0 : ye.address) == null ? void 0 : Le.state), T(c, "ADDRESS/PostalCode", ($e = (Ye = e == null ? void 0 : e.subject) == null ? void 0 : Ye.address) == null ? void 0 : $e.zip), T(c, "ADDRESS/CountyName", ($ = (D = e == null ? void 0 : e.subject) == null ? void 0 : D.address) == null ? void 0 : $.county), T(c, "PARCEL_SUMMARY/PARCEL_SUMMARY_DETAIL/ParcelsLegalDescription", (ue = e == null ? void 0 : e.subject) == null ? void 0 : ue.legalDescription), (ee = e == null ? void 0 : e.subject) != null && ee.parcelId) {
     const l = L(c, "PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION");
-    l.attrs.ParcelIdentificationType = "AssessorUnformattedIdentifier", f(l, "ParcelIdentifier", e.subject.parcelId);
+    l.attrs.ParcelIdentificationType = "AssessorUnformattedIdentifier", T(l, "ParcelIdentifier", e.subject.parcelId);
   }
-  f(c, "PROPERTY_DETAIL/PropertyType", (oe = e == null ? void 0 : e.subject) == null ? void 0 : oe.propertyType), G(c, "PROPERTY_DETAIL/PropertyUnitCount", (de = e == null ? void 0 : e.subject) == null ? void 0 : de.unitCount);
+  T(c, "PROPERTY_DETAIL/PropertyType", (oe = e == null ? void 0 : e.subject) == null ? void 0 : oe.propertyType), G(c, "PROPERTY_DETAIL/PropertyUnitCount", (de = e == null ? void 0 : e.subject) == null ? void 0 : de.unitCount);
   const p = ((He = e == null ? void 0 : e.subject) == null ? void 0 : He.condo) || {};
   if ([p.projectName, p.hoaDues, p.hoaPeriod, p.unitsInProject, p.projectPhase].some(
     (l) => l != null && l !== ""
   )) {
     const l = L(c, "PROJECT/PROJECT_DETAIL");
-    f(l, "ProjectName", p.projectName), G(l, "ProjectDwellingUnitCount", p.unitsInProject), G(l, "HomeownersAssociationDuesAmount", p.hoaDues), f(l, "HomeownersAssociationDuesPeriodType", p.hoaPeriod), f(l, "ProjectPhaseIdentifier", p.projectPhase);
+    T(l, "ProjectName", p.projectName), G(l, "ProjectDwellingUnitCount", p.unitsInProject), G(l, "HomeownersAssociationDuesAmount", p.hoaDues), T(l, "HomeownersAssociationDuesPeriodType", p.hoaPeriod), T(l, "ProjectPhaseIdentifier", p.projectPhase);
   }
-  G(c, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", (We = e == null ? void 0 : e.site) == null ? void 0 : We.areaSqFt), f(c, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", (we = e == null ? void 0 : e.site) == null ? void 0 : we.zoningCode), f(c, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", (Fe = e == null ? void 0 : e.site) == null ? void 0 : Fe.zoningCompliance), f(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/NeighborhoodName", (me = e == null ? void 0 : e.neighborhood) == null ? void 0 : me.name), f(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", (Ne = e == null ? void 0 : e.neighborhood) == null ? void 0 : Ne.locationType), f(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/BuiltUpRangeType", (De = e == null ? void 0 : e.neighborhood) == null ? void 0 : De.builtUp), f(
+  G(c, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", (We = e == null ? void 0 : e.site) == null ? void 0 : We.areaSqFt), T(c, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier", (we = e == null ? void 0 : e.site) == null ? void 0 : we.zoningCode), T(c, "SITE/SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType", (Fe = e == null ? void 0 : e.site) == null ? void 0 : Fe.zoningCompliance), T(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/NeighborhoodName", (me = e == null ? void 0 : e.neighborhood) == null ? void 0 : me.name), T(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyNeighborhoodLocationType", (ge = e == null ? void 0 : e.neighborhood) == null ? void 0 : ge.locationType), T(c, "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/BuiltUpRangeType", (De = e == null ? void 0 : e.neighborhood) == null ? void 0 : De.builtUp), T(
     c,
     "NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyValueTrendType",
     (je = e == null ? void 0 : e.neighborhood) == null ? void 0 : je.propertyValuesTrend
   );
   const r = ((Ve = e == null ? void 0 : e.neighborhood) == null ? void 0 : Ve.marketTrend) || {};
-  r.months !== null && r.months !== void 0 && G(c, "MARKET/MARKET_DETAIL/MarketInventoryLookbackMonthsCount", r.months), f(c, "PROPERTY_DETAIL/OverallQualityRatingCode", (tt = e == null ? void 0 : e.improvements) == null ? void 0 : tt.overallQuality), f(c, "PROPERTY_DETAIL/OverallConditionRatingCode", (nt = e == null ? void 0 : e.improvements) == null ? void 0 : nt.overallCondition);
+  r.months !== null && r.months !== void 0 && G(c, "MARKET/MARKET_DETAIL/MarketInventoryLookbackMonthsCount", r.months), T(c, "PROPERTY_DETAIL/OverallQualityRatingCode", (tt = e == null ? void 0 : e.improvements) == null ? void 0 : tt.overallQuality), T(c, "PROPERTY_DETAIL/OverallConditionRatingCode", (nt = e == null ? void 0 : e.improvements) == null ? void 0 : nt.overallCondition);
   const d = Array.isArray((ot = e == null ? void 0 : e.improvements) == null ? void 0 : ot.structures) ? e.improvements.structures : [];
   if (d.forEach((l, O) => {
     var Ie;
-    const I = L(c, `IMPROVEMENTS/IMPROVEMENT[${O}]`), b = L(I, "PROPERTY_UNITS/PROPERTY_UNIT"), k = L(b, "PROPERTY_UNIT_DETAIL"), ue = (l == null ? void 0 : l.structureType) === "ADU";
-    if (f(
+    const I = L(c, `IMPROVEMENTS/IMPROVEMENT[${O}]`), b = L(I, "PROPERTY_UNITS/PROPERTY_UNIT"), k = L(b, "PROPERTY_UNIT_DETAIL"), le = (l == null ? void 0 : l.structureType) === "ADU";
+    if (T(
       L(I, "IMPROVEMENT_DETAIL"),
       "ImprovementType",
-      ue || (l == null ? void 0 : l.structureType) === "PrimaryDwelling" ? "Dwelling" : l == null ? void 0 : l.structureType
-    ), f(L(I, "IMPROVEMENT_DETAIL"), "PropertyStructureBuiltYear", l == null ? void 0 : l.yearBuilt), G(b, "PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", l == null ? void 0 : l.glaSqFt), f(k, "AccessoryDwellingUnitIndicator", String(ue)), f(k, "BedroomCount", l == null ? void 0 : l.bedrooms), f(k, "RoomCount", l == null ? void 0 : l.totalRooms), f(k, "InteriorConditionRatingCode", l == null ? void 0 : l.conditionRating), f(k, "InteriorQualityRatingCode", l == null ? void 0 : l.qualityRating), (l == null ? void 0 : l.bathrooms) !== null && (l == null ? void 0 : l.bathrooms) !== void 0 && l.bathrooms !== "") {
+      le || (l == null ? void 0 : l.structureType) === "PrimaryDwelling" ? "Dwelling" : l == null ? void 0 : l.structureType
+    ), T(L(I, "IMPROVEMENT_DETAIL"), "PropertyStructureBuiltYear", l == null ? void 0 : l.yearBuilt), G(b, "PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure", l == null ? void 0 : l.glaSqFt), T(k, "AccessoryDwellingUnitIndicator", String(le)), T(k, "BedroomCount", l == null ? void 0 : l.bedrooms), T(k, "RoomCount", l == null ? void 0 : l.totalRooms), T(k, "InteriorConditionRatingCode", l == null ? void 0 : l.conditionRating), T(k, "InteriorQualityRatingCode", l == null ? void 0 : l.qualityRating), (l == null ? void 0 : l.bathrooms) !== null && (l == null ? void 0 : l.bathrooms) !== void 0 && l.bathrooms !== "") {
       const W = Math.floor(Number(l.bathrooms)), te = Number(l.bathrooms) - W >= 0.5 ? 1 : 0;
-      f(k, "FullBathroomCount", String(W)), te && f(k, "HalfBathroomCount", String(te));
+      T(k, "FullBathroomCount", String(W)), te && T(k, "HalfBathroomCount", String(te));
     }
     if (O === 0) {
       const W = ((Ie = e == null ? void 0 : e.subject) == null ? void 0 : Ie.manufactured) || {};
@@ -2607,7 +2609,7 @@ function ns(e, t = {}) {
         W.foundationType
       ].some((Q) => Q != null && Q !== "")) {
         const Q = L(I, "MANUFACTURED_HOME/MANUFACTURED_HOME_DETAIL");
-        f(Q, "ManufacturedHomeHUDTagIdentifier", W.hudTag), f(Q, "ManufacturedHomeSerialNumberIdentifier", W.serialNumber), f(Q, "ManufacturedHomeTitleIdentifier", W.titleNumber), f(Q, "ManufacturedHomeFoundationType", W.foundationType);
+        T(Q, "ManufacturedHomeHUDTagIdentifier", W.hudTag), T(Q, "ManufacturedHomeSerialNumberIdentifier", W.serialNumber), T(Q, "ManufacturedHomeTitleIdentifier", W.titleNumber), T(Q, "ManufacturedHomeFoundationType", W.foundationType);
       }
     }
   }), (Array.isArray((rt = e == null ? void 0 : e.subject) == null ? void 0 : rt.rentSchedule) ? e.subject.rentSchedule : []).forEach((l, O) => {
@@ -2615,19 +2617,19 @@ function ns(e, t = {}) {
       c,
       `IMPROVEMENTS/IMPROVEMENT[0]/PROPERTY_UNITS/PROPERTY_UNIT[${O}]/PROPERTY_UNIT_DETAIL`
     );
-    f(I, "UnitIdentifier", l == null ? void 0 : l.unit), G(I, "MonthlyRentAmount", l == null ? void 0 : l.monthlyRent), f(I, "LeaseTerm", l == null ? void 0 : l.leaseTerm);
+    T(I, "UnitIdentifier", l == null ? void 0 : l.unit), G(I, "MonthlyRentAmount", l == null ? void 0 : l.monthlyRent), T(I, "LeaseTerm", l == null ? void 0 : l.leaseTerm);
   }), (((st = d[0]) == null ? void 0 : st.defects) || []).forEach((l, O) => {
     const I = L(c, `PROPERTY_DEFECT/DEFECTS/DEFECT[${O}]`), b = L(I, "DEFECT_DETAIL");
-    f(b, "DefectComponentLabelType", l == null ? void 0 : l.component), f(b, "DefectItemDescription", l == null ? void 0 : l.description), f(b, "DefectItemAffectsSoundnessStructuralIntegrityIndicator", String((l == null ? void 0 : l.severity) === "Structural")), G(b, "DefectItemEstimatedCostToRepairAmount", l == null ? void 0 : l.costToRepair);
+    T(b, "DefectComponentLabelType", l == null ? void 0 : l.component), T(b, "DefectItemDescription", l == null ? void 0 : l.description), T(b, "DefectItemAffectsSoundnessStructuralIntegrityIndicator", String((l == null ? void 0 : l.severity) === "Structural")), G(b, "DefectItemEstimatedCostToRepairAmount", l == null ? void 0 : l.costToRepair);
   }), ((ut = (it = e == null ? void 0 : e.assignment) == null ? void 0 : it.contract) == null ? void 0 : ut.salePrice) !== null && ((ct = (lt = e == null ? void 0 : e.assignment) == null ? void 0 : lt.contract) == null ? void 0 : ct.salePrice) !== void 0) {
     const l = L(c, "SALES_CONTRACTS/SALES_CONTRACT/SALES_CONTRACT_DETAIL");
-    f(l, "SalesContractAmount", e.assignment.contract.salePrice), f(l, "SalesContractDate", e.assignment.contract.contractDate), e.assignment.contract.isArmLength !== null && e.assignment.contract.isArmLength !== void 0 && f(l, "ArmsLengthIndicator", String(e.assignment.contract.isArmLength)), e.assignment.contract.concessionAmount !== null && e.assignment.contract.concessionAmount !== void 0 && f(l, "TotalSalesConcessionAmount", e.assignment.contract.concessionAmount);
+    T(l, "SalesContractAmount", e.assignment.contract.salePrice), T(l, "SalesContractDate", e.assignment.contract.contractDate), e.assignment.contract.isArmLength !== null && e.assignment.contract.isArmLength !== void 0 && T(l, "ArmsLengthIndicator", String(e.assignment.contract.isArmLength)), e.assignment.contract.concessionAmount !== null && e.assignment.contract.concessionAmount !== void 0 && T(l, "TotalSalesConcessionAmount", e.assignment.contract.concessionAmount);
   }
   const B = Array.isArray((pt = e == null ? void 0 : e.salesComparison) == null ? void 0 : pt.comparables) ? e.salesComparison.comparables : [];
   B.forEach((l, O) => {
     var Ie, W, te, Q;
     const I = L(u, `PROPERTIES/PROPERTY[${O + 1}]`);
-    I.attrs.ValuationUseType = "SalesComparable", I.attrs["xlink:label"] = `PROPERTY_SALESCOMP${O + 1}`, f(I, "ADDRESS/AddressLineText", (Ie = l == null ? void 0 : l.address) == null ? void 0 : Ie.street), f(I, "ADDRESS/CityName", (W = l == null ? void 0 : l.address) == null ? void 0 : W.city), f(I, "ADDRESS/StateCode", (te = l == null ? void 0 : l.address) == null ? void 0 : te.state), f(I, "ADDRESS/PostalCode", (Q = l == null ? void 0 : l.address) == null ? void 0 : Q.zip);
+    I.attrs.ValuationUseType = "SalesComparable", I.attrs["xlink:label"] = `PROPERTY_SALESCOMP${O + 1}`, T(I, "ADDRESS/AddressLineText", (Ie = l == null ? void 0 : l.address) == null ? void 0 : Ie.street), T(I, "ADDRESS/CityName", (W = l == null ? void 0 : l.address) == null ? void 0 : W.city), T(I, "ADDRESS/StateCode", (te = l == null ? void 0 : l.address) == null ? void 0 : te.state), T(I, "ADDRESS/PostalCode", (Q = l == null ? void 0 : l.address) == null ? void 0 : Q.zip);
     const b = L(I, "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL");
     if (G(
       I,
@@ -2637,80 +2639,80 @@ function ns(e, t = {}) {
       I,
       "PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitFinishedBelowGradeAreaMeasure",
       l == null ? void 0 : l.basementFinishedSqFt
-    ), f(b, "InteriorConditionRatingCode", l == null ? void 0 : l.condition), f(b, "InteriorQualityRatingCode", l == null ? void 0 : l.quality), G(b, "BedroomCount", l == null ? void 0 : l.bedrooms), G(b, "GarageCarportCount", l == null ? void 0 : l.garageSpaces), (l == null ? void 0 : l.bathrooms) !== null && (l == null ? void 0 : l.bathrooms) !== void 0 && l.bathrooms !== "") {
+    ), T(b, "InteriorConditionRatingCode", l == null ? void 0 : l.condition), T(b, "InteriorQualityRatingCode", l == null ? void 0 : l.quality), G(b, "BedroomCount", l == null ? void 0 : l.bedrooms), G(b, "GarageCarportCount", l == null ? void 0 : l.garageSpaces), (l == null ? void 0 : l.bathrooms) !== null && (l == null ? void 0 : l.bathrooms) !== void 0 && l.bathrooms !== "") {
       const ke = Math.floor(Number(l.bathrooms)), xe = Number(l.bathrooms) - ke >= 0.5 ? 1 : 0;
-      f(b, "FullBathroomCount", String(ke)), xe && f(b, "HalfBathroomCount", String(xe));
+      T(b, "FullBathroomCount", String(ke)), xe && T(b, "HalfBathroomCount", String(xe));
     }
     G(
       I,
       "IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear",
       l == null ? void 0 : l.yearBuilt
-    ), G(I, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", l == null ? void 0 : l.lotSizeSqFt), f(I, "SITE/SITE_VIEWS/SITE_VIEW/ViewType", l == null ? void 0 : l.view);
+    ), G(I, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", l == null ? void 0 : l.lotSizeSqFt), T(I, "SITE/SITE_VIEWS/SITE_VIEW/ViewType", l == null ? void 0 : l.view);
     const k = L(I, "SALES_HISTORIES/SALES_HISTORY");
-    f(k, "OwnershipTransferTransactionType", l == null ? void 0 : l.saleType), G(k, "OwnershipTransferTransactionAmount", l == null ? void 0 : l.salePrice), f(k, "OwnershipTransferDate", l == null ? void 0 : l.saleDate);
-    const ue = L(I, "COMPARABLE/COMPARABLE_DETAIL");
-    f(ue, "PropertyOrdinalNumber", (l == null ? void 0 : l.index) ?? O + 1), G(ue, "SalePriceNetTotalAdjustmentAmount", l == null ? void 0 : l.netAdjustment), G(ue, "AdjustedSalesPriceAmount", l == null ? void 0 : l.adjustedSalePrice), G(ue, "ProximityToSubjectDistanceLinearMeasure", l == null ? void 0 : l.proximityMiles), f(ue, "ComparableWeightType", l == null ? void 0 : l.weight), f(ue, "PropertyLocationType", l == null ? void 0 : l.location);
+    T(k, "OwnershipTransferTransactionType", l == null ? void 0 : l.saleType), G(k, "OwnershipTransferTransactionAmount", l == null ? void 0 : l.salePrice), T(k, "OwnershipTransferDate", l == null ? void 0 : l.saleDate);
+    const le = L(I, "COMPARABLE/COMPARABLE_DETAIL");
+    T(le, "PropertyOrdinalNumber", (l == null ? void 0 : l.index) ?? O + 1), G(le, "SalePriceNetTotalAdjustmentAmount", l == null ? void 0 : l.netAdjustment), G(le, "AdjustedSalesPriceAmount", l == null ? void 0 : l.adjustedSalePrice), G(le, "ProximityToSubjectDistanceLinearMeasure", l == null ? void 0 : l.proximityMiles), T(le, "ComparableWeightType", l == null ? void 0 : l.weight), T(le, "PropertyLocationType", l == null ? void 0 : l.location);
   });
   const P = (l, O) => {
-    const I = re("PARTY");
-    I.children.push(re("ROLES", {}, "", [re("ROLE", {}, "", [re("ROLE_DETAIL", {}, "", [re("PartyRoleType", {}, l)])])])), O(I), L(i, "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/PARTIES").children.push(I);
+    const I = se("PARTY");
+    I.children.push(se("ROLES", {}, "", [se("ROLE", {}, "", [se("ROLE_DETAIL", {}, "", [se("PartyRoleType", {}, l)])])])), O(I), L(i, "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DEAL_SETS/DEAL_SET/DEALS/DEAL/SERVICES/SERVICE/PARTIES").children.push(I);
   };
-  (ft = e == null ? void 0 : e.assignment) != null && ft.lenderName && P("Lender", (l) => {
+  (Tt = e == null ? void 0 : e.assignment) != null && Tt.lenderName && P("Lender", (l) => {
     const O = L(l, "LEGAL_ENTITY/LEGAL_ENTITY_DETAIL");
-    if (f(O, "FullName", e.assignment.lenderName), e.assignment.lenderAddress) {
+    if (T(O, "FullName", e.assignment.lenderName), e.assignment.lenderAddress) {
       const I = L(l, "ADDRESSES/ADDRESS");
-      f(I, "AddressLineText", e.assignment.lenderAddress);
+      T(I, "AddressLineText", e.assignment.lenderAddress);
     }
-  }), (Tt = e == null ? void 0 : e.assignment) != null && Tt.amcName && P("ManagementCompany", (l) => {
-    f(L(l, "LEGAL_ENTITY/LEGAL_ENTITY_DETAIL"), "FullName", e.assignment.amcName);
+  }), (ft = e == null ? void 0 : e.assignment) != null && ft.amcName && P("ManagementCompany", (l) => {
+    T(L(l, "LEGAL_ENTITY/LEGAL_ENTITY_DETAIL"), "FullName", e.assignment.amcName);
   }), ((Et = (at = e == null ? void 0 : e.assignment) == null ? void 0 : at.appraiser) != null && Et.name || (dt = (At = e == null ? void 0 : e.assignment) == null ? void 0 : At.appraiser) != null && dt.licenseId) && P("Appraiser", (l) => {
-    var b, k, ue, Ie, W;
+    var b, k, le, Ie, W;
     const O = String(((b = e.assignment.appraiser) == null ? void 0 : b.name) || "").trim();
     if (O) {
       const te = O.split(/\s+/), Q = te.length > 1 ? te[0] : "", ke = te.length > 1 ? te.slice(1).join(" ") : O, xe = L(l, "INDIVIDUAL/NAME");
-      f(xe, "FirstName", Q), f(xe, "LastName", ke);
+      T(xe, "FirstName", Q), T(xe, "LastName", ke);
     }
     const I = L(l, "ROLES/ROLE/LICENSES/LICENSE/LICENSE_DETAIL");
-    if (f(I, "LicenseIdentifier", (k = e.assignment.appraiser) == null ? void 0 : k.licenseId), f(I, "LicenseIssuingAuthorityStateCode", (ue = e.assignment.appraiser) == null ? void 0 : ue.state), (Ie = e.assignment.appraiser) != null && Ie.licenseType) {
+    if (T(I, "LicenseIdentifier", (k = e.assignment.appraiser) == null ? void 0 : k.licenseId), T(I, "LicenseIssuingAuthorityStateCode", (le = e.assignment.appraiser) == null ? void 0 : le.state), (Ie = e.assignment.appraiser) != null && Ie.licenseType) {
       const te = L(l, "ROLES/ROLE/APPRAISER_LICENSE");
-      f(te, "AppraiserLicenseType", e.assignment.appraiser.licenseType);
+      T(te, "AppraiserLicenseType", e.assignment.appraiser.licenseType);
     }
-    (W = e.assignment.appraiser) != null && W.companyName && f(L(l, "ROLES/ROLE/APPRAISER/APPRAISER_DETAIL"), "AppraiserCompanyName", e.assignment.appraiser.companyName);
+    (W = e.assignment.appraiser) != null && W.companyName && T(L(l, "ROLES/ROLE/APPRAISER/APPRAISER_DETAIL"), "AppraiserCompanyName", e.assignment.appraiser.companyName);
   });
   for (const l of Array.isArray((mt = e == null ? void 0 : e.assignment) == null ? void 0 : mt.borrowerNames) ? e.assignment.borrowerNames : [])
     P("Borrower", (O) => {
-      f(L(O, "INDIVIDUAL/NAME"), "FullName", l);
+      T(L(O, "INDIVIDUAL/NAME"), "FullName", l);
     });
   const v = L(u, "VALUATION_REPORT");
-  if (f(L(v, "VALUATION_REPORT_DETAIL"), "AppraiserFileIdentifier", (ht = e == null ? void 0 : e.metadata) == null ? void 0 : ht.appraisalId), o.formType === "URAR") {
+  if (T(L(v, "VALUATION_REPORT_DETAIL"), "AppraiserFileIdentifier", (ht = e == null ? void 0 : e.metadata) == null ? void 0 : ht.appraisalId), o.formType === "URAR") {
     const l = L(v, "APPROACH_TO_VALUE/SALES_COMPARISON_APPROACH/SALES_COMPARISON_APPROACH_DETAIL");
-    f(l, "SalesComparisonCommentDescription", (It = e == null ? void 0 : e.salesComparison) == null ? void 0 : It.comments), G(l, "ValueIndicatedBySalesComparisonAmount", (St = e == null ? void 0 : e.reconciliation) == null ? void 0 : St.salesComparisonValue), ((Rt = e == null ? void 0 : e.reconciliation) == null ? void 0 : Rt.costApproachValue) !== null && ((gt = e == null ? void 0 : e.reconciliation) == null ? void 0 : gt.costApproachValue) !== void 0 && G(
+    T(l, "SalesComparisonCommentDescription", (It = e == null ? void 0 : e.salesComparison) == null ? void 0 : It.comments), G(l, "ValueIndicatedBySalesComparisonAmount", (St = e == null ? void 0 : e.reconciliation) == null ? void 0 : St.salesComparisonValue), ((Rt = e == null ? void 0 : e.reconciliation) == null ? void 0 : Rt.costApproachValue) !== null && ((Nt = e == null ? void 0 : e.reconciliation) == null ? void 0 : Nt.costApproachValue) !== void 0 && G(
       L(v, "APPROACH_TO_VALUE/COST_APPROACH/COST_APPROACH_DETAIL"),
       "ValueIndicatedByCostApproachAmount",
       e.reconciliation.costApproachValue
-    ), ((Nt = e == null ? void 0 : e.reconciliation) == null ? void 0 : Nt.incomeApproachValue) !== null && ((Ot = e == null ? void 0 : e.reconciliation) == null ? void 0 : Ot.incomeApproachValue) !== void 0 && G(
+    ), ((gt = e == null ? void 0 : e.reconciliation) == null ? void 0 : gt.incomeApproachValue) !== null && ((Ot = e == null ? void 0 : e.reconciliation) == null ? void 0 : Ot.incomeApproachValue) !== void 0 && G(
       L(v, "APPROACH_TO_VALUE/INCOME_APPROACH/INCOME_APPROACH_DETAIL"),
       "ValueIndicatedByIncomeApproachAmount",
       e.reconciliation.incomeApproachValue
     );
     const O = L(v, "VALUATION_RECONCILIATION"), I = L(O, "VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL");
-    G(I, "OpinionOfValueAmount", (Pt = e == null ? void 0 : e.reconciliation) == null ? void 0 : Pt.indicatedValue), f(I, "AppraisalReportEffectiveDate", (Ct = e == null ? void 0 : e.metadata) == null ? void 0 : Ct.effectiveDate), f(I, "PropertyAsIsConditionRatingCode", (_t = e == null ? void 0 : e.reconciliation) == null ? void 0 : _t.asIsCondition), f(O, "VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription", (yt = e == null ? void 0 : e.reconciliation) == null ? void 0 : yt.finalComments);
+    G(I, "OpinionOfValueAmount", (Pt = e == null ? void 0 : e.reconciliation) == null ? void 0 : Pt.indicatedValue), T(I, "AppraisalReportEffectiveDate", (Ct = e == null ? void 0 : e.metadata) == null ? void 0 : Ct.effectiveDate), T(I, "PropertyAsIsConditionRatingCode", (_t = e == null ? void 0 : e.reconciliation) == null ? void 0 : _t.asIsCondition), T(O, "VALUATION_RECONCILIATION_DETAIL/ValuationReconciliationSummaryCommentDescription", (yt = e == null ? void 0 : e.reconciliation) == null ? void 0 : yt.finalComments);
   }
   const M = Array.isArray(e == null ? void 0 : e.addenda) ? e.addenda : [];
   if (M.length) {
     const l = L(v, "VALUATION_COMMENTARIES");
     for (const O of M) {
-      const I = re("VALUATION_COMMENTARY");
-      l.children.push(I), f(I, "ValuationAnalysisCategoryType", (O == null ? void 0 : O.title) || "General Addendum"), f(I, "ValuationCommentText", O == null ? void 0 : O.text);
+      const I = se("VALUATION_COMMENTARY");
+      l.children.push(I), T(I, "ValuationAnalysisCategoryType", (O == null ? void 0 : O.title) || "General Addendum"), T(I, "ValuationCommentText", O == null ? void 0 : O.text);
     }
   }
-  f(
+  T(
     i,
     "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/SIGNATORIES/SIGNATORY/EXECUTION/EXECUTION_DETAIL/ExecutionDate",
     (Lt = e == null ? void 0 : e.metadata) == null ? void 0 : Lt.reportDate
   );
   const X = o.formType === "AppraisalUpdate" ? "ValuationUpdate" : o.formType === "CompletionReport" ? "ValuationCompletion" : "AppraisalReport";
-  f(
+  T(
     i,
     "DOCUMENT_SETS/DOCUMENT_SET/DOCUMENTS/DOCUMENT/DOCUMENT_CLASSIFICATION/DOCUMENT_CLASSES/DOCUMENT_CLASS/DocumentType",
     X
@@ -2725,25 +2727,25 @@ function ns(e, t = {}) {
     const l = o.formType === "CompletionReport", O = L(v, l ? "VALUATION_COMPLETION" : "VALUATION_UPDATE"), I = l ? L(O, "VALUATION_COMPLETION_DETAIL") : O, b = Y.find(
       (k) => l ? k.path === "APPRAISAL_UPDATE@AppraisalCompletionCertificateComment" : k.path === "APPRAISAL_UPDATE@AppraisalUpdateComment"
     );
-    b != null && b.value && (f(
+    b != null && b.value && (T(
       I,
       l ? "AppraisalCompletionCommentText" : "AppraisalUpdateCommentDescription",
       b.value
-    ), q.add(b.path)), (Mt = e == null ? void 0 : e.metadata) != null && Mt.effectiveDate && f(
+    ), q.add(b.path)), (Mt = e == null ? void 0 : e.metadata) != null && Mt.effectiveDate && T(
       I,
       l ? "AppraisalCompletionReportEffectiveDate" : "AppraisalUpdateReportEffectiveDate",
       e.metadata.effectiveDate
     );
   }
   let ne = 0;
-  const N = [];
+  const g = [];
   for (const l of Array.isArray(e == null ? void 0 : e.unmappedFields) ? e.unmappedFields : [])
     if (!(!l || !l.path)) {
       if (l.format && l.format !== "3.6" && !/^3\.[0-5]$/.test(l.format)) {
-        q.has(l.path) || N.push(l);
+        q.has(l.path) || g.push(l);
         continue;
       }
-      f(u, l.path, l.value) ? ne += 1 : tn(o, {
+      T(u, l.path, l.value) ? ne += 1 : tn(o, {
         sourcePath: l.path,
         reason: "Unmapped 3.6 field could not be rebuilt at its recorded path",
         value: l.value
@@ -2754,12 +2756,12 @@ function ns(e, t = {}) {
       Se(l, "MARKET_INVENTORY").map((I) => Z(I, "MarketInventoryType"))
     );
     if (r.activeListings !== null && r.activeListings !== void 0 && !O.has("ActiveListings")) {
-      const I = re("MARKET_INVENTORY");
-      l.children.push(I), f(I, "MarketInventoryType", "ActiveListings"), G(I, "MarketInventoryCount", r.activeListings), G(I, "MarketInventoryMedianDaysOnMarketCount", r.daysOnMarket);
+      const I = se("MARKET_INVENTORY");
+      l.children.push(I), T(I, "MarketInventoryType", "ActiveListings"), G(I, "MarketInventoryCount", r.activeListings), G(I, "MarketInventoryMedianDaysOnMarketCount", r.daysOnMarket);
     }
     if (r.totalSales !== null && r.totalSales !== void 0 && !O.has("TotalSales")) {
-      const I = re("MARKET_INVENTORY");
-      l.children.push(I), f(I, "MarketInventoryType", "TotalSales"), G(I, "MarketInventoryCount", r.totalSales), G(I, "MarketInventoryMedianPriceAmount", r.medianSalePrice);
+      const I = se("MARKET_INVENTORY");
+      l.children.push(I), T(I, "MarketInventoryType", "TotalSales"), G(I, "MarketInventoryCount", r.totalSales), G(I, "MarketInventoryMedianPriceAmount", r.medianSalePrice);
     }
   }
   const Ae = Un.replace(/\/VALUATION_ANALYSIS$/, "");
@@ -2767,12 +2769,12 @@ function ns(e, t = {}) {
     (l) => (l == null ? void 0 : l.dataSource) || (l == null ? void 0 : l.verificationSource)
   ).length > 0) {
     let l = w(u, "DATA_SOURCES");
-    l || (l = re("DATA_SOURCES"), u.children.unshift(l));
-    const O = L(i, `${Ae}/RELATIONSHIPS`), I = (b, k, ue, Ie) => {
-      if (!ue) return;
-      const W = `DATA_SOURCE_Comp${k + 1}_${Ie}`, te = re("DATA_SOURCE");
-      te.attrs["xlink:label"] = W, l.children.push(te), f(te, "DataSourceType", ue);
-      const Q = re("RELATIONSHIP");
+    l || (l = se("DATA_SOURCES"), u.children.unshift(l));
+    const O = L(i, `${Ae}/RELATIONSHIPS`), I = (b, k, le, Ie) => {
+      if (!le) return;
+      const W = `DATA_SOURCE_Comp${k + 1}_${Ie}`, te = se("DATA_SOURCE");
+      te.attrs["xlink:label"] = W, l.children.push(te), T(te, "DataSourceType", le);
+      const Q = se("RELATIONSHIP");
       Q.attrs["xlink:arcrole"] = "urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY", Q.attrs["xlink:from"] = W, Q.attrs["xlink:to"] = `PROPERTY_SALESCOMP${k + 1}`, O.children.push(Q);
     };
     B.forEach((b, k) => {
@@ -2783,23 +2785,23 @@ function ns(e, t = {}) {
   if (R.length > 0) {
     const l = L(i, `${Ae}/RELATIONSHIPS`);
     for (const O of R) {
-      const I = re("RELATIONSHIP");
+      const I = se("RELATIONSHIP");
       I.attrs["xlink:arcrole"] = O.arcrole, I.attrs["xlink:from"] = O.from, I.attrs["xlink:to"] = O.to, l.children.push(I);
     }
   }
-  if (N.length && t.spilloverToAddendum !== !1) {
-    const l = eo(N);
+  if (g.length && t.spilloverToAddendum !== !1) {
+    const l = eo(g);
     if (l) {
-      const O = L(v, "VALUATION_COMMENTARIES"), I = re("VALUATION_COMMENTARY");
-      O.children.push(I), f(I, "ValuationAnalysisCategoryType", "OtherSources"), f(I, "ValuationCommentText", l), Kn(o, {
-        sourcePaths: N.map((b) => b.path),
+      const O = L(v, "VALUATION_COMMENTARIES"), I = se("VALUATION_COMMENTARY");
+      O.children.push(I), T(I, "ValuationAnalysisCategoryType", "OtherSources"), T(I, "ValuationCommentText", l), Kn(o, {
+        sourcePaths: g.map((b) => b.path),
         targetPath: "VALUATION_REPORT/VALUATION_COMMENTARIES/VALUATION_COMMENTARY",
         strategy: "addendum",
-        note: `${N.length} source-format field(s) had no 3.6 data point and were appended as a commentary`
+        note: `${g.length} source-format field(s) had no 3.6 data point and were appended as a commentary`
       });
     }
-  } else if (N.length)
-    for (const l of N)
+  } else if (g.length)
+    for (const l of g)
       tn(o, {
         sourcePath: l.path,
         reason: "No 3.6 representation and spillover disabled",

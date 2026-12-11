@@ -111,6 +111,35 @@ test('a MISMO 3.4 response converts to UAD 2.6 Form 1004', () => {
   assert.equal(again.data.improvements.structures[0].glaSqFt, 1842);
 });
 
+test('a nested VALUATION_ANALYSES block does not replace the response base', () => {
+  const withAnalyses = XML.replace(
+    '<VALUATION_REPORT>',
+    '<VALUATION_REPORT><VALUATION_ANALYSES><VALUATION_ANALYSIS><PriorSaleCommentDescription>Prior sale in 2019.</PriorSaleCommentDescription></VALUATION_ANALYSIS></VALUATION_ANALYSES>'
+  );
+  const parsed = parseUad(withAnalyses, QUIET);
+  assert.equal(parsed.sourceFormat, '3.4');
+  assert.equal(parsed.data.subject.address.street, '123 Synthetic Way');
+  assert.equal(parsed.data.reconciliation.indicatedValue, 491000);
+  assert.ok(
+    parsed.data.unmappedFields.some((field) => field.path.endsWith('PriorSaleCommentDescription'))
+  );
+});
+
+test('3.3 reconciliation and effective-date paths fall back correctly', () => {
+  const detailOnly = XML.replace(/<VALUATION_RECONCILIATION_SUMMARIES>[\s\S]*?<\/VALUATION_RECONCILIATION_SUMMARIES>/, '')
+    .replace(
+      '<VALUATION_RECONCILIATION_DETAIL>',
+      '<VALUATION_RECONCILIATION_DETAIL><OpinionOfValueAmount>491000</OpinionOfValueAmount>'
+    )
+    .replace(
+      '<AppraiserFileIdentifier>SYN-34-0001</AppraiserFileIdentifier>',
+      '<AppraiserFileIdentifier>SYN-34-0001</AppraiserFileIdentifier><AppraisalReportEffectiveDate>2026-03-10</AppraisalReportEffectiveDate>'
+    );
+  const parsed = parseUad(detailOnly, QUIET);
+  assert.equal(parsed.data.reconciliation.indicatedValue, 491000);
+  assert.equal(parsed.data.metadata.effectiveDate, '2026-03-10');
+});
+
 test('a MISMO 3.x message without an appraisal response stays unsupported', () => {
   const loanApplication = XML.replace(/<VALUATION_RESPONSE>[\s\S]*<\/VALUATION_RESPONSE>/, '');
   assert.equal(detectUadFormat(loanApplication), 'custom');

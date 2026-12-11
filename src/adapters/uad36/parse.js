@@ -184,9 +184,14 @@ export function parseUad36(xml, options = {}) {
   const data = createUad36Record();
   const consumed = new Set();
   // MISMO 3.0-3.5 puts PROPERTIES and VALUATION_REPORT directly under
-  // VALUATION_RESPONSE. 3.6 adds a VALUATION_ANALYSES wrapper.
+  // VALUATION_RESPONSE. 3.6 adds a VALUATION_ANALYSES wrapper. 3.4 and 3.5
+  // also have a VALUATION_ANALYSES block under VALUATION_REPORT, so prefer
+  // the response as the base for older files.
   const response = findElement(root, 'VALUATION_RESPONSE');
-  const analysis = findElement(root, 'VALUATION_ANALYSIS') || response || root;
+  const analysis =
+    sourceFormat === '3.6'
+      ? findElement(root, 'VALUATION_ANALYSIS') || response || root
+      : response || findElement(root, 'VALUATION_ANALYSIS') || root;
   const deal = findElement(root, 'DEAL') || root;
 
   // ---- metadata -----------------------------------------------------------
@@ -227,7 +232,8 @@ export function parseUad36(xml, options = {}) {
     analysis,
     [
       'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/AppraisalReportEffectiveDate',
-      'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/AppraisalReportEffectiveDate'
+      'VALUATION_REPORT/VALUATION_RECONCILIATION/VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/AppraisalReportEffectiveDate',
+      'VALUATION_REPORT/VALUATION_REPORT_DETAIL/AppraisalReportEffectiveDate'
     ],
     consumed
   );
@@ -801,7 +807,8 @@ export function parseUad36(xml, options = {}) {
       reconciliation,
       [
         'VALUATION_RECONCILIATION_SUMMARY/VALUATION_RECONCILIATION_SUMMARY_DETAIL/OpinionOfValueAmount',
-        'VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/OpinionOfValueAmount'
+        'VALUATION_RECONCILIATION_SUMMARIES/VALUATION_RECONCILIATION_SUMMARY/OpinionOfValueAmount',
+        'VALUATION_RECONCILIATION_DETAIL/OpinionOfValueAmount'
       ],
       consumed
     )

@@ -104,8 +104,10 @@ detectUadFormat(xmlString); // '3.6' | '3.5'..'3.0' | '2.6' | 'custom' | 'unknow
 
 ### Older MISMO 3.0–3.5
 
-A MISMO 3.0–3.5 `MESSAGE` that contains an appraisal `VALUATION_RESPONSE` is
-detected as its exact version, for example `3.4`. It parses into the same
+A MISMO 3.3–3.5 `MESSAGE` that contains an appraisal `VALUATION_RESPONSE` is
+detected as its exact version, for example `3.4`. The 3.0–3.2 schemas do not
+define `VALUATION_RESPONSE`, so a valid appraisal packet starts at 3.3; a
+3.0–3.2 file that contains one is still accepted. It parses into the same
 `Uad36Record` and upgrades to UAD 3.6 by default. Fields that moved between 3.x
 and 3.6 are read with path fallbacks; anything still unmapped stays in
 `unmappedFields` and is restored on 3.6 output. A 3.x message without an

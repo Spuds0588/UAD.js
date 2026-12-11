@@ -21,9 +21,10 @@ Supported input:
 - UAD 3.6 `MESSAGE` files: URAR, appraisal update and completion reports.
 - UAD 2.6 `VALUATION_RESPONSE` files: Forms 1004, 1073, 1025, 1004C, 1004MC
   and 1004D update and completion reports.
-- MISMO 3.0–3.5 `MESSAGE` files with an appraisal `VALUATION_RESPONSE`. They
-  parse into the 3.6 model and upgrade to UAD 3.6. A 3.x message without an
-  appraisal response is unsupported.
+- MISMO 3.3–3.5 `MESSAGE` files with an appraisal `VALUATION_RESPONSE`. They
+  parse into the 3.6 model and upgrade to UAD 3.6. The 3.0–3.2 schemas do not
+  define `VALUATION_RESPONSE`. A 3.x message without an appraisal response is
+  unsupported.
 
 ## Install
 

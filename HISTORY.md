@@ -3,6 +3,22 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Local MISMO 3.x testbed
+
+Built a gitignored 3.x set under `fixtures/private/mismo3`. It holds 3.3 and 3.5
+appraisal files built from the official schemas, and four public 3.4 loan
+applications. A local runner checks parse, upgrade to 3.6, conversion to 2.6,
+and the refusal of the loan applications.
+
+The testbed found three gaps. The parser now prefers `VALUATION_RESPONSE` as the
+base for older files, because 3.4 and 3.5 also have `VALUATION_ANALYSES` under
+`VALUATION_REPORT`. It reads the 3.3 reconciliation value from
+`VALUATION_RECONCILIATION_DETAIL` and the 3.3 effective date from
+`VALUATION_REPORT_DETAIL`. It also records that the 3.0–3.2 schemas have no
+`VALUATION_RESPONSE`, so the valid appraisal range starts at 3.3.
+
+Local runner: 39 pass, 0 fail. Public tests: 58 pass, 0 fail.
+
 ## 2026-12-11 — Older MISMO 3.0–3.5 appraisal XML
 
 Added MISMO 3.0–3.5 appraisal responses as an input format. The detector reads
