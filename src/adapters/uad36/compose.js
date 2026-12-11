@@ -5,7 +5,7 @@
  * `unmappedFields` during parsing are put back by their recorded path, so a
  * 3.6 -> 3.6 round trip keeps every domain value.
  */
-import { buildXml, getChild, makeElement, rehydrateBase64, writePath } from '../../xml/codec.js';
+import { buildXml, childText, getChild, getChildren, makeElement, rehydrateBase64, writePath } from '../../xml/codec.js';
 import { addDropped, addCombined, addMissing, addNote, createReport, finalizeReport } from '../../model/report.js';
 import { createLogger } from '../../utils/logger.js';
 import { formatSpilloverText } from '../../utils/spillover.js';
@@ -113,6 +113,11 @@ export function composeUad36(data, options = {}) {
     'NEIGHBORHOOD/NEIGHBORHOOD_DETAIL/PropertyValueTrendType',
     data?.neighborhood?.propertyValuesTrend
   );
+
+  const marketTrend = data?.neighborhood?.marketTrend || {};
+  if (marketTrend.months !== null && marketTrend.months !== undefined) {
+    writeNumber(subject, 'MARKET/MARKET_DETAIL/MarketInventoryLookbackMonthsCount', marketTrend.months);
+  }
 
   writePath(subject, 'PROPERTY_DETAIL/OverallQualityRatingCode', data?.improvements?.overallQuality);
   writePath(subject, 'PROPERTY_DETAIL/OverallConditionRatingCode', data?.improvements?.overallCondition);
@@ -374,6 +379,33 @@ export function composeUad36(data, options = {}) {
     }
   }
   if (restored) addNote(report, `Restored ${restored} unmapped 3.6 field(s) at their original paths.`);
+
+  // Market inventories are appended after the restore so a restored
+  // PendingSales entry cannot overwrite the derived ActiveListings or
+  // TotalSales entry. The parser reads them by type, not by index.
+  if (
+    (marketTrend.activeListings !== null && marketTrend.activeListings !== undefined) ||
+    (marketTrend.totalSales !== null && marketTrend.totalSales !== undefined)
+  ) {
+    const inventories = ensure(subject, 'MARKET/MARKET_INVENTORIES');
+    const existingTypes = new Set(
+      getChildren(inventories, 'MARKET_INVENTORY').map((inventory) => childText(inventory, 'MarketInventoryType'))
+    );
+    if (marketTrend.activeListings !== null && marketTrend.activeListings !== undefined && !existingTypes.has('ActiveListings')) {
+      const active = makeElement('MARKET_INVENTORY');
+      inventories.children.push(active);
+      writePath(active, 'MarketInventoryType', 'ActiveListings');
+      writeNumber(active, 'MarketInventoryCount', marketTrend.activeListings);
+      writeNumber(active, 'MarketInventoryMedianDaysOnMarketCount', marketTrend.daysOnMarket);
+    }
+    if (marketTrend.totalSales !== null && marketTrend.totalSales !== undefined && !existingTypes.has('TotalSales')) {
+      const total = makeElement('MARKET_INVENTORY');
+      inventories.children.push(total);
+      writePath(total, 'MarketInventoryType', 'TotalSales');
+      writeNumber(total, 'MarketInventoryCount', marketTrend.totalSales);
+      writeNumber(total, 'MarketInventoryMedianPriceAmount', marketTrend.medianSalePrice);
+    }
+  }
 
   // Comparable data sources: write the DATA_SOURCE entries and the arcs after
   // the unmapped restore, so restored paths cannot overwrite them.

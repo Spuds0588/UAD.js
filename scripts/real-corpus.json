@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "gse-appendix-d",
+      "name": "GSE UAD 3.6 Appendix D sample packages",
+      "format": "3.6",
+      "license": "Public GSE sample files",
+      "urls": [
+        "https://sf.freddiemac.com/docs/zip/requirements/appendix-d-1-urar-sample-scenarios-and-xml-files.zip",
+        "https://sf.freddiemac.com/docs/zip/requirements/appendix-d-2-restricted-appraisal-update-report-sample-scenario-and-xml-file.zip",
+        "https://sf.freddiemac.com/docs/zip/requirements/appendix-d-3-completion-report-sample-scenarios-and-xml-files.zip"
+      ],
+      "archive": "zip",
+      "include": ["**/*.xml"],
+      "exercises": "URAR, condo, manufactured home, 2- to 4-unit, update and completion reports; the full UAD 3.6 data set.",
+      "expected": {
+        "pass": 12,
+        "unsupported": 3,
+        "reason": "The update and completion reports are outside the v1 URAR-only scope."
+      }
+    },
+    {
+      "id": "247apps-uad-mismo",
+      "name": "247apps/UADMismoXML public repository",
+      "format": "2.6 and MISMO 3.4",
+      "license": "GPL-3.0 repository; the files are public samples",
+      "urls": [
+        "https://raw.githubusercontent.com/247apps/UADMismoXML/main/src/Appraisal/Two-Four-units_v1.1.xml",
+        "https://raw.githubusercontent.com/247apps/UADMismoXML/main/src/Appraisal/Two-Four-units_v1.xml",
+        "https://raw.githubusercontent.com/247apps/UADMismoXML/main/src/Appraisal/xml_v3.4_2019.xml"
+      ],
+      "archive": "none",
+      "include": ["*.xml"],
+      "exercises": "UAD 2.6 2- to 4-unit URAR files and a MISMO 3.4 loan-application sample.",
+      "expected": {
+        "pass": 2,
+        "unsupported": 1,
+        "reason": "The MISMO 3.4 file is a pre-UAD format and is outside the 2.6/3.6 scope."
+      }
+    },
+    {
+      "id": "sfrep-uad36",
+      "name": "SFREP UAD 3.6 SF1 sample package",
+      "format": "3.6",
+      "license": "Public vendor sample",
+      "urls": ["https://downloads.sfrep.com/resources/UAD_3.6_SF1.zip"],
+      "archive": "zip",
+      "include": ["Report.xml"],
+      "exercises": "A vendor UAD 3.6 URAR with a DOCUMENT_SETS wrapper, nested IMPROVEMENTS, CAR_STORAGES, acre lot sizes, market inventories, and room lists.",
+      "expected": {
+        "pass": 1,
+        "unsupported": 0,
+        "reason": ""
+      }
+    },
+    {
+      "id": "mismo-va-1805",
+      "name": "MISMO VA Form 26-1805 sample",
+      "format": "MISMO 3.6 extension",
+      "license": "MISMO public release; see the _READ ME.txt in the archive",
+      "urls": [
+        "https://github.com/GitMISMO/work-products/releases/download/va-documents-to-data-va-form-26-1805/mismo-va-form-26-1805-schema-extension-sample-file-12-07-26-cr.zip"
+      ],
+      "archive": "zip",
+      "include": ["va_1805_sample.xml"],
+      "exercises": "A MISMO 3.6 VA appraisal request form. It parses and round-trips as a generic 3.6 document; it is not a UAD URAR.",
+      "expected": {
+        "pass": 1,
+        "unsupported": 0,
+        "reason": "Passes parse and round trip; out of scope for UAD URAR semantics."
+      }
+    }
+  ]
+}

@@ -63,6 +63,54 @@ function toBoolean(value) {
   return null;
 }
 
+/** Read the first non-empty value from a list of paths. */
+function readAny(base, paths, consumed) {
+  for (const path of paths) {
+    const value = read(base, path, consumed);
+    if (value !== '' && value !== null && value !== undefined) return value;
+  }
+  return '';
+}
+
+/** Read an area and convert it to square feet. */
+function readAreaSqFt(base, path, consumed) {
+  const { segments } = splitPath(path);
+  let current = base;
+  const chain = [];
+  for (const segment of segments) {
+    current = childAt(current, segment);
+    if (!current) return null;
+    chain.push(current);
+  }
+  for (const node of chain) consumed.add(node);
+  const value = toNumber(textOf(current));
+  if (value === null) return null;
+  const unit = attrOf(current, 'AreaUnitOfMeasureType') || '';
+  if (unit === 'Acres') return value * 43560;
+  if (unit === 'Hectares') return value * 107639.104;
+  if (unit === 'SquareMeters') return value * 10.7639;
+  return value;
+}
+
+/** Read garage or carport spaces from CAR_STORAGES, then the unit detail. */
+function readGarageSpaces(property, consumed) {
+  const storages = findElement(property, 'CAR_STORAGES');
+  let total = null;
+  if (storages) {
+    for (const storage of getChildren(storages, 'CAR_STORAGE')) {
+      const detail = getChild(storage, 'CAR_STORAGE_DETAIL');
+      const type = childText(detail, 'CarStorageType');
+      if (type !== 'Garage' && type !== 'Carport') continue;
+      const count = toNumber(read(storage, 'CAR_STORAGE_DETAIL/ParkingSpacesCount', consumed));
+      read(storage, 'CAR_STORAGE_DETAIL/CarStorageType', consumed);
+      if (count !== null) total = (total || 0) + count;
+    }
+  }
+  if (total !== null) return total;
+  const unit = findElement(property, 'PROPERTY_UNIT');
+  return unit ? toNumber(read(unit, 'PROPERTY_UNIT_DETAIL/GarageCarportCount', consumed)) : null;
+}
+
 function isMetadataAttribute(name) {
   return (
     name === 'xmlns' ||
@@ -214,7 +262,10 @@ export function parseUad36(xml, options = {}) {
       read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION/ParcelIdentifier', consumed) ||
       read(subject, 'PARCELS/PARCEL/PARCEL_IDENTIFICATIONS/PARCEL_IDENTIFICATION[1]/ParcelIdentifier', consumed);
     data.subject.propertyType = read(subject, 'PROPERTY_DETAIL/PropertyType', consumed);
-    data.subject.unitCount = toNumber(read(subject, 'PROPERTY_DETAIL/PropertyUnitCount', consumed));
+    data.subject.unitCount =
+      toNumber(read(subject, 'PROPERTY_DETAIL/PropertyUnitCount', consumed)) ??
+      toNumber(read(subject, 'PROPERTY_DETAIL/DwellingCount', consumed)) ??
+      toNumber(read(subject, 'PROPERTY_DETAIL/LivingUnitExcludingADUCount', consumed));
     // Some 3.6 files carry one PROPERTY_UNIT per dwelling instead of a total.
     if (data.subject.unitCount === null) {
       const unitsNode = findElement(subject, 'PROPERTY_UNITS');
@@ -234,7 +285,12 @@ export function parseUad36(xml, options = {}) {
     }
 
     const site = getChild(subject, 'SITE');
-    data.site.areaSqFt = toNumber(read(site, 'SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed));
+    data.site.areaSqFt = readAreaSqFt(site, 'SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed);
+    data.site.areaDescription = readAny(
+      site,
+      ['SITE_SIZE_LAYOUT/SiteAreaDescription', 'SITE_SIZE_LAYOUT/SiteAreaDescriptionType'],
+      consumed
+    );
     data.site.zoningCode = read(site, 'SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningClassificationIdentifier', consumed);
     data.site.zoningCompliance = read(site, 'SITE_ZONING/SITE_ZONING_DETAIL/SiteZoningComplianceType', consumed);
 
@@ -246,6 +302,44 @@ export function parseUad36(xml, options = {}) {
     data.neighborhood.builtUp = read(neighborhood, 'NEIGHBORHOOD_DETAIL/BuiltUpRangeType', consumed);
     data.neighborhood.propertyValuesTrend = read(neighborhood, 'NEIGHBORHOOD_DETAIL/PropertyValueTrendType', consumed);
 
+    const market = getChild(subject, 'MARKET');
+    if (market) {
+      const marketDetail = getChild(market, 'MARKET_DETAIL');
+      data.neighborhood.marketTrend.months = toNumber(
+        read(marketDetail, 'MarketInventoryLookbackMonthsCount', consumed)
+      );
+      const inventories = getChildren(getChild(market, 'MARKET_INVENTORIES'), 'MARKET_INVENTORY');
+      let activeListings = null;
+      let totalSales = null;
+      for (const inventory of inventories) {
+        const type = childText(inventory, 'MarketInventoryType');
+        if (type === 'ActiveListings') {
+          activeListings = toNumber(read(inventory, 'MarketInventoryCount', consumed));
+          data.neighborhood.marketTrend.daysOnMarket = toNumber(
+            read(inventory, 'MarketInventoryMedianDaysOnMarketCount', consumed)
+          );
+          read(inventory, 'MarketInventoryType', consumed);
+        } else if (type === 'TotalSales') {
+          totalSales = toNumber(read(inventory, 'MarketInventoryCount', consumed));
+          data.neighborhood.marketTrend.medianSalePrice = toNumber(
+            read(inventory, 'MarketInventoryMedianPriceAmount', consumed)
+          );
+          read(inventory, 'MarketInventoryType', consumed);
+        }
+      }
+      data.neighborhood.marketTrend.activeListings = activeListings;
+      data.neighborhood.marketTrend.totalSales = totalSales;
+      if (
+        activeListings !== null &&
+        totalSales !== null &&
+        totalSales > 0 &&
+        data.neighborhood.marketTrend.months > 0
+      ) {
+        data.neighborhood.marketTrend.supplyMonths =
+          Math.round((activeListings / (totalSales / data.neighborhood.marketTrend.months)) * 10) / 10;
+      }
+    }
+
     data.improvements.overallQuality = read(subject, 'PROPERTY_DETAIL/OverallQualityRatingCode', consumed);
     data.improvements.overallCondition = read(subject, 'PROPERTY_DETAIL/OverallConditionRatingCode', consumed);
 
@@ -254,6 +348,23 @@ export function parseUad36(xml, options = {}) {
       const rawType = read(improvement, 'IMPROVEMENT_DETAIL/ImprovementType', consumed);
       const fullBaths = toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed));
       const halfBaths = toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed));
+      const roomCount = toNumber(
+        readAny(
+          improvement,
+          [
+            'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/RoomCount',
+            'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/TotalRoomCount',
+            'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/PropertyTotalRoomCount'
+          ],
+          consumed
+        )
+      );
+      let totalRooms = roomCount;
+      if (totalRooms === null) {
+        const firstUnit = getChild(getChild(improvement, 'PROPERTY_UNITS'), 'PROPERTY_UNIT');
+        const rooms = firstUnit ? findAllWhere(firstUnit, (node) => node.name === 'ROOM') : [];
+        if (rooms.length) totalRooms = rooms.length;
+      }
 
       data.improvements.structures.push({
         structureType: isAdu ? 'ADU' : rawType === 'Dwelling' ? 'PrimaryDwelling' : rawType || 'PrimaryDwelling',
@@ -261,7 +372,7 @@ export function parseUad36(xml, options = {}) {
         glaSqFt: toNumber(
           read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
         ),
-        totalRooms: toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/RoomCount', consumed)),
+        totalRooms,
         bedrooms: toNumber(read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount', consumed)),
         bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
         conditionRating: read(improvement, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed),
@@ -340,12 +451,13 @@ export function parseUad36(xml, options = {}) {
   const comparableByLabel = new Map();
   comps.forEach((property, index) => {
     consumed.add(property);
-    const fullBaths = toNumber(
-      read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed)
-    );
-    const halfBaths = toNumber(
-      read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed)
-    );
+    const compUnit = findElement(property, 'PROPERTY_UNIT');
+    const fullBaths = compUnit
+      ? toNumber(read(compUnit, 'PROPERTY_UNIT_DETAIL/FullBathroomCount', consumed))
+      : null;
+    const halfBaths = compUnit
+      ? toNumber(read(compUnit, 'PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed))
+      : null;
     const comparable = createComparable({
       index:
         toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ?? index + 1,
@@ -360,25 +472,32 @@ export function parseUad36(xml, options = {}) {
       ),
       saleDate: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferDate', consumed),
       saleType: read(property, 'SALES_HISTORIES/SALES_HISTORY/OwnershipTransferTransactionType', consumed),
-      glaSqFt: toNumber(
-        read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed)
-      ),
-      bedrooms: toNumber(read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/BedroomCount', consumed)),
+      glaSqFt: compUnit
+        ? toNumber(read(compUnit, 'PROPERTY_UNIT_AREA/UnitStandardAboveGradeFinishedAreaMeasure', consumed))
+        : null,
+      bedrooms: compUnit ? toNumber(read(compUnit, 'PROPERTY_UNIT_DETAIL/BedroomCount', consumed)) : null,
       bathrooms: fullBaths === null && halfBaths === null ? null : (fullBaths || 0) + (halfBaths || 0) * 0.5,
       yearBuilt: toNumber(
         read(property, 'IMPROVEMENTS/IMPROVEMENT/IMPROVEMENT_DETAIL/PropertyStructureBuiltYear', consumed)
       ),
-      lotSizeSqFt: toNumber(read(property, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed)),
-      garageSpaces: toNumber(
-        read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/GarageCarportCount', consumed)
-      ),
-      basementFinishedSqFt: toNumber(
-        read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_AREA/UnitFinishedBelowGradeAreaMeasure', consumed)
-      ),
+      lotSizeSqFt: readAreaSqFt(property, 'SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure', consumed),
+      garageSpaces: readGarageSpaces(property, consumed),
+      basementFinishedSqFt: compUnit
+        ? toNumber(
+            readAny(
+              compUnit,
+              [
+                'PROPERTY_UNIT_AREA/UnitStandardBelowGradeFinishedAreaMeasure',
+                'PROPERTY_UNIT_AREA/UnitFinishedBelowGradeAreaMeasure'
+              ],
+              consumed
+            )
+          )
+        : null,
       view: read(property, 'SITE/SITE_VIEWS/SITE_VIEW/ViewType', consumed),
       location: read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyLocationType', consumed),
-      condition: read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed),
-      quality: read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed),
+      condition: compUnit ? read(compUnit, 'PROPERTY_UNIT_DETAIL/InteriorConditionRatingCode', consumed) : '',
+      quality: compUnit ? read(compUnit, 'PROPERTY_UNIT_DETAIL/InteriorQualityRatingCode', consumed) : '',
       netAdjustment: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/SalePriceNetTotalAdjustmentAmount', consumed)),
       adjustedSalePrice: toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/AdjustedSalesPriceAmount', consumed)),
       proximityMiles: toNumber(

@@ -73,7 +73,14 @@ export function uad36Defaults() {
       locationType: '',
       builtUp: '',
       propertyValuesTrend: '',
-      marketTrend: { months: null, medianSalePrice: null, daysOnMarket: null, supplyMonths: null }
+      marketTrend: {
+        months: null,
+        medianSalePrice: null,
+        daysOnMarket: null,
+        supplyMonths: null,
+        activeListings: null,
+        totalSales: null
+      }
     },
     improvements: {
       overallQuality: '',

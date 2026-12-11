@@ -180,7 +180,9 @@ test('1004MC carries the market-trend data', () => {
     months: 12,
     medianSalePrice: 480000,
     daysOnMarket: 28,
-    supplyMonths: 3.5
+    supplyMonths: 3.5,
+    activeListings: null,
+    totalSales: null
   });
 
   const { xml } = composeUad(parsed.data, { target: '2.6', formType: '1004MC', ...QUIET });

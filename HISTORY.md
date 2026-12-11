@@ -3,6 +3,37 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Real-file corpus from four public sources
+
+Added a reproducible real-file corpus with a committed fetch script and
+provenance. The corpus draws on the GSE Appendix D packages, the
+247apps/UADMismoXML repository, the SFREP UAD 3.6 SF1 sample, and the MISMO
+VA Form 26-1805 sample. `npm run corpus` fetches 20 files and runs them:
+16 pass, 4 unsupported, 0 fail. The local testbed, which also has duplicate
+and legacy files, runs 40 files: 30 pass, 10 unsupported, 0 fail.
+
+The new vendor files found these defects, now fixed:
+
+- Comparable GLA, bedrooms, bathrooms, condition and quality were read only
+  from `PROPERTY_UNITS` directly under the comparable. Vendor files nest them
+  under `IMPROVEMENTS/IMPROVEMENT/PROPERTY_UNITS`. The parser now finds the
+  first `PROPERTY_UNIT` at either path.
+- Lot sizes in acres were treated as square feet. The parser now converts
+  acres, hectares and square metres to square feet.
+- Garage spaces were read only from `GarageCarportCount`. Vendor files use
+  `CAR_STORAGES/CAR_STORAGE/CAR_STORAGE_DETAIL/ParkingSpacesCount`. The parser
+  now sums garage and carport spaces and falls back to the old path.
+- Finished basement area was read only from `UnitFinishedBelowGradeAreaMeasure`.
+  Vendor files use `UnitStandardBelowGradeFinishedAreaMeasure`. The parser now
+  reads either.
+- Unit count and total rooms now fall back to `DwellingCount` and the `ROOMS`
+  list when the direct counts are absent.
+- 3.6 market inventories now fill `neighborhood.marketTrend` and are written
+  back. The 2.6 1004MC output carries the summary fields.
+
+Regression guards for these paths are in `test/real-world-regressions.test.js`.
+The synthetic suite stays 200/200 and the public suite passes 48/48.
+
 ## 2026-12-11 — Real-world testbed: GSE Appendix D and two fixes
 
 Downloaded the current GSE Appendix D-1, D-2 and D-3 packages and added the

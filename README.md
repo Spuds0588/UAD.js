@@ -35,7 +35,7 @@ npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
 npm run dev     # local copy of the demo page
 ```
 
-`npm test` runs seven suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, and the five 2.6 forms.
+`npm test` runs eight suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the five 2.6 forms, and the real-world regression guards.
 
 ## Usage
 
@@ -164,7 +164,7 @@ self.onmessage = (event) => {
   site: { areaSqFt, areaDescription, zoningCode, zoningCompliance },
   neighborhood: {
     name, locationType, builtUp, propertyValuesTrend,
-    marketTrend: { months, medianSalePrice, daysOnMarket, supplyMonths }
+    marketTrend: { months, medianSalePrice, daysOnMarket, supplyMonths, activeListings, totalSales }
   },
   improvements: {
     overallQuality, overallCondition,
@@ -260,8 +260,9 @@ Known gaps:
 - A 2.6 sale date is `MM/YY`, so the model keeps `YYYY-MM` and the day is lost.
 - 3.6 output covers the URAR. 2.6 output covers Forms 1004, 1073, 1025, 1004C
   and 1004MC.
-- `neighborhood.marketTrend` is model-only: neither the URAR nor the 1004
-  carries the 1004MC market-trend block. It is Phase 6 work.
+- `neighborhood.marketTrend` is read from 3.6 `MARKET_INVENTORIES` and
+  written back. The 2.6 1004MC form carries the four summary fields; the 3.6
+  output also carries the active-listing and total-sales counts.
 - Comparable `dataSource` and `verificationSource` are read from 3.6
   `DATA_SOURCE` relationships and written back. A 2.6 output spills them to the
   addendum because the 2.6 grid paths are not confirmed.
@@ -278,6 +279,21 @@ Known gaps:
 
 No compliance validation is performed. `uad.js` reports structural
 differences; it never rejects a valid appraisal edit with GSE business rules.
+
+## Real-file corpus
+
+The public suite uses synthetic fixtures only. A separate, gitignored corpus
+downloads public UAD and MISMO files from four independent sources and runs
+them:
+
+```bash
+npm run corpus
+```
+
+The sources, URLs and expected results are in `scripts/real-corpus.json` and
+`docs/real-corpus.md`. The fetch needs `unzip` on the PATH. The files are not
+committed. The corpus has 20 files: 16 pass, 4 unsupported, 0 fail. The four
+unsupported files are documented in `docs/real-corpus.md`.
 
 ## Private test files
 
