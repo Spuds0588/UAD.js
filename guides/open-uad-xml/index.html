@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Open a UAD XML File Without Appraisal Software | UAD.js</title>
+  <meta name="description" content="Open and read a UAD 2.6 or UAD 3.6 appraisal XML file without vendor software. Use a text editor or the free browser demo, then parse the values with JavaScript." />
+  <meta name="keywords" content="open UAD XML, UAD XML reader, MISMO XML viewer, UAD 3.6 XML, appraisal XML" />
+  <meta name="author" content="Corey Burns (Spuds0588)" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="theme-color" content="#4e5d6c" />
+  <link rel="canonical" href="https://spuds0588.github.io/UAD.js/guides/open-uad-xml/" />
+  <link rel="alternate" type="text/plain" href="../../llms.txt" title="UAD.js guide for LLM tools" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="UAD.js" />
+  <meta property="og:title" content="How to Open a UAD XML File Without Appraisal Software" />
+  <meta property="og:description" content="Read a UAD 2.6 or 3.6 appraisal XML file with a text editor or the free browser demo, then parse the values with JavaScript." />
+  <meta property="og:url" content="https://spuds0588.github.io/UAD.js/guides/open-uad-xml/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="How to Open a UAD XML File" />
+  <meta name="twitter:description" content="A UAD XML file is text. Learn how to read the values without vendor software." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://spuds0588.github.io/UAD.js/guides/open-uad-xml/#article",
+        "headline": "How to Open a UAD XML File Without Appraisal Software",
+        "description": "Open and read a UAD 2.6 or UAD 3.6 appraisal XML file without vendor software, then parse the values with JavaScript.",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Person", "name": "Corey Burns", "url": "https://github.com/Spuds0588" },
+        "publisher": { "@type": "Organization", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" },
+        "mainEntityOfPage": "https://spuds0588.github.io/UAD.js/guides/open-uad-xml/",
+        "about": { "@type": "SoftwareApplication", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "UAD.js", "item": "https://spuds0588.github.io/UAD.js/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://spuds0588.github.io/UAD.js/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Open a UAD XML file", "item": "https://spuds0588.github.io/UAD.js/guides/open-uad-xml/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I open a UAD XML file in Notepad?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. A UAD XML file is text, so any text editor can open it. You will see tags, not a report. Use a parser when you need the values as data."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a UAD XML file contain the appraisal PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A UAD 2.6 XML file usually contains an embedded Base64 PDF. A UAD 3.6 delivery is a ZIP with the XML, a separate PDF and an Images folder."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my appraisal file uploaded to the demo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The demo reads the file in your browser. The file stays on your computer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does a UAD file fail to open or parse?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The file may not be an appraisal response. A MISMO 3.x loan application has no VALUATION_RESPONSE, so the library refuses it. A malformed XML file also fails."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="../../site.css" />
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../">uad<span>.js</span></a>
+    <nav class="top" aria-label="Main">
+      <a href="../../#install">Add to project</a>
+      <a href="../../#demo">Demo</a>
+      <a href="../" aria-current="page">Guides</a>
+      <a href="../../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="doc-hero" aria-labelledby="guide-title">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="../../">UAD.js</a> / <a href="../">Guides</a> / Open a UAD XML file</p>
+      <p class="eyebrow">Guide</p>
+      <h1 id="guide-title">How to open a UAD XML file without appraisal software</h1>
+      <p class="lede">
+        A UAD XML file is text. You can open it in any text editor. To read the values as data,
+        use a parser. The free UAD.js demo does this in your browser and keeps the file on your
+        computer.
+      </p>
+      <p class="article-meta">Updated December 11, 2026 · 6 min read</p>
+    </div>
+  </section>
+
+  <div class="wrap article-body">
+    <section class="doc-section" id="answer" aria-labelledby="answer-title">
+      <h2 id="answer-title">The short answer</h2>
+      <div class="answer">
+        <p>
+          Open the file in a text editor to see the XML tags. Use the
+          <a href="../../#demo">UAD.js demo</a> to read the address, value, structures and
+          comparables. The demo runs in your browser and does not upload the file.
+        </p>
+      </div>
+      <p>
+        A UAD XML file is not a picture of the appraisal. It is a data file. The values are
+        inside containers such as <code>PROPERTY</code>, <code>VALUATION_REPORT</code> and
+        <code>COMPARABLE</code>. The names differ between UAD 2.6 and UAD 3.6.
+      </p>
+    </section>
+
+    <section class="doc-section" id="gibberish" aria-labelledby="gibberish-title">
+      <h2 id="gibberish-title">Why the file looks like gibberish</h2>
+      <p>
+        A text editor shows every tag, attribute and value on one long page. A UAD 3.6 file has
+        a root element named <code>MESSAGE</code> and many nested containers.
+      </p>
+      <pre class="snippet"><code>&lt;PROPERTY ValuationUseType="SubjectProperty"&gt;
+  &lt;ADDRESS&gt;
+    &lt;AddressLineText&gt;123 Synthetic Way&lt;/AddressLineText&gt;
+    &lt;CityName&gt;Exampleville&lt;/CityName&gt;
+    &lt;StateCode&gt;VA&lt;/StateCode&gt;
+    &lt;PostalCode&gt;22000&lt;/PostalCode&gt;
+  &lt;/ADDRESS&gt;
+&lt;/PROPERTY&gt;</code></pre>
+      <p>
+        A UAD 2.6 file looks different. It uses attributes for many values, such as
+        <code>PROPERTY _StreetAddress="123 Synthetic Way"</code> and
+        <code>STRUCTURE GrossLivingAreaSquareFeetCount="1842"</code>. That is why you cannot
+        read both files with the same few lines of code.
+      </p>
+    </section>
+
+    <section class="doc-section" id="text-editor" aria-labelledby="text-editor-title">
+      <h2 id="text-editor-title">Open it in a text editor</h2>
+      <ol>
+        <li>Right-click the file and choose <strong>Open with</strong>.</li>
+        <li>Choose Notepad, TextEdit, VS Code or any plain text editor.</li>
+        <li>Use search to find a container, for example <code>ADDRESS</code> or <code>OpinionOfValueAmount</code>.</li>
+      </ol>
+      <p>
+        This is enough for a quick look. It is not enough for a program, a spreadsheet or a
+        review workflow. For that, parse the file into a known shape.
+      </p>
+    </section>
+
+    <section class="doc-section" id="browser" aria-labelledby="browser-title">
+      <h2 id="browser-title">Read it in your browser</h2>
+      <p>
+        The <a href="../../#demo">demo</a> accepts UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal
+        XML. It shows the detected format, the form, the structure and comparable counts, and
+        the parse message. It can also download the other format.
+      </p>
+      <p>
+        To read the values on your own page, add the browser bundle and call
+        <code>parseUad</code>.
+      </p>
+      <pre class="snippet"><code>&lt;input id="file" type="file" accept=".xml" /&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+
+&lt;script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  document.getElementById('file').addEventListener('change', async (event) =&gt; {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const { sourceFormat, formType, data, report } = UadJS.parseUad(await file.text());
+
+    document.getElementById('out').textContent = JSON.stringify({
+      sourceFormat,
+      formType,
+      address: data.subject.address,
+      value: data.reconciliation.indicatedValue,
+      structures: data.improvements.structures.length,
+      comparables: data.salesComparison.comparables.length,
+      message: report.message
+    }, null, 2);
+  });
+&lt;/script&gt;</code></pre>
+      <p>
+        The result is a plain object. The same code runs in Node.js, a bundler or a Web Worker.
+        The <a href="../uad-xml-to-json/">UAD XML to JSON guide</a> shows the full model.
+      </p>
+    </section>
+
+    <section class="doc-section" id="pdf" aria-labelledby="pdf-title">
+      <h2 id="pdf-title">Where is the PDF?</h2>
+      <p>
+        A UAD 2.6 XML file usually has a Base64 PDF inside <code>REPORT/EMBEDDED_FILE</code>.
+        That is why the end of the file can look like a block of random letters. The parser
+        keeps the payload in <code>attachments</code>, but it does not draw the PDF.
+      </p>
+      <p>
+        A UAD 3.6 delivery is different. The PDF is a separate file in the ZIP package, next to
+        the XML and an <code>Images</code> folder. If you have a 3.6 ZIP, unzip it first. The
+        demo accepts the XML file, not the ZIP.
+      </p>
+    </section>
+
+    <section class="doc-section" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What uad.js does not do</h2>
+      <ul>
+        <li>It does not draw the appraisal form or the PDF.</li>
+        <li>It does not validate the file against GSE, UCDP or EAD rules.</li>
+        <li>It does not replace appraisal software.</li>
+        <li>It does not accept a 3.x loan application with no <code>VALUATION_RESPONSE</code>.</li>
+      </ul>
+      <p>
+        It reads and writes the data. You keep the report, so you know what was mapped, what
+        was spilled to an addendum, and what was missing.
+      </p>
+    </section>
+
+    <section class="doc-section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details open>
+        <summary>Can I open a UAD XML file in Notepad?</summary>
+        <p>Yes. A UAD XML file is text, so any text editor can open it. You will see tags, not a report. Use a parser when you need the values as data.</p>
+      </details>
+      <details>
+        <summary>Does a UAD XML file contain the appraisal PDF?</summary>
+        <p>A UAD 2.6 XML file usually contains an embedded Base64 PDF. A UAD 3.6 delivery is a ZIP with the XML, a separate PDF and an Images folder.</p>
+      </details>
+      <details>
+        <summary>Is my appraisal file uploaded to the demo?</summary>
+        <p>No. The demo reads the file in your browser. The file stays on your computer.</p>
+      </details>
+      <details>
+        <summary>Why does a UAD file fail to open or parse?</summary>
+        <p>The file may not be an appraisal response. A MISMO 3.x loan application has no <code>VALUATION_RESPONSE</code>, so the library refuses it. A malformed XML file also fails.</p>
+      </details>
+    </section>
+
+    <section class="doc-section" id="related" aria-labelledby="related-title">
+      <h2 id="related-title">Related guides</h2>
+      <div class="related">
+        <a class="install card-link" href="../uad-xml-to-json/">
+          <div class="card-body">
+            <h3>Turn UAD XML into JSON</h3>
+            <p class="note">Get one clean object from 2.6, 3.6 or MISMO 3.3–3.5.</p>
+          </div>
+        </a>
+        <a class="install card-link" href="../convert-uad-2-6-to-3-6/">
+          <div class="card-body">
+            <h3>Convert UAD 2.6 to 3.6</h3>
+            <p class="note">See the field changes and the code that keeps the report.</p>
+          </div>
+        </a>
+      </div>
+      <p class="note" style="margin-top:18px">
+        Read the <a href="../../docs/">public functions, model and coverage</a>, or
+        <a href="../../#install">add UAD.js to your project</a>.
+      </p>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Open your file in the demo</h2>
+      <p class="lede">No upload, no account. Drop a UAD XML file and read the values.</p>
+      <a class="btn" href="../../#demo">Open the demo</a>
+      <a class="btn ghost" href="../../#install">Add to project</a>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-author">
+      <strong>Built by Corey Burns</strong>
+      <div class="foot-links">
+        <a href="https://github.com/Spuds0588">GitHub</a>
+        <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+        <a href="https://linktr.ee/CoreyBurns">Linktree</a>
+      </div>
+    </div>
+    <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
+    <div class="foot-links">
+      <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="../../">Home</a>
+      <a href="../">Guides</a>
+      <a href="../../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
+    </div>
+    <div class="foot-links" style="margin-top:12px">
+      <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

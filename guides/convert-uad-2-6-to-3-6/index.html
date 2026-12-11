@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convert UAD 2.6 to UAD 3.6 XML in JavaScript | UAD.js</title>
+  <meta name="description" content="Convert UAD 2.6 appraisal XML to UAD 3.6 with convertUad. See the field changes, the code, and the report that shows what could not map." />
+  <meta name="keywords" content="UAD 2.6 to 3.6, convert UAD XML, UAD 3.6 conversion, appraisal XML JavaScript, MISMO 2.6 to 3.6" />
+  <meta name="author" content="Corey Burns (Spuds0588)" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="theme-color" content="#4e5d6c" />
+  <link rel="canonical" href="https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/" />
+  <link rel="alternate" type="text/plain" href="../../llms.txt" title="UAD.js guide for LLM tools" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="UAD.js" />
+  <meta property="og:title" content="Convert UAD 2.6 to UAD 3.6 XML in JavaScript" />
+  <meta property="og:description" content="See the field changes, the code, and the report that shows what could not map." />
+  <meta property="og:url" content="https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Convert UAD 2.6 to UAD 3.6" />
+  <meta name="twitter:description" content="The field changes, the code, and the report that keeps the conversion honest." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/#article",
+        "headline": "Convert UAD 2.6 to UAD 3.6 XML in JavaScript",
+        "description": "Convert UAD 2.6 appraisal XML to UAD 3.6 with convertUad, including the field changes and the conversion report.",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Person", "name": "Corey Burns", "url": "https://github.com/Spuds0588" },
+        "publisher": { "@type": "Organization", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" },
+        "mainEntityOfPage": "https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/",
+        "about": { "@type": "SoftwareApplication", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "UAD.js", "item": "https://spuds0588.github.io/UAD.js/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://spuds0588.github.io/UAD.js/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Convert UAD 2.6 to 3.6", "item": "https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is a UAD 2.6 to 3.6 conversion lossless?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No conversion is guaranteed lossless. The report lists dropped, combined and missing fields. Some UAD 3.6 fields are blank when the 2.6 file does not carry them. The 2.6 PDF cannot be embedded in the 3.6 XML."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need the UAD 3.6 schema to convert?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The library writes the XML without a schema file. It does not validate the result. Use the GSE schema and compliance API when you need validation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert UAD 3.6 back to 2.6?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Set the target to 2.6. Fields that 2.6 cannot hold spill to the 1004 Additional Features comment, unless you turn spillover off."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this work with MISMO 3.3–3.5 files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. A MISMO 3.3–3.5 appraisal response parses into the same model, keeps its exact source format, and upgrades to UAD 3.6."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="../../site.css" />
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../">uad<span>.js</span></a>
+    <nav class="top" aria-label="Main">
+      <a href="../../#install">Add to project</a>
+      <a href="../../#demo">Demo</a>
+      <a href="../" aria-current="page">Guides</a>
+      <a href="../../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="doc-hero" aria-labelledby="guide-title">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="../../">UAD.js</a> / <a href="../">Guides</a> / Convert UAD 2.6 to 3.6</p>
+      <p class="eyebrow">Guide</p>
+      <h1 id="guide-title">Convert UAD 2.6 to UAD 3.6 XML in JavaScript</h1>
+      <p class="lede">
+        <code>convertUad(xml, { target: '3.6' })</code> reads a UAD 2.6 file, builds the
+        canonical model, and writes a UAD 3.6 file. The same call returns a report that shows
+        what mapped, what spilled and what was missing.
+      </p>
+      <p class="article-meta">Updated December 11, 2026 · 7 min read</p>
+    </div>
+  </section>
+
+  <div class="wrap article-body">
+    <section class="doc-section" id="answer" aria-labelledby="answer-title">
+      <h2 id="answer-title">The short answer</h2>
+      <div class="answer">
+        <p>Use <code>convertUad</code> for a one-call conversion. Use <code>parseUad</code> and <code>composeUad</code> when you need to edit the model between the two steps.</p>
+      </div>
+      <pre class="snippet"><code>import { readFileSync, writeFileSync } from 'node:fs';
+import { convertUad } from 'uad.js';
+
+const xml26 = readFileSync('appraisal-26.xml', 'utf8');
+const out = convertUad(xml26, { target: '3.6' });
+
+writeFileSync('appraisal-36.xml', out.xml);
+console.log(out.report.message);</code></pre>
+      <p>
+        The result has <code>xml</code>, <code>data</code>, <code>attachments</code> and
+        <code>report</code>. Keep the report. It is the only honest view of what changed.
+      </p>
+    </section>
+
+    <section class="doc-section" id="why" aria-labelledby="why-title">
+      <h2 id="why-title">Why it is not a find and replace</h2>
+      <p>
+        UAD 2.6 and UAD 3.6 are different data models. A 2.6 file has form numbers and many
+        attribute values. A 3.6 file has one dynamic URAR, child elements and relationship
+        records. Several fields changed name, place or meaning.
+      </p>
+      <p>
+        This is the same reason an appraiser cannot clone a 2.6 report into a 3.6 report. The
+        values are there, but the structure is not.
+      </p>
+    </section>
+
+    <section class="doc-section" id="crosswalk" aria-labelledby="crosswalk-title">
+      <h2 id="crosswalk-title">What moves, and where</h2>
+      <table>
+        <thead>
+          <tr><th>UAD 2.6</th><th>UAD 3.6</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>REPORT@AppraisalFormType="FNM1004"</code></td>
+            <td>No form number</td>
+            <td>The property type and unit count select the report content.</td>
+          </tr>
+          <tr>
+            <td><code>STRUCTURE@GrossLivingAreaSquareFeetCount</code></td>
+            <td><code>UnitStandardAboveGradeFinishedAreaMeasure</code></td>
+            <td>GLA becomes finished area above grade.</td>
+          </tr>
+          <tr>
+            <td><code>STRUCTURE@TotalBathroomCount="2.1"</code></td>
+            <td><code>FullBathroomCount="2"</code>, <code>HalfBathroomCount="1"</code></td>
+            <td><code>2.1</code> means two full baths and one half bath.</td>
+          </tr>
+          <tr>
+            <td><code>VALUATION@PropertyAppraisedValueAmount</code></td>
+            <td><code>OpinionOfValueAmount</code></td>
+            <td>The value moves into the reconciliation block.</td>
+          </tr>
+          <tr>
+            <td><code>VALUATION@AppraisalEffectiveDate</code></td>
+            <td><code>AppraisalReportEffectiveDate</code></td>
+            <td>The date sits in the reconciliation summary detail.</td>
+          </tr>
+          <tr>
+            <td><code>COMPARABLE_SALE</code></td>
+            <td><code>PROPERTY ValuationUseType="SalesComparable"</code></td>
+            <td>The comp is a sibling property with a nested <code>COMPARABLE</code>.</td>
+          </tr>
+          <tr>
+            <td><code>PROPERTY_ANALYSIS@_Comment</code></td>
+            <td>Addendum or commentary</td>
+            <td>Long text can move to a commentary block.</td>
+          </tr>
+          <tr>
+            <td><code>REPORT/EMBEDDED_FILE</code></td>
+            <td>Separate PDF in the 3.6 ZIP</td>
+            <td>The 3.6 XML does not embed the PDF.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        These are the main changes. Read the full <a href="../../docs/#coverage">coverage table</a>
+        for the field groups that the library maps.
+      </p>
+    </section>
+
+    <section class="doc-section" id="report" aria-labelledby="report-title">
+      <h2 id="report-title">Read the conversion report</h2>
+      <p>
+        The report is the difference between a useful conversion and a silent data loss. It has
+        four lists:
+      </p>
+      <table>
+        <thead>
+          <tr><th>List</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dropped</code></td><td>A field could not map and could not spill. This is empty when spillover is on.</td></tr>
+          <tr><td><code>combined</code></td><td>A field moved to the addendum. It is not lost.</td></tr>
+          <tr><td><code>missing</code></td><td>A target field that the source does not carry.</td></tr>
+          <tr><td><code>notes</code></td><td>A fact about the file, such as an attachment the target cannot embed.</td></tr>
+        </tbody>
+      </table>
+      <pre class="snippet"><code>console.log(out.report.message);
+console.log(out.report.dropped.length);
+console.log(out.report.combined.length);
+console.log(out.report.missing.length);
+console.log(out.attachments.length);</code></pre>
+      <p>
+        A clean result is not a promise that the appraisal is compliant. It means the library
+        did not lose a domain value that it knows about.
+      </p>
+    </section>
+
+    <section class="doc-section" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check the output</h2>
+      <p>Parse the new XML again and test the values you care about:</p>
+      <pre class="snippet"><code>import { parseUad } from 'uad.js';
+
+const again = parseUad(out.xml);
+
+console.log(again.sourceFormat);                       // '3.6'
+console.log(again.data.subject.address.street);        // '123 Synthetic Way'
+console.log(again.data.reconciliation.indicatedValue); // 491000
+console.log(again.data.improvements.structures[0].glaSqFt); // 1842</code></pre>
+      <p>
+        Test with a synthetic file before you use a real one. The repository has
+        <a href="https://github.com/Spuds0588/UAD.js/tree/main/fixtures/synthetic">synthetic UAD 2.6 and 3.6 files</a>
+        that cover Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D, plus MISMO 3.3–3.5.
+      </p>
+    </section>
+
+    <section class="doc-section" id="clean" aria-labelledby="clean-title">
+      <h2 id="clean-title">What does not map cleanly</h2>
+      <ul>
+        <li><strong>3.6-only fields.</strong> New ratings, containers and codes can be blank after a 2.6 parse. The report names the missing targets.</li>
+        <li><strong>The 2.6 PDF.</strong> It stays in <code>attachments</code>. The 3.6 XML cannot embed it. Put the PDF in the 3.6 ZIP next to the XML.</li>
+        <li><strong>Free text.</strong> Addenda and comments can move to a commentary block or spill to the 1004 addendum on the way back.</li>
+        <li><strong>Comparable data sources.</strong> 2.6 does not carry the 3.6 <code>xlink</code> relationships. Those fields can be blank.</li>
+        <li><strong>Property type and form.</strong> The 3.6 report is dynamic. A 1004, 1073 or 1025 label becomes one URAR with the same property data.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What uad.js does not do</h2>
+      <ul>
+        <li>It does not validate the output against the UAD 3.6 schema or the GSE rules.</li>
+        <li>It does not build the 3.6 ZIP package, render the PDF or collect the images.</li>
+        <li>It does not fill 3.6-only fields that the 2.6 file does not contain.</li>
+        <li>It does not send the file anywhere. The conversion runs locally.</li>
+      </ul>
+      <p>
+        Use a GSE compliance API or schema validator before submission. Conversion and
+        validation are separate jobs.
+      </p>
+    </section>
+
+    <section class="doc-section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details open>
+        <summary>Is a UAD 2.6 to 3.6 conversion lossless?</summary>
+        <p>No conversion is guaranteed lossless. The report lists dropped, combined and missing fields. Some UAD 3.6 fields are blank when the 2.6 file does not carry them. The 2.6 PDF cannot be embedded in the 3.6 XML.</p>
+      </details>
+      <details>
+        <summary>Do I need the UAD 3.6 schema to convert?</summary>
+        <p>No. The library writes the XML without a schema file. It does not validate the result. Use the GSE schema and compliance API when you need validation.</p>
+      </details>
+      <details>
+        <summary>Can I convert UAD 3.6 back to 2.6?</summary>
+        <p>Yes. Set the target to <code>2.6</code>. Fields that 2.6 cannot hold spill to the 1004 Additional Features comment, unless you turn spillover off.</p>
+      </details>
+      <details>
+        <summary>Does this work with MISMO 3.3–3.5 files?</summary>
+        <p>Yes. A MISMO 3.3–3.5 appraisal response parses into the same model, keeps its exact source format, and upgrades to UAD 3.6.</p>
+      </details>
+    </section>
+
+    <section class="doc-section" id="related" aria-labelledby="related-title">
+      <h2 id="related-title">Related guides</h2>
+      <div class="related">
+        <a class="install card-link" href="../open-uad-xml/">
+          <div class="card-body">
+            <h3>Open a UAD XML file</h3>
+            <p class="note">Read the values without vendor software.</p>
+          </div>
+        </a>
+        <a class="install card-link" href="../uad-xml-to-json/">
+          <div class="card-body">
+            <h3>Turn UAD XML into JSON</h3>
+            <p class="note">Get one clean object from 2.6, 3.6 or MISMO 3.3–3.5.</p>
+          </div>
+        </a>
+      </div>
+      <p class="note" style="margin-top:18px">
+        Read the <a href="../../docs/">public functions, model and coverage</a>, or
+        <a href="../../#install">add UAD.js to your project</a>.
+      </p>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Convert a file in the demo</h2>
+      <p class="lede">Drop a UAD 2.6 file. The demo writes UAD 3.6 and shows the report.</p>
+      <a class="btn" href="../../#demo">Open the demo</a>
+      <a class="btn ghost" href="../../#install">Add to project</a>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-author">
+      <strong>Built by Corey Burns</strong>
+      <div class="foot-links">
+        <a href="https://github.com/Spuds0588">GitHub</a>
+        <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+        <a href="https://linktr.ee/CoreyBurns">Linktree</a>
+      </div>
+    </div>
+    <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
+    <div class="foot-links">
+      <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="../../">Home</a>
+      <a href="../">Guides</a>
+      <a href="../../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
+    </div>
+    <div class="foot-links" style="margin-top:12px">
+      <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

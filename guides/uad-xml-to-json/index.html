@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convert UAD XML to JSON in JavaScript | UAD.js</title>
+  <meta name="description" content="Turn UAD 2.6, UAD 3.6 or MISMO 3.3–3.5 appraisal XML into one JSON model with parseUad. Node.js and browser examples, plus the report." />
+  <meta name="keywords" content="UAD XML to JSON, MISMO XML converter, parse UAD XML JavaScript, appraisal XML JSON" />
+  <meta name="author" content="Corey Burns (Spuds0588)" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="theme-color" content="#4e5d6c" />
+  <link rel="canonical" href="https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/" />
+  <link rel="alternate" type="text/plain" href="../../llms.txt" title="UAD.js guide for LLM tools" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="UAD.js" />
+  <meta property="og:title" content="Convert UAD XML to JSON in JavaScript" />
+  <meta property="og:description" content="Turn UAD 2.6, UAD 3.6 or MISMO 3.3–3.5 appraisal XML into one JSON model with parseUad." />
+  <meta property="og:url" content="https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Convert UAD XML to JSON" />
+  <meta name="twitter:description" content="One JSON model for UAD 2.6, 3.6 and older MISMO 3.3–3.5 files." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/#article",
+        "headline": "Convert UAD XML to JSON in JavaScript",
+        "description": "Turn UAD 2.6, UAD 3.6 or MISMO 3.3–3.5 appraisal XML into one JSON model with parseUad, in Node.js or the browser.",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Person", "name": "Corey Burns", "url": "https://github.com/Spuds0588" },
+        "publisher": { "@type": "Organization", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" },
+        "mainEntityOfPage": "https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/",
+        "about": { "@type": "SoftwareApplication", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "UAD.js", "item": "https://spuds0588.github.io/UAD.js/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://spuds0588.github.io/UAD.js/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "UAD XML to JSON", "item": "https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the JSON the same for UAD 2.6 and UAD 3.6?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both formats parse into the same UAD 3.6 JSON model. Some fields are blank when the source format does not carry them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do the PDF and images go?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Base64 payloads move into the attachments array as opaque objects with a base64 string. They are not decoded and they are not part of the JSON model."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does uad.js keep fields it does not map?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The parser records unknown fields in unmappedFields with a rebuildable path. The composer writes them back to the same format."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use parseUad in the browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Use the ES module or the iife bundle. The library uses no DOM APIs and no Node built-ins, so it also runs in a Web Worker."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="../../site.css" />
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../">uad<span>.js</span></a>
+    <nav class="top" aria-label="Main">
+      <a href="../../#install">Add to project</a>
+      <a href="../../#demo">Demo</a>
+      <a href="../" aria-current="page">Guides</a>
+      <a href="../../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="doc-hero" aria-labelledby="guide-title">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="../../">UAD.js</a> / <a href="../">Guides</a> / UAD XML to JSON</p>
+      <p class="eyebrow">Guide</p>
+      <h1 id="guide-title">Convert UAD XML to JSON in JavaScript</h1>
+      <p class="lede">
+        <code>parseUad</code> turns UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal XML into one
+        plain JSON object. The same record shape works for every supported format.
+      </p>
+      <p class="article-meta">Updated December 11, 2026 · 6 min read</p>
+    </div>
+  </section>
+
+  <div class="wrap article-body">
+    <section class="doc-section" id="answer" aria-labelledby="answer-title">
+      <h2 id="answer-title">The short answer</h2>
+      <div class="answer">
+        <p>Install <code>uad.js</code>, read the XML string, and call <code>parseUad</code>. The result has <code>data</code>, the UAD 3.6 JSON model, and <code>report</code>, a plain record of what was mapped or missed.</p>
+      </div>
+      <pre class="snippet"><code>npm install uad.js
+
+import { parseUad } from 'uad.js';
+
+const { sourceFormat, formType, data, report } = parseUad(xmlString);
+
+console.log(sourceFormat); // '2.6' | '3.6' | '3.5' ... '3.0'
+console.log(formType);     // 'URAR' | '1004' | '1073' | ...
+console.log(data.subject.address.street);
+console.log(data.reconciliation.indicatedValue);
+console.log(report.message);</code></pre>
+    </section>
+
+    <section class="doc-section" id="why" aria-labelledby="why-title">
+      <h2 id="why-title">Why a generic XML parser is not enough</h2>
+      <p>
+        A generic parser reads XML into a tree. It does not know which appraisal field is which.
+        The same value lives in different places in each format.
+      </p>
+      <ul>
+        <li>UAD 2.6 stores many values in attributes. UAD 3.6 stores them in child elements.</li>
+        <li>UAD 3.6 wraps the appraisal in <code>VALUATION_ANALYSES</code>. Older 3.x files put the data directly under <code>VALUATION_RESPONSE</code>.</li>
+        <li>UAD 3.6 links a comparable to its data source with <code>xlink</code> labels and <code>RELATIONSHIP</code> arcs. The value is not inside the comparable.</li>
+        <li>Container names repeat. A <code>PROPERTY</code> can be the subject or a comparable. The context changes the meaning.</li>
+      </ul>
+      <p>Here is a 2.6 value:</p>
+      <pre class="snippet"><code>&lt;PROPERTY _StreetAddress="123 Synthetic Way" _City="Exampleville"&gt;
+  &lt;STRUCTURE GrossLivingAreaSquareFeetCount="1842"
+             TotalBedroomCount="4"
+             TotalBathroomCount="2.1" /&gt;
+&lt;/PROPERTY&gt;</code></pre>
+      <p>And here is the same content in the JSON model:</p>
+      <pre class="snippet"><code>{
+  "subject": {
+    "address": {
+      "street": "123 Synthetic Way",
+      "city": "Exampleville"
+    }
+  },
+  "improvements": {
+    "structures": [
+      {
+        "glaSqFt": 1842,
+        "bedrooms": 4,
+        "bathrooms": 2.5
+      }
+    ]
+  }
+}</code></pre>
+      <p>
+        The model also bridges values. A 2.6 bath value of <code>2.1</code> means two full
+        baths and one half bath. The model stores <code>2.5</code>.
+      </p>
+    </section>
+
+    <section class="doc-section" id="node" aria-labelledby="node-title">
+      <h2 id="node-title">Node.js example</h2>
+      <p>Read a file and write the model as JSON:</p>
+      <pre class="snippet"><code>import { readFileSync, writeFileSync } from 'node:fs';
+import { parseUad } from 'uad.js';
+
+const xml = readFileSync('appraisal.xml', 'utf8');
+const { sourceFormat, formType, data, report } = parseUad(xml);
+
+writeFileSync('appraisal.json', JSON.stringify(data, null, 2));
+
+console.log(`UAD ${sourceFormat} ${formType}`);
+console.log(report.message);
+// Parsed UAD 2.6 (1004): 1 structure(s), 2 comparable(s),
+// 0 unmapped field(s), 0 attachment(s).</code></pre>
+      <p>
+        The example prints the report. Keep that line in your logs or your UI. It tells you when
+        the source format does not carry a field that the model can hold.
+      </p>
+    </section>
+
+    <section class="doc-section" id="browser" aria-labelledby="browser-title">
+      <h2 id="browser-title">Browser example</h2>
+      <p>The browser bundle exposes the same function as <code>UadJS.parseUad</code>.</p>
+      <pre class="snippet"><code>&lt;input id="file" type="file" accept=".xml" /&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+
+&lt;script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  document.getElementById('file').addEventListener('change', async (event) =&gt; {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const { data } = UadJS.parseUad(await file.text());
+    document.getElementById('out').textContent = JSON.stringify(data, null, 2);
+  });
+&lt;/script&gt;</code></pre>
+      <p>
+        The file stays in the browser. For a larger file, parse it in a Web Worker so the page
+        stays responsive. The library has no DOM APIs, so it works there without changes.
+      </p>
+    </section>
+
+    <section class="doc-section" id="shape" aria-labelledby="shape-title">
+      <h2 id="shape-title">The JSON shape</h2>
+      <p>The model is small enough to learn in one pass:</p>
+      <pre class="snippet"><code>{
+  "metadata": { "sourceFormat", "formType", "effectiveDate" },
+  "assignment": {
+    "lenderName",
+    "contract": { "salePrice", "contractDate" },
+    "appraiser": { "name", "licenseId" }
+  },
+  "subject": {
+    "address": { "street", "city", "state", "zip" },
+    "propertyType",
+    "unitCount"
+  },
+  "site": { "areaSqFt", "zoningCode" },
+  "improvements": {
+    "structures": [
+      { "yearBuilt", "glaSqFt", "bedrooms", "bathrooms",
+        "conditionRating", "qualityRating", "defects" }
+    ]
+  },
+  "salesComparison": {
+    "comparables": [
+      { "address", "salePrice", "saleDate", "adjustedSalePrice" }
+    ]
+  },
+  "reconciliation": { "indicatedValue", "finalComments" },
+  "unmappedFields": []
+}</code></pre>
+      <p>
+        Read the full <a href="../../docs/#model">data model</a> for every field.
+      </p>
+    </section>
+
+    <section class="doc-section" id="report" aria-labelledby="report-title">
+      <h2 id="report-title">Keep the report</h2>
+      <p>
+        A parse can succeed and still miss a field. The report shows that. Do not throw it away.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>What it tells you</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>unmappedFields</code></td><td>Values the model does not name. They keep a path and can be written back.</td></tr>
+          <tr><td><code>report.combined</code></td><td>Values that moved to an addendum during compose.</td></tr>
+          <tr><td><code>report.missing</code></td><td>Target fields the source does not carry.</td></tr>
+          <tr><td><code>report.notes</code></td><td>Facts that are not fields, such as an attachment the target cannot embed.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        A 3.6-only field can be blank after a 2.6 parse. That is a real difference, not a bug.
+        The report is how you find it.
+      </p>
+    </section>
+
+    <section class="doc-section" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What uad.js does not do</h2>
+      <ul>
+        <li>It does not validate the file against GSE rules or the schema.</li>
+        <li>It does not decode or show the PDF and images. They stay in <code>attachments</code>.</li>
+        <li>It does not invent fields that the source format does not carry.</li>
+        <li>It does not send your file anywhere. The library runs locally.</li>
+      </ul>
+      <p>
+        <code>parseUad</code> is a data reader, not a compliance tool. Use the GSE compliance
+        API when you need a rule result.
+      </p>
+    </section>
+
+    <section class="doc-section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details open>
+        <summary>Is the JSON the same for UAD 2.6 and UAD 3.6?</summary>
+        <p>Yes. Both formats parse into the same UAD 3.6 JSON model. Some fields are blank when the source format does not carry them.</p>
+      </details>
+      <details>
+        <summary>Where do the PDF and images go?</summary>
+        <p>Base64 payloads move into the <code>attachments</code> array as opaque objects with a <code>base64</code> string. They are not decoded and they are not part of the JSON model.</p>
+      </details>
+      <details>
+        <summary>Does uad.js keep fields it does not map?</summary>
+        <p>Yes. The parser records unknown fields in <code>unmappedFields</code> with a rebuildable path. The composer writes them back to the same format.</p>
+      </details>
+      <details>
+        <summary>Can I use parseUad in the browser?</summary>
+        <p>Yes. Use the ES module or the iife bundle. The library uses no DOM APIs and no Node built-ins, so it also runs in a Web Worker.</p>
+      </details>
+    </section>
+
+    <section class="doc-section" id="related" aria-labelledby="related-title">
+      <h2 id="related-title">Related guides</h2>
+      <div class="related">
+        <a class="install card-link" href="../open-uad-xml/">
+          <div class="card-body">
+            <h3>Open a UAD XML file</h3>
+            <p class="note">Read the values without vendor software.</p>
+          </div>
+        </a>
+        <a class="install card-link" href="../convert-uad-2-6-to-3-6/">
+          <div class="card-body">
+            <h3>Convert UAD 2.6 to 3.6</h3>
+            <p class="note">See the field changes and the code that keeps the report.</p>
+          </div>
+        </a>
+      </div>
+      <p class="note" style="margin-top:18px">
+        Read the <a href="../../docs/">public functions, model and coverage</a>, or
+        <a href="../../#install">add UAD.js to your project</a>.
+      </p>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Parse your file in the demo</h2>
+      <p class="lede">No upload, no account. Drop a UAD XML file and read the parsed values.</p>
+      <a class="btn" href="../../#demo">Open the demo</a>
+      <a class="btn ghost" href="../../#install">Add to project</a>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-author">
+      <strong>Built by Corey Burns</strong>
+      <div class="foot-links">
+        <a href="https://github.com/Spuds0588">GitHub</a>
+        <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+        <a href="https://linktr.ee/CoreyBurns">Linktree</a>
+      </div>
+    </div>
+    <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
+    <div class="foot-links">
+      <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="../../">Home</a>
+      <a href="../">Guides</a>
+      <a href="../../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
+    </div>
+    <div class="foot-links" style="margin-top:12px">
+      <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

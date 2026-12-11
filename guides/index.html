@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAD and MISMO XML Guides | UAD.js</title>
+  <meta name="description" content="Practical guides to UAD appraisal XML. Open a UAD XML file, turn it into JSON, and convert UAD 2.6 to UAD 3.6 with JavaScript." />
+  <meta name="keywords" content="UAD XML guide, MISMO XML, UAD 3.6 XML, UAD 2.6 XML, appraisal XML, JavaScript" />
+  <meta name="author" content="Corey Burns (Spuds0588)" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="theme-color" content="#4e5d6c" />
+  <link rel="canonical" href="https://spuds0588.github.io/UAD.js/guides/" />
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="UAD.js guide for LLM tools" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="UAD.js" />
+  <meta property="og:title" content="UAD and MISMO XML Guides | UAD.js" />
+  <meta property="og:description" content="Open a UAD XML file, turn it into JSON, and convert UAD 2.6 to UAD 3.6 with JavaScript." />
+  <meta property="og:url" content="https://spuds0588.github.io/UAD.js/guides/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="UAD and MISMO XML Guides" />
+  <meta name="twitter:description" content="Practical guides to UAD appraisal XML, with working JavaScript code." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://spuds0588.github.io/UAD.js/guides/#page",
+        "name": "UAD and MISMO XML Guides",
+        "description": "Practical guides to UAD appraisal XML, with working JavaScript code.",
+        "url": "https://spuds0588.github.io/UAD.js/guides/",
+        "isPartOf": { "@type": "WebSite", "name": "UAD.js", "url": "https://spuds0588.github.io/UAD.js/" },
+        "author": { "@type": "Person", "name": "Corey Burns", "url": "https://github.com/Spuds0588" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "UAD.js", "item": "https://spuds0588.github.io/UAD.js/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://spuds0588.github.io/UAD.js/guides/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="../site.css" />
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../">uad<span>.js</span></a>
+    <nav class="top" aria-label="Main">
+      <a href="../#install">Add to project</a>
+      <a href="../#demo">Demo</a>
+      <a href="./" aria-current="page">Guides</a>
+      <a href="../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="doc-hero" aria-labelledby="guides-title">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="../">UAD.js</a> / Guides</p>
+      <p class="eyebrow">Guides</p>
+      <h1 id="guides-title">UAD and MISMO XML guides</h1>
+      <p class="lede">
+        Short answers to common questions about UAD appraisal XML. Each guide has working
+        JavaScript code and points back to the library.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="doc-section" id="guide-list" aria-labelledby="guide-list-title">
+      <h2 id="guide-list-title">Start here</h2>
+      <div class="guide-grid">
+        <a class="install card-link" href="./open-uad-xml/">
+          <div class="install-head">Guide</div>
+          <div class="card-body">
+            <h3>Open a UAD XML file</h3>
+            <p class="note">Read the values without vendor software. Keep the file on your computer.</p>
+            <p class="note"><strong>Read the guide</strong></p>
+          </div>
+        </a>
+        <a class="install card-link" href="./uad-xml-to-json/">
+          <div class="install-head">Guide</div>
+          <div class="card-body">
+            <h3>Turn UAD XML into JSON</h3>
+            <p class="note">One JSON model for 2.6, 3.6 and older MISMO 3.3–3.5 files.</p>
+            <p class="note"><strong>Read the guide</strong></p>
+          </div>
+        </a>
+        <a class="install card-link" href="./convert-uad-2-6-to-3-6/">
+          <div class="install-head">Guide</div>
+          <div class="card-body">
+            <h3>Convert UAD 2.6 to 3.6</h3>
+            <p class="note">See the field changes and the code that keeps the report.</p>
+            <p class="note"><strong>Read the guide</strong></p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="doc-section" id="library" aria-labelledby="library-title">
+      <h2 id="library-title">The library behind the guides</h2>
+      <p>
+        UAD.js is an open-source JavaScript library. It parses UAD 2.6, UAD 3.6 and MISMO
+        3.3–3.5 appraisal XML. It composes UAD 2.6 or 3.6 from one JSON model. It runs in a
+        browser, a Web Worker or Node.js.
+      </p>
+      <pre class="snippet"><code>npm install uad.js
+
+import { parseUad, convertUad } from 'uad.js';
+
+const { data, report } = parseUad(xmlString);
+const { xml } = convertUad(xmlString, { target: '3.6' });
+console.log(report.message);</code></pre>
+      <p class="note">
+        Read the <a href="../docs/">public functions, model and coverage</a>, or
+        <a href="../#demo">try the browser demo</a>. The demo keeps the file on your computer.
+      </p>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Start with one file</h2>
+      <p class="lede">Drop a UAD file in the demo. Or add the library and keep the report in your app.</p>
+      <a class="btn" href="../#demo">Open the demo</a>
+      <a class="btn ghost" href="../#install">Add to project</a>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-author">
+      <strong>Built by Corey Burns</strong>
+      <div class="foot-links">
+        <a href="https://github.com/Spuds0588">GitHub</a>
+        <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+        <a href="https://linktr.ee/CoreyBurns">Linktree</a>
+      </div>
+    </div>
+    <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
+    <div class="foot-links">
+      <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="../">Home</a>
+      <a href="../docs/">Docs</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
+    </div>
+    <div class="foot-links" style="margin-top:12px">
+      <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

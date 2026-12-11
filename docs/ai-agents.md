@@ -26,6 +26,12 @@ Supported input:
   define `VALUATION_RESPONSE`. A 3.x message without an appraisal response is
   unsupported.
 
+## Common jobs
+
+- Read a file without vendor software: <https://spuds0588.github.io/UAD.js/guides/open-uad-xml/>
+- Turn UAD XML into JSON: <https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/>
+- Convert UAD 2.6 to 3.6: <https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/>
+
 ## Install
 
 ```bash

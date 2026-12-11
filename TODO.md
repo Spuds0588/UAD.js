@@ -1,7 +1,8 @@
 # TODO — uad.js v1.0.0
 
 Live plan. Mark an item done in the same commit that finishes it.
-All roadmap phases are complete. Open items are under "Pending items".
+The v1 roadmap is complete. Phase 14 adds post-v1 search content. Open items
+are under "Pending items".
 
 ## Phase 0 — Repository and test harness
 
@@ -188,6 +189,17 @@ Phase 6.
 - [x] 2026-12-11 — Synthetic 3.3, 3.4 and 3.5 fixtures. They cover a small
   income property (Form 1025), a single family home (Form 1004) and a
   manufactured home (Form 1004C); eight tests; 60 tests green.
+
+## Phase 14 — Search content and guides
+
+- [x] 2026-12-11 — Home page search copy: job-led H1 and title, problem
+  cards, visible FAQ with matching structured data, and a
+  `SoftwareSourceCode` entry.
+- [x] 2026-12-11 — Guide hub and three articles: open a UAD XML file, UAD XML
+  to JSON, and UAD 2.6 to 3.6. Each page links back to the home page, demo,
+  docs and install steps.
+- [x] 2026-12-11 — Sitemap, README, `llms.txt`, the agent guide and npm
+  keywords updated for the guides.
 
 ## Pending items (not done)
 

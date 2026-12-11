@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UAD.js — Convert UAD 2.6, 3.6 and MISMO 3.3–3.5 Appraisal XML</title>
-  <meta name="description" content="Open-source JavaScript library to parse, compose and convert UAD 2.6 and 3.6 appraisal XML, including older MISMO 3.3–3.5 files, in browsers, Web Workers and Node.js. MIT, runs locally, no server." />
+  <title>UAD XML Parser and Converter in JavaScript | UAD.js</title>
+  <meta name="description" content="Parse, convert and compose UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal XML in JavaScript. Runs in a browser, Web Worker or Node.js. MIT, no upload." />
   <meta name="keywords" content="UAD XML, UAD 3.6, UAD 2.6, convert appraisal XML, URAR, MISMO, appraisal XML, JavaScript XML parser, Form 1004, Form 1004D, web worker, Node.js" />
   <meta name="author" content="Corey Burns (Spuds0588)" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
@@ -15,14 +15,14 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="UAD.js" />
-  <meta property="og:title" content="UAD.js — Convert UAD 2.6 and 3.6 Appraisal XML in JavaScript" />
-  <meta property="og:description" content="Parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML in the browser, a Web Worker or Node.js. One JSON model, a report for every conversion." />
+  <meta property="og:title" content="UAD XML Parser and Converter in JavaScript | UAD.js" />
+  <meta property="og:description" content="Parse, convert and compose UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal XML in JavaScript. One JSON model, a report for every conversion." />
   <meta property="og:url" content="https://spuds0588.github.io/UAD.js/" />
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="UAD.js — Convert UAD 2.6 and 3.6 Appraisal XML" />
+  <meta name="twitter:title" content="UAD XML Parser and Converter in JavaScript" />
   <meta name="twitter:description" content="Open-source JavaScript library for UAD appraisal XML. Runs locally in the browser, a Web Worker or Node.js." />
 
   <script type="application/ld+json">
@@ -77,6 +77,63 @@
   }
   </script>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://spuds0588.github.io/UAD.js/#source",
+        "name": "UAD.js",
+        "description": "JavaScript library that parses, composes and converts UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal XML.",
+        "codeRepository": "https://github.com/Spuds0588/UAD.js",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": ["Browser", "Web Worker", "Node.js"],
+        "license": "https://github.com/Spuds0588/UAD.js/blob/main/LICENSE",
+        "author": { "@id": "https://spuds0588.github.io/UAD.js/#software" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://spuds0588.github.io/UAD.js/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I open a UAD XML file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A UAD XML file is text. Open it in a text editor to see the tags. To read the values as data, parse the file. The open a UAD XML file guide shows how, and the demo does it in your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert UAD 2.6 to 3.6 in JavaScript?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Call convertUad(xml, { target: '3.6' }). The result has the new XML and a report that lists lost, spilled and missing fields. The 2.6 to 3.6 guide explains the field changes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the UAD 3.6 XML contain the PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. A UAD 3.6 delivery is a ZIP with the XML, a separate PDF and an Images folder. A UAD 2.6 XML does contain an embedded Base64 PDF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does uad.js validate GSE rules?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It reports structural differences between the source and the target. It does not enforce GSE, UCDP or EAD business rules, and it does not reject a valid appraisal edit."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="stylesheet" href="./site.css" />
 </head>
 <body>
@@ -87,6 +144,7 @@
     <nav class="top" aria-label="Main">
       <a href="#install">Add to project</a>
       <a href="#demo">Demo</a>
+      <a href="./guides/">Guides</a>
       <a href="./docs/">Docs</a>
       <a href="#agent">AI agents</a>
       <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
@@ -97,14 +155,43 @@
 <main>
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
-      <h1 id="hero-title">Add UAD 2.6 ↔ 3.6 support to your project</h1>
+      <h1 id="hero-title">Parse and convert UAD appraisal XML in JavaScript</h1>
       <p class="lede">
-        <strong>UAD.js</strong> is an open-source JavaScript library that parses, composes and converts UAD appraisal XML between 2.6 and 3.6, and upgrades older MISMO 3.3–3.5 appraisal files to 3.6. It runs in browsers, Web Workers and
-        Node.js. Every call returns a report of lost, spilled and missing fields.
+        <strong>UAD.js</strong> reads UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal XML. It writes UAD 2.6 or 3.6 from one JSON model. It runs in browsers, Web Workers and Node.js, and every call returns a report of lost, spilled and missing fields.
       </p>
       <div class="hero-cta">
         <a class="btn" href="#install">Add it to your project</a>
         <a class="btn ghost" href="./docs/">Read the docs</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="jobs" aria-labelledby="jobs-title">
+    <div class="wrap">
+      <h2 id="jobs-title">Start with your problem</h2>
+      <p class="note">Each guide answers one common question and links to working code.</p>
+      <div class="install-grid">
+        <a class="install card-link" href="./guides/open-uad-xml/">
+          <div class="install-head">Guide</div>
+          <div class="card-body">
+            <h3>Open a UAD XML file</h3>
+            <p class="note">Read the values without vendor software. Keep the file on your computer.</p>
+          </div>
+        </a>
+        <a class="install card-link" href="./guides/uad-xml-to-json/">
+          <div class="install-head">Guide</div>
+          <div class="card-body">
+            <h3>Turn UAD XML into JSON</h3>
+            <p class="note">One model for 2.6, 3.6 and older MISMO 3.3–3.5 files.</p>
+          </div>
+        </a>
+        <a class="install card-link" href="./guides/convert-uad-2-6-to-3-6/">
+          <div class="install-head">Guide</div>
+          <div class="card-body">
+            <h3>Convert UAD 2.6 to 3.6</h3>
+            <p class="note">See the field changes and the code that keeps the report.</p>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -254,6 +341,28 @@ self.onmessage = (event) =&gt; {
     </div>
   </section>
 
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">Common questions</h2>
+      <details open>
+        <summary>How do I open a UAD XML file?</summary>
+        <p>A UAD XML file is text. Open it in a text editor to see the tags. To read the values as data, parse the file. The <a href="./guides/open-uad-xml/">open a UAD XML file guide</a> shows how, and the <a href="#demo">demo</a> does it in your browser.</p>
+      </details>
+      <details>
+        <summary>Can I convert UAD 2.6 to 3.6 in JavaScript?</summary>
+        <p>Yes. Call <code>convertUad(xml, { target: '3.6' })</code>. The result has the new XML and a report that lists lost, spilled and missing fields. The <a href="./guides/convert-uad-2-6-to-3-6/">2.6 to 3.6 guide</a> explains the field changes.</p>
+      </details>
+      <details>
+        <summary>Does the UAD 3.6 XML contain the PDF?</summary>
+        <p>No. A UAD 3.6 delivery is a ZIP with the XML, a separate PDF and an <code>Images</code> folder. A UAD 2.6 XML does contain an embedded Base64 PDF.</p>
+      </details>
+      <details>
+        <summary>Does uad.js validate GSE rules?</summary>
+        <p>No. It reports structural differences between the source and the target. It does not enforce GSE, UCDP or EAD business rules, and it does not reject a valid appraisal edit.</p>
+      </details>
+    </div>
+  </section>
+
   <section class="cta" aria-labelledby="cta-title">
     <div class="wrap">
       <h2 id="cta-title">Move your appraisal data forward without a data-loss incident</h2>
@@ -276,6 +385,7 @@ self.onmessage = (event) =&gt; {
     <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
     <div class="foot-links">
       <a href="https://github.com/Spuds0588/UAD.js">Source</a>
+      <a href="./guides/">Guides</a>
       <a href="./docs/">Docs</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>

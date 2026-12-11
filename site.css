@@ -153,6 +153,23 @@ footer.site a { color: var(--slate); }
 
 .note { font-size: 0.86rem; color: var(--slate); }
 
+.card-link { display: block; color: inherit; text-decoration: none; }
+.card-link:hover { border-color: var(--accent); background: #fbfaf7; }
+.card-link h3 { margin-top: 0; }
+.card-body { padding: 16px 18px 18px; }
+.article-meta { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--faint); margin-top: 18px; }
+.article-body .doc-section:first-child { border-top: 0; padding-top: 20px; }
+.article-body .doc-section h2 { scroll-margin-top: 74px; }
+.article-body .answer p:last-child { margin-bottom: 0; }
+.guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.article-body .related { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.article-body .related .install { height: 100%; }
+
+@media (max-width: 860px) {
+  .guide-grid, .article-body .related { grid-template-columns: 1fr; }
+  .article-body table { display: block; overflow-x: auto; }
+}
+
 /* Documentation page */
 .doc-hero { padding: 56px 0 34px; }
 .doc-hero .lede { font-size: 1.1rem; color: var(--slate); max-width: 70ch; }

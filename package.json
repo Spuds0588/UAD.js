@@ -25,8 +25,12 @@
     "uad",
     "uad-3-6",
     "uad-2-6",
+    "uad-xml",
     "mismo",
+    "mismo-xml",
     "appraisal",
+    "appraisal-xml",
+    "urar",
     "xml-parser",
     "web-worker",
     "isomorphic"

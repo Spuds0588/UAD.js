@@ -10,11 +10,20 @@ Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML, including older
 
 ## Status
 
-Version 1.0.0. All roadmap phases are complete: the canonical model, both
-parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D,
-the anonymized testbed, and the live demo. MISMO 3.3–3.5 appraisal responses
+Version 1.0.0. The v1 roadmap is complete: the canonical model, both parsers
+and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D, the
+anonymized testbed, and the live demo. Guides and search content are a
+post-v1 addition. MISMO 3.3–3.5 appraisal responses
 are a post-v1.0 addition and upgrade to UAD 3.6. Open items are listed in
 `TODO.md` under "Pending items".
+
+## Guides
+
+Short answers to common questions, with working code:
+
+- [Open a UAD XML file](https://spuds0588.github.io/UAD.js/guides/open-uad-xml/) without vendor software.
+- [Convert UAD XML to JSON](https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/) in Node.js or the browser.
+- [Convert UAD 2.6 to UAD 3.6](https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/), including the field changes.
 
 ## Features
 
@@ -345,6 +354,7 @@ parses and converts, so it is safe to use for local checks. Do not commit it.
 - `docs/ai-agents.md` — guide for AI coding agents that add the library, with
   the issue-reporting and PII rules.
 - `docs/index.html` — the public documentation page served on the site.
+- `guides/` — the guide hub and the problem-and-solution articles.
 - `site.css` — shared styles for the home page and the docs page.
 - `llms.txt` — short pointer file for LLM tools.
 - `TODO.md` — the live plan and known gaps.

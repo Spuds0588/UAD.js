@@ -3,6 +3,29 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Guides and search content
+
+Added a guide hub and three problem-and-solution articles. The research found
+the same questions in appraiser forums, Reddit, vendor help pages and GSE
+documents: how to open a UAD XML file, where the embedded PDF is, how to get
+the data into code, and why 2.6 comps and fields do not map cleanly to 3.6.
+
+- `guides/open-uad-xml/` explains the file, the browser demo and a small
+  `parseUad` example. It separates the 2.6 embedded PDF from the 3.6 ZIP.
+- `guides/uad-xml-to-json/` explains why a generic XML parser is not enough,
+  then shows the Node.js and browser calls and the JSON shape.
+- `guides/convert-uad-2-6-to-3-6/` shows the field changes, the conversion
+  code and the report that lists dropped, spilled and missing fields.
+
+The home page now leads with "Parse and convert UAD appraisal XML in
+JavaScript", has a job-led title and description, three problem cards, a
+visible FAQ with matching `FAQPage` data, and a `SoftwareSourceCode` entry.
+The docs page, README, `llms.txt`, agent guide, npm keywords and sitemap link
+the guides.
+
+Verified locally: `npm test` 60 pass, `npm run build` clean, every local link
+resolves, and every JSON-LD block parses.
+
 ## 2026-12-11 — Synthetic 3.3 and 3.5 appraisal packets
 
 Added two committed synthetic older files so the 3.x support is tested on more
