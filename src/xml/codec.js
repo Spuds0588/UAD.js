@@ -67,6 +67,9 @@ export function parseXml(xml) {
   if (typeof xml !== 'string' || xml.trim() === '') {
     throw new Error('uad.js: XML input must be a non-empty string.');
   }
+  if (xml.includes('\u0000')) {
+    throw new Error('uad.js: malformed XML (null byte in input).');
+  }
   const parser = new XMLParser({
     preserveOrder: true,
     ignoreAttributes: false,
@@ -90,6 +93,9 @@ export function parseXml(xml) {
     throw new Error(`uad.js: malformed XML (${error.message}).`);
   }
   const converted = convertNodes(parsed);
+  if (converted.elements.length !== 1) {
+    throw new Error('uad.js: malformed XML (multiple root elements).');
+  }
   const root = converted.elements[0];
   if (!root) throw new Error('uad.js: malformed payload, no root element found.');
   return { declaration: XML_DECLARATION, root };

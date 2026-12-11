@@ -1094,6 +1094,8 @@ function Dn(e) {
 function wn(e) {
   if (typeof e != "string" || e.trim() === "")
     throw new Error("uad.js: XML input must be a non-empty string.");
+  if (e.includes("\0"))
+    throw new Error("uad.js: malformed XML (null byte in input).");
   const t = new Zr.XMLParser({
     preserveOrder: !0,
     ignoreAttributes: !1,
@@ -1114,7 +1116,10 @@ function wn(e) {
   } catch (s) {
     throw new Error(`uad.js: malformed XML (${s.message}).`);
   }
-  const i = Dn(n).elements[0];
+  const r = Dn(n);
+  if (r.elements.length !== 1)
+    throw new Error("uad.js: malformed XML (multiple root elements).");
+  const i = r.elements[0];
   if (!i) throw new Error("uad.js: malformed payload, no root element found.");
   return { declaration: Mn, root: i };
 }
@@ -2343,7 +2348,7 @@ function vs(e, t = {}) {
       l == null ? void 0 : l.yearBuilt
     ), q(S, "SITE/SITE_SIZE_LAYOUT/LotSizeAreaMeasure", l == null ? void 0 : l.lotSizeSqFt), p(S, "SITE/SITE_VIEWS/SITE_VIEW/ViewType", l == null ? void 0 : l.view);
     const $ = R(S, "SALES_HISTORIES/SALES_HISTORY");
-    p($, "OwnershipTransferTransactionType", (l == null ? void 0 : l.saleType) || "Sale"), q($, "OwnershipTransferTransactionAmount", l == null ? void 0 : l.salePrice), p($, "OwnershipTransferDate", l == null ? void 0 : l.saleDate);
+    p($, "OwnershipTransferTransactionType", l == null ? void 0 : l.saleType), q($, "OwnershipTransferTransactionAmount", l == null ? void 0 : l.salePrice), p($, "OwnershipTransferDate", l == null ? void 0 : l.saleDate);
     const X = R(S, "COMPARABLE/COMPARABLE_DETAIL");
     p(X, "PropertyOrdinalNumber", (l == null ? void 0 : l.index) ?? _ + 1), q(X, "SalePriceNetTotalAdjustmentAmount", l == null ? void 0 : l.netAdjustment), q(X, "AdjustedSalesPriceAmount", l == null ? void 0 : l.adjustedSalePrice), q(X, "ProximityToSubjectDistanceLinearMeasure", l == null ? void 0 : l.proximityMiles), p(X, "ComparableWeightType", l == null ? void 0 : l.weight), p(X, "PropertyLocationType", l == null ? void 0 : l.location);
   });

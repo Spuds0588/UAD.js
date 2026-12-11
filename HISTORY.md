@@ -3,6 +3,27 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Local breadth suite: 200 documents
+
+Ran a local, gitignored breadth suite of 200 generated documents. It covers
+3.6 URAR, condo, manufactured, expanded, prefixed, relationship and
+data-source variants; 2.6 Forms 1004, 1073, 1025, 1004C and 1004MC; and 40
+malformed, unsupported or edge-case files. All 200 met the expected outcome:
+198 parsed and round-tripped, and 2 update/completion reports were refused on
+compose. The 23 real samples still give 16 pass, 7 unsupported, 0 fail. The
+fuzz harness gives 22 mutations, 21 parsed, 1 clear error, 0 unclear; the
+250-comparable 3.6 and 200-comparable 2.6 stress files convert in under
+100 ms.
+
+The suite found two defects, now fixed:
+
+- A comparable with no sale type was written back as "Sale". It now stays
+  empty.
+- The XML codec now rejects a null byte and multiple root elements instead of
+  silently taking the first root.
+
+Verified: 46 public tests pass, build clean.
+
 ## 2026-12-11 — v1.0.0: roadmap closeout
 
 Phases 0–6 are complete, and the master dev doc has no phase after 6. Version

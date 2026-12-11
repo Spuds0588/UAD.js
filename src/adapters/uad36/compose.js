@@ -234,7 +234,7 @@ export function composeUad36(data, options = {}) {
     writePath(property, 'SITE/SITE_VIEWS/SITE_VIEW/ViewType', comparable?.view);
 
     const sale = ensure(property, 'SALES_HISTORIES/SALES_HISTORY');
-    writePath(sale, 'OwnershipTransferTransactionType', comparable?.saleType || 'Sale');
+    writePath(sale, 'OwnershipTransferTransactionType', comparable?.saleType);
     writeNumber(sale, 'OwnershipTransferTransactionAmount', comparable?.salePrice);
     writePath(sale, 'OwnershipTransferDate', comparable?.saleDate);
 
