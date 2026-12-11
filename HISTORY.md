@@ -3,6 +3,15 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Phase 5.5: Phase 5 closed out
+
+Phase 5 is complete: 3.6 and 2.6 field expansion, the anonymized testbed, and
+the release checks. Verified: 34 tests pass, build clean, Pages built for
+`23c3d35`, the live page shows 34 tests, and both live conversions keep the
+address, the ADU spill and the value.
+
+Next: Phase 6, the additional 2.6 form adapters (1073, 1025, 1004C, 1004MC).
+
 ## 2026-12-11 — Phase 5.4: anonymized testbed
 
 `scripts/anonymize.mjs` reads a UAD XML file and writes a synthetic copy. It
