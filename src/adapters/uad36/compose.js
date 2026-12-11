@@ -5,7 +5,7 @@
  * `unmappedFields` during parsing are put back by their recorded path, so a
  * 3.6 -> 3.6 round trip keeps every domain value.
  */
-import { buildXml, makeElement, rehydrateBase64, writePath } from '../../xml/codec.js';
+import { buildXml, getChild, makeElement, rehydrateBase64, writePath } from '../../xml/codec.js';
 import { addDropped, addCombined, addMissing, addNote, createReport, finalizeReport } from '../../model/report.js';
 import { createLogger } from '../../utils/logger.js';
 import { formatSpilloverText } from '../../utils/spillover.js';
@@ -246,6 +246,40 @@ export function composeUad36(data, options = {}) {
     writePath(detail, 'ComparableWeightType', comparable?.weight);
     writePath(detail, 'PropertyLocationType', comparable?.location);
   });
+
+  // Comparable data sources: write the DATA_SOURCE entries and the arcs.
+  const sourcedComparables = comparables.filter(
+    (comparable) => comparable?.dataSource || comparable?.verificationSource
+  );
+  if (sourcedComparables.length > 0) {
+    let dataSources = getChild(analysis, 'DATA_SOURCES');
+    if (!dataSources) {
+      dataSources = makeElement('DATA_SOURCES');
+      analysis.children.unshift(dataSources);
+    }
+    const responsePath = UAD36_ANALYSIS_PATH.replace(/\/VALUATION_ANALYSIS$/, '');
+    const relationships = ensure(root, `${responsePath}/RELATIONSHIPS`);
+    let sourceIndex = 0;
+    let relationshipIndex = 0;
+    const addSource = (comparable, index, type, suffix) => {
+      if (!type) return;
+      const label = `DATA_SOURCE_Comp${index + 1}_${suffix}`;
+      const source = ensure(dataSources, `DATA_SOURCE[${sourceIndex}]`);
+      source.attrs['xlink:label'] = label;
+      writePath(source, 'DataSourceType', type);
+      const relationship = ensure(relationships, `RELATIONSHIP[${relationshipIndex}]`);
+      relationship.attrs['xlink:arcrole'] =
+        'urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY';
+      relationship.attrs['xlink:from'] = label;
+      relationship.attrs['xlink:to'] = `PROPERTY_SALESCOMP${index + 1}`;
+      sourceIndex += 1;
+      relationshipIndex += 1;
+    };
+    comparables.forEach((comparable, index) => {
+      addSource(comparable, index, comparable?.dataSource, 'DataSource');
+      addSource(comparable, index, comparable?.verificationSource, 'Verification');
+    });
+  }
 
   // Parties.
   const writeParty = (role, build) => {

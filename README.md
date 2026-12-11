@@ -250,8 +250,9 @@ Known gaps:
 - A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output, because
   UAD 3.6 delivers documents as separate files. The payload stays in
   `attachments[]` and `report.notes` says so.
-- The 3.6 composer writes `xlink:label` on comparable properties but emits no
-  `RELATIONSHIPS` arcs: the v1 model carries no relationship data to link.
+- The 3.6 composer writes data-source `RELATIONSHIPS` arcs for comparable
+  `dataSource` / `verificationSource`; other relationship arcs (signatory,
+  defect) are not carried.
 
 - 2.6 comparable rows are treated as fully mapped; grid columns the v1 slice
   does not name are not carried. This is stated in `report.notes`.
@@ -260,9 +261,9 @@ Known gaps:
   and 1004MC.
 - `neighborhood.marketTrend` is model-only: neither the URAR nor the 1004
   carries the 1004MC market-trend block. It is Phase 6 work.
-- Comparable `dataSource` and `verificationSource` are not mapped: both formats
-  link them through `DATA_SOURCE` relationships, which the v1 model does not
-  carry.
+- Comparable `dataSource` and `verificationSource` are read from 3.6
+  `DATA_SOURCE` relationships and written back. A 2.6 output spills them to the
+  addendum because the 2.6 grid paths are not confirmed.
 - A 2.6 output spills `subject.unitCount` (the 1004 is a one-unit form),
   `subject.manufactured.*` (1004C), `subject.rentSchedule.*` (1025/1007), and
   `subject.propertyType` when it is `MultiFamily`.

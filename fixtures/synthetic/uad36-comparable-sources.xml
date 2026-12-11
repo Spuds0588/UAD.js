@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.mismo.org/residential/2009/schemas" MISMOReferenceModelIdentifier="3.6.0366">
+	<DOCUMENT_SETS>
+		<DOCUMENT_SET>
+			<DOCUMENTS>
+				<DOCUMENT>
+					<DEAL_SETS>
+						<DEAL_SET>
+							<DEALS>
+								<DEAL>
+									<SERVICES>
+										<SERVICE>
+											<VALUATION>
+												<VALUATION_RESPONSE>
+													<VALUATION_ANALYSES>
+														<VALUATION_ANALYSIS>
+															<DATA_SOURCES>
+																<DATA_SOURCE xlink:label="DATA_SOURCE_MLS">
+																	<DataSourceType>MLS</DataSourceType>
+																</DATA_SOURCE>
+																<DATA_SOURCE xlink:label="DATA_SOURCE_Inspection">
+																	<DataSourceType>ExteriorInspection</DataSourceType>
+																</DATA_SOURCE>
+															</DATA_SOURCES>
+															<PROPERTIES>
+																<PROPERTY ValuationUseType="SubjectProperty">
+																	<ADDRESS>
+																		<AddressLineText>123 Synthetic Way</AddressLineText>
+																		<CityName>Exampleville</CityName>
+																		<StateCode>VA</StateCode>
+																		<PostalCode>22000</PostalCode>
+																	</ADDRESS>
+																</PROPERTY>
+																<PROPERTY ValuationUseType="SalesComparable" xlink:label="PROPERTY_SALESCOMP1">
+																	<ADDRESS>
+																		<AddressLineText>11 Example Ct</AddressLineText>
+																		<CityName>Exampleville</CityName>
+																		<StateCode>VA</StateCode>
+																		<PostalCode>22001</PostalCode>
+																	</ADDRESS>
+																	<COMPARABLE>
+																		<COMPARABLE_DETAIL>
+																			<PropertyOrdinalNumber>1</PropertyOrdinalNumber>
+																		</COMPARABLE_DETAIL>
+																	</COMPARABLE>
+																</PROPERTY>
+																<PROPERTY ValuationUseType="SalesComparable" xlink:label="PROPERTY_SALESCOMP2">
+																	<ADDRESS>
+																		<AddressLineText>27 Example Pl</AddressLineText>
+																		<CityName>Exampleville</CityName>
+																		<StateCode>VA</StateCode>
+																		<PostalCode>22002</PostalCode>
+																	</ADDRESS>
+																	<COMPARABLE>
+																		<COMPARABLE_DETAIL>
+																			<PropertyOrdinalNumber>2</PropertyOrdinalNumber>
+																		</COMPARABLE_DETAIL>
+																	</COMPARABLE>
+																</PROPERTY>
+															</PROPERTIES>
+															<VALUATION_REPORT>
+																<VALUATION_RECONCILIATION>
+																	<VALUATION_RECONCILIATION_SUMMARY>
+																		<VALUATION_RECONCILIATION_SUMMARY_DETAIL>
+																			<OpinionOfValueAmount>491000</OpinionOfValueAmount>
+																		</VALUATION_RECONCILIATION_SUMMARY_DETAIL>
+																	</VALUATION_RECONCILIATION_SUMMARY>
+																</VALUATION_RECONCILIATION>
+															</VALUATION_REPORT>
+														</VALUATION_ANALYSIS>
+													</VALUATION_ANALYSES>
+													<RELATIONSHIPS>
+														<RELATIONSHIP xlink:arcrole="urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY" xlink:from="DATA_SOURCE_MLS" xlink:to="PROPERTY_SALESCOMP1"/>
+														<RELATIONSHIP xlink:arcrole="urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY" xlink:from="DATA_SOURCE_Inspection" xlink:to="PROPERTY_SALESCOMP1"/>
+														<RELATIONSHIP xlink:arcrole="urn:fdc:mismo.org:2009:residential/DATA_SOURCE_IsDataSourceFor_PROPERTY" xlink:from="DATA_SOURCE_MLS" xlink:to="PROPERTY_SALESCOMP2"/>
+													</RELATIONSHIPS>
+												</VALUATION_RESPONSE>
+											</VALUATION>
+										</SERVICE>
+									</SERVICES>
+								</DEAL>
+							</DEALS>
+						</DEAL_SET>
+					</DEAL_SETS>
+				</DOCUMENT>
+			</DOCUMENTS>
+		</DOCUMENT_SET>
+	</DOCUMENT_SETS>
+</MESSAGE>

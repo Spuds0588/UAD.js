@@ -337,6 +337,7 @@ export function parseUad36(xml, options = {}) {
   }
 
   // ---- comparables --------------------------------------------------------
+  const comparableByLabel = new Map();
   comps.forEach((property, index) => {
     consumed.add(property);
     const fullBaths = toNumber(
@@ -345,7 +346,7 @@ export function parseUad36(xml, options = {}) {
     const halfBaths = toNumber(
       read(property, 'PROPERTY_UNITS/PROPERTY_UNIT/PROPERTY_UNIT_DETAIL/HalfBathroomCount', consumed)
     );
-    data.salesComparison.comparables.push(createComparable({
+    const comparable = createComparable({
       index:
         toNumber(read(property, 'COMPARABLE/COMPARABLE_DETAIL/PropertyOrdinalNumber', consumed)) ?? index + 1,
       address: {
@@ -384,8 +385,44 @@ export function parseUad36(xml, options = {}) {
         read(property, 'COMPARABLE/COMPARABLE_DETAIL/ProximityToSubjectDistanceLinearMeasure', consumed)
       ),
       weight: read(property, 'COMPARABLE/COMPARABLE_DETAIL/ComparableWeightType', consumed)
-    }));
+    });
+    data.salesComparison.comparables.push(comparable);
+    const label = attrOf(property, 'xlink:label');
+    if (label) comparableByLabel.set(label, comparable);
   });
+
+  // ---- comparable data sources -------------------------------------------
+  // 3.6 links a comparable to its DATA_SOURCE through a RELATIONSHIP arc.
+  const dataSourceByLabel = new Map();
+  const dataSourcesNode = findElement(root, 'DATA_SOURCES');
+  if (dataSourcesNode) {
+    for (const source of getChildren(dataSourcesNode, 'DATA_SOURCE')) {
+      const label = attrOf(source, 'xlink:label');
+      if (!label) continue;
+      dataSourceByLabel.set(label, {
+        node: source,
+        type: childText(source, 'DataSourceType')
+      });
+    }
+  }
+  const relationshipsNode = findElement(root, 'RELATIONSHIPS');
+  if (relationshipsNode) {
+    for (const relationship of getChildren(relationshipsNode, 'RELATIONSHIP')) {
+      const arcrole = attrOf(relationship, 'xlink:arcrole') || '';
+      if (!arcrole.endsWith('DATA_SOURCE_IsDataSourceFor_PROPERTY')) continue;
+      const source = dataSourceByLabel.get(attrOf(relationship, 'xlink:from'));
+      const comparable = comparableByLabel.get(attrOf(relationship, 'xlink:to'));
+      if (!source || !comparable || !source.type) continue;
+      const isVerification = source.type === 'ExteriorInspection' || source.type === 'PhysicalMeasurement';
+      if (isVerification) {
+        if (!comparable.verificationSource) comparable.verificationSource = source.type;
+      } else if (!comparable.dataSource) {
+        comparable.dataSource = source.type;
+      }
+      consumed.add(source.node);
+      consumed.add(relationship);
+    }
+  }
 
   // ---- approaches and reconciliation --------------------------------------
   const reportNode = getChild(analysis, 'VALUATION_REPORT');

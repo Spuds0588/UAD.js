@@ -92,6 +92,21 @@ test('a 3.6 manufactured-home document selects Form 1004C', () => {
   assert.equal(composeUad(parsed.data, { target: '2.6', ...QUIET }).report.formType, '1004C');
 });
 
+test('3.6 comparable data sources come from DATA_SOURCE relationships', () => {
+  const parsed = parseUad(readFixture('uad36-comparable-sources.xml'), QUIET);
+  const [first, second] = parsed.data.salesComparison.comparables;
+  assert.equal(first.dataSource, 'MLS');
+  assert.equal(first.verificationSource, 'ExteriorInspection');
+  assert.equal(second.dataSource, 'MLS');
+  assert.equal(second.verificationSource, '');
+
+  const { xml } = composeUad(parsed.data, { target: '3.6', ...QUIET });
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.data.salesComparison.comparables[0].dataSource, 'MLS');
+  assert.equal(again.data.salesComparison.comparables[0].verificationSource, 'ExteriorInspection');
+  assert.equal(again.data.salesComparison.comparables[1].dataSource, 'MLS');
+});
+
 test('a namespace-prefixed 3.6 root parses like the default namespace', () => {
   const plainXml = readFixture('uad36-urar-basic.xml');
   const prefixedXml = readFixture('uad36-urar-prefixed.xml');

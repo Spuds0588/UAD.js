@@ -147,6 +147,14 @@ where the doc puts them.
 - [x] 2026-12-11 — Synthetic condo and manufactured-home fixtures; 44 tests
   green.
 
+## Phase 10 — Comparable data sources from 3.6 relationships
+
+- [x] 2026-12-11 — Read `DATA_SOURCES` and `DATA_SOURCE_IsDataSourceFor_PROPERTY`
+  arcs; fill `comparable.dataSource` and `comparable.verificationSource`.
+- [x] 2026-12-11 — Write the sources and arcs back on 3.6 compose.
+- [x] 2026-12-11 — Synthetic `uad36-comparable-sources.xml` and a round-trip
+  test; 45 tests green.
+
 ## Pending items (not done)
 
 These are known and tracked. They do not block v1.0.0.
@@ -155,8 +163,6 @@ These are known and tracked. They do not block v1.0.0.
   `PROPERTY_DETAIL/PropertyType`, `PropertyUnitCount`, the PROJECT HOA fields,
   `MANUFACTURED_HOME`, `RENT_SCHEDULE_UNIT`, `MARKET_CONDITIONS`, and comparable
   garage/basement/location.
-- [ ] Comparable `dataSource` / `verificationSource`: MISMO 3.6 links them
-  through `DATA_SOURCE` relationships, which the v1 model lacks.
 - [ ] UAD 2.6 comparable rows are treated as fully mapped; unlisted grid columns
   are not carried into the model (reported in `report.notes`).
 - [ ] 2.6 sale dates are `MM/YY`; the model keeps `YYYY-MM` and the day is lost.
@@ -167,5 +173,5 @@ These are known and tracked. They do not block v1.0.0.
 - [ ] A 2.6 → 3.6 conversion cannot embed the document in the 3.6 output (UAD
   3.6 delivers documents as separate files). The payload stays in
   `attachments[]` and `report.notes` records it.
-- [ ] The 3.6 composer writes `xlink:label` on comparable properties but emits
-  no `RELATIONSHIPS` arcs, because the v1 model carries no relationship data.
+- [ ] The 3.6 composer emits data-source `RELATIONSHIPS` arcs; other
+  relationship arcs (signatory, defect) are not carried.
