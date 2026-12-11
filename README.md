@@ -35,7 +35,13 @@ npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
 npm run dev     # local copy of the demo page
 ```
 
-`npm test` runs eight suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the five 2.6 forms, and the real-world regression guards.
+`npm test` runs eight suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the 2.6 forms, and the real-world regression guards.
+
+## For AI coding agents
+
+Agents should start with [`docs/ai-agents.md`](./docs/ai-agents.md). It has the install steps, the API, the integration rules, test guidance and the issue-reporting rules. `llms.txt` points to it too.
+
+If you find a bug or a missing mapping, open an issue at <https://github.com/Spuds0588/UAD.js/issues> with the smallest synthetic file that reproduces it. Remove or replace all personal data (PII) first. Never attach a real appraisal.
 
 ## Usage
 
@@ -313,6 +319,9 @@ parses and converts, so it is safe to use for local checks. Do not commit it.
 
 - `AGENTS.md` — engineering rules, including the limited-memory dev-environment
   cleanup rule and the sub-phase workflow.
+- `docs/ai-agents.md` — guide for AI coding agents that add the library, with
+  the issue-reporting and PII rules.
+- `llms.txt` — short pointer file for LLM tools.
 - `TODO.md` — the live plan and known gaps.
 - `HISTORY.md` — the build log and hard-won MISMO path insights.
 - `fixtures/synthetic/` — 100% synthetic UAD 2.6 and 3.6 files.

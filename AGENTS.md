@@ -136,9 +136,9 @@ Documentation is part of every change, not a follow-up:
 - `HISTORY.md` is the log. Add an entry for every sub-phase and every
   non-obvious insight (a MISMO path discovery, a bug cause, a design
   decision) the moment you learn it.
-- `README.md` documents the current public behavior. If the API, the model,
-  the mapping coverage, or a limitation changes, update the README in the
-  same commit.
+- `README.md` documents the current public behavior. If the API, the model, the mapping coverage, or a limitation changes, update the README in the same commit.
+- `docs/ai-agents.md` and `llms.txt` are the agent-facing entry points. If the
+  install steps or the public API change, update them in the same commit.
 - Never delete history to make the log clean. Correct it.
 
 Record progress aggressively: it is cheaper to write a paragraph now than to

@@ -51,6 +51,8 @@ All roadmap phases are complete. Open items are under "Pending items".
 - [x] 2026-12-11 — `robots.txt`, `sitemap.xml`, canonical + Open Graph tags.
 - [x] 2026-12-11 — Verified the Pages build serves the page and `dist/uad.iife.js`,
   and that the live page converts 3.6 -> 2.6 with addendum spillover.
+- [x] 2026-12-11 — Home page leads with install snippets, an AI agent prompt and
+  the agent guide (`docs/ai-agents.md`, `llms.txt`). Author block moved to the footer.
 
 ## Phase 5 — Field expansion and anonymized testbed (post-v1)
 

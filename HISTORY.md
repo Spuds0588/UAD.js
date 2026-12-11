@@ -3,6 +3,21 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — Home page install focus and agent guide
+
+Reworked the home page. The hero now leads with "Add it to your project" and
+points at a new install section with copy-paste snippets for npm and a bundler,
+a plain script tag, a browser ES module and a Web Worker. The old "Try it in
+your browser" button is now a secondary "Open the demo" link, and the hero copy
+is shorter. The author block moved from its own section into the footer.
+
+Added a "Let an AI coding agent add it for you" section with a copy-paste
+prompt. The prompt sends the agent to `docs/ai-agents.md`, the install steps and
+the issue tracker. The new guide gives an agent the API, integration rules,
+test guidance and issue-reporting rules, and asks it to remove or replace PII
+before it posts a synthetic reproduction. `llms.txt` points LLM tools at the
+guide, and the README links to both.
+
 ## 2026-12-11 — UAD 2.6 Form 1004D update and completion reports
 
 Added UAD 2.6 Form 1004D (`FNM1004D` / `FNM442`) update and completion support.

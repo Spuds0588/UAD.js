@@ -118,10 +118,16 @@
     .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
     .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 
-    .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
     .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
     .stat b { display: block; font-family: var(--serif); font-size: 1.5rem; }
     .stat small { color: var(--slate); font-size: 0.82rem; }
+
+    .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .install { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .install-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fbfaf7; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); }
+    .install pre.snippet { border-radius: 0; margin: 0; padding: 14px; font-size: 0.76rem; }
+    .panel pre.snippet { border-radius: 0; margin: 0; white-space: pre-wrap; word-break: break-word; }
 
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
@@ -189,11 +195,14 @@
     footer.site { border-top: 1px solid var(--line); padding: 30px 0 48px; color: var(--slate); font-size: 0.86rem; }
     footer.site a { color: var(--slate); }
     .foot-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+    .foot-author { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+    .foot-author strong { color: var(--ink); }
+    .foot-author p { margin: 6px 0 0; max-width: 66ch; }
 
     .note { font-size: 0.86rem; color: var(--slate); }
 
     @media (max-width: 860px) {
-      .demo, .grid-3, .steps, .hero-stats { grid-template-columns: 1fr; }
+      .demo, .grid-3, .steps, .hero-stats, .install-grid { grid-template-columns: 1fr; }
       nav.top { display: none; }
       section { padding: 46px 0; }
     }
@@ -205,10 +214,10 @@
   <div class="wrap">
     <div class="brand">uad<span>.js</span></div>
     <nav class="top">
+      <a href="#install">Add to project</a>
       <a href="#demo">Live demo</a>
-      <a href="#features">Features</a>
+      <a href="#agent">AI agents</a>
       <a href="#api">API</a>
-      <a href="#coverage">Coverage</a>
       <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
     </nav>
   </div>
@@ -217,22 +226,69 @@
 <section class="hero">
   <div class="wrap">
     <div class="eyebrow">UAD 3.6 mandate: 2 Nov 2026 · UAD 2.6 retires: 28 Jun 2027</div>
-    <h1>Translate appraisal XML between UAD 2.6 and UAD 3.6 without losing a field</h1>
+    <h1>Add UAD 2.6 ↔ 3.6 support to your project</h1>
     <p class="lede">
-      <strong>uad.js</strong> parses, composes, and converts UAD appraisal XML through one canonical
-      UAD 3.6 JSON model. When a value cannot map, it tells you — and appends it to the addendum
-      instead of dropping it.
+      <strong>uad.js</strong> parses, composes and converts UAD appraisal XML through one UAD 3.6
+      JSON model. When a field cannot map, the report names it. Fields that 2.6 cannot hold go to
+      the addendum, not the bin.
     </p>
     <div class="hero-cta">
-      <a class="btn" href="#demo">Try it in your browser</a>
-      <a class="btn ghost" href="https://github.com/Spuds0588/UAD.js">Read the source</a>
+      <a class="btn" href="#install">Add it to your project</a>
+      <a class="btn ghost" href="#demo">Open the demo</a>
     </div>
     <div class="hero-stats">
       <div class="stat"><b>2.6 ↔ 3.6</b><small>Both directions, one model</small></div>
       <div class="stat"><b>0</b><small>DOM or Node-only APIs in <code>src/</code></small></div>
-      <div class="stat"><b>100%</b><small>Synthetic fixtures, no real data</small></div>
-      <div class="stat"><b>46</b><small>Tests: round trip, telemetry, worker guard, stress</small></div>
+      <div class="stat"><b>51</b><small>Tests, synthetic data only</small></div>
     </div>
+  </div>
+</section>
+
+<section class="wash" id="install">
+  <div class="wrap">
+    <h2>Add it to your project</h2>
+    <p class="note">Use the npm package in a bundler, a script tag in plain HTML, an ES module in the browser, or a Web Worker. The build has no runtime dependencies.</p>
+    <div class="install-grid">
+      <div class="install">
+        <div class="install-head">npm · Vite, Next.js, webpack</div>
+        <pre class="snippet"><code>npm install uad.js
+
+// src/convert.js
+import { convertUad } from 'uad.js';
+
+const { xml, report } = convertUad(xmlString, { target: '3.6' });
+console.log(report.message);</code></pre>
+      </div>
+      <div class="install">
+        <div class="install-head">Plain HTML · one script tag</div>
+        <pre class="snippet"><code>&lt;script src="https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.iife.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const { xml, report } = UadJS.convertUad(xmlString, { target: '2.6' });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="install">
+        <div class="install-head">Browser ES module · no build step</div>
+        <pre class="snippet"><code>&lt;script type="module"&gt;
+  import { parseUad } from 'https://cdn.jsdelivr.net/gh/Spuds0588/UAD.js@main/dist/uad.js';
+
+  const { data, report } = parseUad(xmlString);
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="install">
+        <div class="install-head">Web Worker · keep the UI thread free</div>
+        <pre class="snippet"><code>import { convertUad } from 'uad.js';
+
+self.onmessage = (event) =&gt; {
+  const { xml, report } = convertUad(event.data.xml, { target: '3.6' });
+  self.postMessage({ xml, report });
+};</code></pre>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">
+      Node.js uses the same <code>import</code>. CommonJS uses <code>require('uad.js')</code>.
+      Full install notes and the model are in the
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">agent and developer guide</a>.
+    </p>
   </div>
 </section>
 
@@ -418,19 +474,37 @@ console.log(report.message);
   </div>
 </section>
 
-<section class="wash" id="author">
+<section class="wash" id="agent">
   <div class="wrap">
-    <h2>Built by Corey Burns</h2>
-    <p style="max-width:66ch">
-      Corey builds mortgage data tooling: MISMO parsers, UCD and ULAD pipelines, and
-      zero-backend document workflows. <strong>uad.js</strong> is the sister project to
-      <a href="https://github.com/Spuds0588/MISMO.js">mismo.js</a>.
-    </p>
-    <div class="hero-cta" style="margin-bottom:0">
-      <a class="btn ghost" href="https://github.com/Spuds0588">GitHub</a>
-      <a class="btn ghost" href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
-      <a class="btn ghost" href="https://linktr.ee/CoreyBurns">Linktree</a>
+    <h2>Let an AI coding agent add it for you</h2>
+    <p class="note">Paste this prompt into your agent: Claude Code, Cursor, Codex, Copilot or any other. It sends the agent to the guide, the install steps and the issue tracker.</p>
+    <div class="panel">
+      <div class="panel-head">
+        <strong>Copy-paste prompt</strong>
+        <span class="spacer"></span>
+        <button class="btn ghost" type="button" id="copy-prompt" style="padding:6px 11px;font-size:0.82rem">Copy prompt</button>
+      </div>
+      <pre class="snippet" id="agent-prompt"><code>You are adding uad.js to this project.
+
+1. Read the guide at https://raw.githubusercontent.com/Spuds0588/UAD.js/main/docs/ai-agents.md
+   and the README at https://github.com/Spuds0588/UAD.js
+2. Install with `npm install uad.js`. Use the CDN script tag only if the project
+   has no bundler.
+3. Use parseUad, composeUad, convertUad or detectUadFormat. Do not write a new
+   UAD XML parser and do not bypass the UAD 3.6 JSON model.
+4. Keep the TranslationReport. Log report.dropped and report.combined, or show
+   them in the UI. Do not hide a lost or spilled field.
+5. Test with a synthetic file. Every unsupported form or path must be reported,
+   not silently dropped.
+6. Do not add GSE or UCDP compliance validation. uad.js reports structural
+   differences only.
+7. If you find a bug or a missing mapping, open an issue at
+   https://github.com/Spuds0588/UAD.js/issues with a synthetic reproduction.
+   Remove or replace all personal data (PII) first.</code></pre>
     </div>
+    <p class="note" style="margin-top:16px">
+      The guide asks the agent to file issues with synthetic data only. Do not paste real appraisal XML into a public issue.
+    </p>
   </div>
 </section>
 
@@ -444,11 +518,21 @@ console.log(report.message);
 
 <footer class="site">
   <div class="wrap">
+    <div class="foot-author">
+      <strong>Built by Corey Burns</strong>
+      <p>MISMO parsers, UCD and ULAD pipelines, and zero-backend document workflows. uad.js is the sister project to <a href="https://github.com/Spuds0588/MISMO.js">mismo.js</a>.</p>
+      <div class="foot-links">
+        <a href="https://github.com/Spuds0588">GitHub</a>
+        <a href="https://www.linkedin.com/in/coreytburns">LinkedIn</a>
+        <a href="https://linktr.ee/CoreyBurns">Linktree</a>
+      </div>
+    </div>
     <div>uad.js v1.0.0 — parse, compose, and convert UAD 2.6 ↔ UAD 3.6 appraisal XML.</div>
     <div class="foot-links">
       <a href="https://github.com/Spuds0588/UAD.js">Source</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>
+      <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
       <a href="https://github.com/Spuds0588/MISMO.js">Sister project: mismo.js</a>
     </div>
     <div class="foot-links" style="margin-top:12px">
@@ -660,6 +744,24 @@ console.log(report.message);
     input.value = await file.text();
     reportEl.innerHTML = `<span class="ok">Loaded ${escapeHtml(file.name)} (${Math.round(file.size / 1024)} KB).</span>`;
     showTab('report');
+  });
+
+  document.getElementById('copy-prompt').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const text = document.getElementById('agent-prompt').textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      // Clipboard access can fail on an insecure origin. Select the text instead.
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('agent-prompt'));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
   });
 
   input.value = SAMPLE_36;

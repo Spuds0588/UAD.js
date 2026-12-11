@@ -1,0 +1,25 @@
+# UAD.js
+
+> Parse, compose and convert UAD 2.6 and UAD 3.6 appraisal XML in browsers, Web Workers and Node.js through one canonical UAD 3.6 JSON model. Every call returns a report of dropped, combined and missing fields. MIT license. Synthetic test data only.
+
+Read the agent guide first: https://raw.githubusercontent.com/Spuds0588/UAD.js/main/docs/ai-agents.md
+
+## Docs
+
+- Agent and developer guide: https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md
+- README, API and mapping coverage: https://github.com/Spuds0588/UAD.js/blob/main/README.md
+- Engineering rules: https://github.com/Spuds0588/UAD.js/blob/main/AGENTS.md
+- Build log: https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md
+- Legacy a la mode FORMINFO note: https://github.com/Spuds0588/UAD.js/blob/main/docs/legacy-forminfo.md
+
+## Install
+
+npm install uad.js
+
+Public API: parseUad, composeUad, convertUad, detectUadFormat, detectUadForm.
+
+## Notes
+
+- Do not add GSE, UCDP or EAD compliance validation. The library reports structural differences only.
+- Base64 documents stay opaque in attachments[] and are never decoded.
+- When a mapping is missing or a file fails, open an issue at https://github.com/Spuds0588/UAD.js/issues with a synthetic reproduction. Remove or replace all personal data (PII) first.
