@@ -9,11 +9,10 @@ Parse, compose, and translate UAD 2.6 ↔ UAD 3.6 appraisal XML in browsers, Web
 
 ## Status
 
-Version 1.0.0. All roadmap phases (0–6) are complete: the canonical model,
-both parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C and 1004MC,
+Version 1.0.0. All roadmap phases are complete: the canonical model, both
+parsers and composers, UAD 2.6 Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D,
 the anonymized testbed, and the live demo. Open items are listed in `TODO.md`
-under "Pending items". The main one is Form 1004D support for 2.6 update and
-completion reports.
+under "Pending items".
 
 ## Features
 
@@ -21,6 +20,7 @@ completion reports.
 - **Loss is reported, never silent.** Each operation returns a `TranslationReport` with `dropped`, `combined`, `missing`, and a one-line `message`.
 - **Addendum spillover on by default.** ADU structures, extra structures, defects, commentary, and unmapped fields that 2.6 cannot hold are appended to the 1004 Additional Features comment instead of being dropped.
 - **Unknown fields are kept.** Both parsers capture unmapped leaves with a rebuildable path, so a 3.6 → 3.6 round trip keeps domain values the v1 mapping does not name yet.
+- **Update and completion reports.** UAD 3.6 `ValuationUpdate` / `ValuationCompletion` and UAD 2.6 Form 1004D parse and compose with their narratives, defects and skipped approach sections.
 - **Large Base64 stays out of the JSON.** Payloads are extracted into `attachments[]` as opaque strings, then rehydrated untouched on output.
 - **Web Worker and Node safe.** No DOM APIs, no Node built-ins in `src/`; the XML library is isolated in one module.
 
@@ -239,13 +239,13 @@ non-field facts, such as an attachment that the target format cannot embed.
 | Primary comparable grid columns | yes | yes |
 | Improvements, GLA, rooms, baths | yes (multi-structure) | first structure |
 | ADU structures | yes | spills to addendum |
-| Defects + repair cost | yes | spills to addendum |
-| Sales comparison grid | yes | yes (primary columns) |
-| Approaches and reconciliation | yes | yes |
+| Defects + repair cost | yes | 1004D `REPAIRS`; other 2.6 forms spill to addendum |
+| Sales comparison grid | yes | yes (primary columns; 1004D has no grid) |
+| Approaches and reconciliation | yes | yes (1004D skips approaches) |
 | Commentary / addenda | yes | Additional Features comment |
 | Embedded Base64 documents | yes | yes (`REPORT/EMBEDDED_FILE`) |
-| Appraisal update / completion | yes (document type + blocks) | no (Form 1004D not yet) |
-| 2.6 form adapters | URAR, AppraisalUpdate, CompletionReport | 1004, 1073, 1025, 1004C, 1004MC |
+| Appraisal update / completion | yes (document type + blocks) | yes (1004D update and completion; blocks, defects and skipped approaches) |
+| 2.6 form adapters | URAR, AppraisalUpdate, CompletionReport | 1004, 1073, 1025, 1004C, 1004MC, 1004D |
 
 Known gaps:
 
@@ -260,8 +260,7 @@ Known gaps:
   does not name are not carried. This is stated in `report.notes`.
 - A 2.6 sale date is `MM/YY`, so the model keeps `YYYY-MM` and the day is lost.
 - 3.6 output covers the URAR, appraisal update and completion reports. 2.6
-  output covers Forms 1004, 1073, 1025, 1004C and 1004MC; Form 1004D is not
-  yet supported.
+  output covers Forms 1004, 1073, 1025, 1004C, 1004MC and 1004D.
 - `neighborhood.marketTrend` is read from 3.6 `MARKET_INVENTORIES` and
   written back. The 2.6 1004MC form carries the four summary fields; the 3.6
   output also carries the active-listing and total-sales counts.

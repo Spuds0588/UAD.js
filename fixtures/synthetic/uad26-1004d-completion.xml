@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VALUATION_RESPONSE xmlns="http://www.mismo.org/residential/2009/schemas">
+	<REPORT AppraisalFormType="FNM1004D" AppraiserAdditionalFileIdentifier="SYN-1004D-COMPLETION-0001" AppraiserReportSignedDate="2026-05-02">
+		<FORM AppraisalReportContentName="Appraisal Update and/or Completion Report"/>
+	</REPORT>
+	<PARTIES>
+		<LENDER _UnparsedName="Synthetic Lender LLC" AppraisalFormsUnparsedAddress="500 Example Blvd, Exampleville, VA 22000"/>
+		<BORROWER>
+			<BORROWER_EXTENSION>
+				<BORROWER_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+					<BORROWER_EXTENSION_SECTION_DATA>
+						<BORROWER_NAME GSEBorrowerName="Sample Borrower"/>
+					</BORROWER_EXTENSION_SECTION_DATA>
+				</BORROWER_EXTENSION_SECTION>
+			</BORROWER_EXTENSION>
+		</BORROWER>
+		<APPRAISER _Name="Dana Appraiser">
+			<APPRAISER_LICENSE _Type="License" _Identifier="CR-000111" _State="VA"/>
+		</APPRAISER>
+	</PARTIES>
+	<PROPERTY _StreetAddress="123 Synthetic Way" _City="Exampleville" _State="VA" _PostalCode="22000" _County="Example">
+		<_LEGAL_DESCRIPTION _Type="Other" _TypeOtherDescription="LongLegal" _TextDescription="Lot 4, Example Subdivision"/>
+		<_IDENTIFICATION>
+			<PROPERTY_IDENTIFICATION_EXTENSION>
+				<PROPERTY_IDENTIFICATION_EXTENSION_SECTION ExtensionSectionOrganizationName="UNIFORM APPRAISAL DATASET">
+					<PROPERTY_IDENTIFICATION_EXTENSION_SECTION_DATA>
+						<PARCEL_IDENTIFIER GSEAssessorsParcelIdentifier="000-11-222"/>
+					</PROPERTY_IDENTIFICATION_EXTENSION_SECTION_DATA>
+				</PROPERTY_IDENTIFICATION_EXTENSION_SECTION>
+			</PROPERTY_IDENTIFICATION_EXTENSION>
+		</_IDENTIFICATION>
+		<SALES_CONTRACT _Amount="485000" _Date="2026-02-20" _ArmsLengthIndicator="Y"/>
+		<NEIGHBORHOOD _Name="Example Heights" PropertyNeighborhoodLocationType="Suburban" _BuiltupRangeType="Over75Percent" _PropertyValueTrendType="Stable"/>
+		<SITE _AreaDescription="8712 sf" _ZoningClassificationIdentifier="R1-6" _ZoningComplianceType="Legal"/>
+		<STRUCTURE PropertyStructureBuiltYear="1998" GrossLivingAreaSquareFeetCount="1842" TotalRoomCount="8" TotalBedroomCount="4" TotalBathroomCount="2.1"/>
+		<PROPERTY_ANALYSIS _Type="AdditionalFeatures" _Comment="Completion addendum."/>
+	</PROPERTY>
+	<VALUATION PropertyAppraisedValueAmount="491000" AppraisalEffectiveDate="2026-04-30">
+		<_RECONCILIATION _SummaryComment="Completion summary." _ConditionsComment="Subject to completion items.">
+			<_CONDITION_OF_APPRAISAL _Type="SubjectToCompletion"/>
+			<REPAIRS _TotalCostAmount="3500" _Description="Completion items">
+				<REPAIR_ITEM _SequenceIdentifier="1" _Description="Install missing handrail at rear steps." _CostAmount="500"/>
+				<REPAIR_ITEM _SequenceIdentifier="2" _Description="Repair water-damaged carpet in hall." _CostAmount="3000"/>
+			</REPAIRS>
+		</_RECONCILIATION>
+	</VALUATION>
+	<APPRAISAL_UPDATE AppraisalUpdateIndicator="N" AppraisalCompletionCertificateIndicator="Y" AppraisalCompletionCertificateComment="Synthetic completion narrative." AppraisalReviewOriginalAppraisalEffectiveDate="2026-01-10" AppraisalReviewOriginalAppraisedValueAmount="480000" PropertyMarketValueDecreasedIndicator="N" PropertyImprovementsCompletedIndicator="Y"/>
+</VALUATION_RESPONSE>

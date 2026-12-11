@@ -1,7 +1,7 @@
 # TODO — uad.js v1.0.0
 
 Live plan. Mark an item done in the same commit that finishes it.
-All roadmap phases (0–6) are complete. Open items are under "Pending items".
+All roadmap phases are complete. Open items are under "Pending items".
 
 ## Phase 0 — Repository and test harness
 
@@ -161,6 +161,15 @@ where the doc puts them.
   `data.relationships` and write them back on 3.6 compose.
 - [x] 2026-12-11 — Synthetic `uad36-relationships.xml` and a round-trip test;
   46 tests green.
+
+## Phase 12 — UAD 2.6 Form 1004D update and completion reports
+
+- [x] 2026-12-11 — Add the 1004D form (`FNM1004D` / `FNM442`) to the 2.6 registry.
+- [x] 2026-12-11 — Parse `APPRAISAL_UPDATE` into `AppraisalUpdate` or
+  `CompletionReport`, and map `REPAIRS/REPAIR_ITEM` entries to defects.
+- [x] 2026-12-11 — Compose the 1004D update/completion block, defects and skipped
+  approach sections; map the narrative to and from 3.6 update/completion blocks.
+- [x] 2026-12-11 — Synthetic 2.6 update and completion fixtures; 51 tests green.
 
 ## Pending items (not done)
 

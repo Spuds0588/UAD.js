@@ -371,13 +371,48 @@ export function composeUad36(data, options = {}) {
     documentType
   );
 
+  // A 2.6 1004D keeps its update or completion narrative in APPRAISAL_UPDATE.
+  // Map the comment and effective date into the 3.6 update/completion block.
+  const mappedSourcePaths = new Set();
+  const sourceUpdateFields = (Array.isArray(data?.unmappedFields) ? data.unmappedFields : []).filter(
+    (field) => field?.format === '2.6' && field.path?.startsWith('APPRAISAL_UPDATE@')
+  );
+  if (
+    sourceUpdateFields.length &&
+    (report.formType === 'AppraisalUpdate' || report.formType === 'CompletionReport')
+  ) {
+    const isCompletion = report.formType === 'CompletionReport';
+    const block = ensure(valuationReport, isCompletion ? 'VALUATION_COMPLETION' : 'VALUATION_UPDATE');
+    const detail = isCompletion ? ensure(block, 'VALUATION_COMPLETION_DETAIL') : block;
+    const comment = sourceUpdateFields.find((field) =>
+      isCompletion
+        ? field.path === 'APPRAISAL_UPDATE@AppraisalCompletionCertificateComment'
+        : field.path === 'APPRAISAL_UPDATE@AppraisalUpdateComment'
+    );
+    if (comment?.value) {
+      writePath(
+        detail,
+        isCompletion ? 'AppraisalCompletionCommentText' : 'AppraisalUpdateCommentDescription',
+        comment.value
+      );
+      mappedSourcePaths.add(comment.path);
+    }
+    if (data?.metadata?.effectiveDate) {
+      writePath(
+        detail,
+        isCompletion ? 'AppraisalCompletionReportEffectiveDate' : 'AppraisalUpdateReportEffectiveDate',
+        data.metadata.effectiveDate
+      );
+    }
+  }
+
   // Put back everything the parser could not map.
   let restored = 0;
   const fromOtherFormats = [];
   for (const field of Array.isArray(data?.unmappedFields) ? data.unmappedFields : []) {
     if (!field || !field.path) continue;
     if (field.format && field.format !== '3.6') {
-      fromOtherFormats.push(field);
+      if (!mappedSourcePaths.has(field.path)) fromOtherFormats.push(field);
       continue;
     }
     if (writePath(analysis, field.path, field.value)) restored += 1;

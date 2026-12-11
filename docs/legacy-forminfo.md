@@ -51,3 +51,12 @@ Recommendation: keep `FORMINFO` out of scope. Keep the clear
 a separate read-only importer could map the common fields (subject address,
 form number, UAD version) for review, but it should not claim UAD compliance
 and it should not be part of the UAD 2.6/3.6 adapters.
+
+## Update after 2.6 Form 1004D support
+
+The 1004D work does not change this recommendation. Form 1004D is a MISMO 2.6
+Errata 1 form (`FNM1004D` / `FNM442`), and its XML uses the standard
+`VALUATION_RESPONSE` structure. The a la mode `FORMINFO` files are still a
+vendor format with no public schema. Supporting 1004D does not make `FORMINFO`
+a UAD format, and it does not help a UCDP or EAD submission. Keep `FORMINFO`
+out of scope.

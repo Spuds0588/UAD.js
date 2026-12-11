@@ -85,22 +85,34 @@ export function detectUadForm(data) {
 
 export function composeUad(data, options = {}) {
   const target = options.target || '3.6';
-  // A 2.6 file can declare a form the library does not support (2055, 1075,
-  // 1004D). Parsing keeps its values, but composing must not relabel it.
-  const supportedSourceForms = new Set(['FNM1004', 'FNM1073', 'FNM1025', 'FNM1004C', 'FNM1004MC']);
+  // A 2.6 file can declare a form the library does not support (2055, 1075).
+  // Parsing keeps its values, but composing must not relabel it.
+  const supportedSourceForms = new Set([
+    'FNM1004',
+    'FNM1073',
+    'FNM1025',
+    'FNM1004C',
+    'FNM1004MC',
+    'FNM1004D',
+    'FNM442'
+  ]);
   const sourceFormCode = data?.metadata?.sourceFormCode;
   if (sourceFormCode && !supportedSourceForms.has(sourceFormCode)) {
     throw new Error(
-      `uad.js: source form ${sourceFormCode} is not supported (use 1004, 1073, 1025, 1004C or 1004MC).`
+      `uad.js: source form ${sourceFormCode} is not supported (use 1004, 1073, 1025, 1004C, 1004MC or 1004D).`
     );
   }
   if (target === '3.6') {
-    // A 2.6 form converts into the 3.6 URAR model. A 3.6 update or completion
+    // A 2.6 URAR converts into the 3.6 URAR model. A 2.6 1004D update or
+    // completion report keeps its purpose, and a 3.6 update or completion
     // report keeps its own document type.
+    const sourceFormType = data?.metadata?.formType;
     const formType =
       data?.metadata?.sourceFormat === '2.6'
-        ? 'URAR'
-        : options.formType || data?.metadata?.formType || 'URAR';
+        ? sourceFormType === 'AppraisalUpdate' || sourceFormType === 'CompletionReport'
+          ? sourceFormType
+          : 'URAR'
+        : options.formType || sourceFormType || 'URAR';
     return composeUad36(data, { ...options, formType });
   }
   if (target === '2.6') {
@@ -110,7 +122,7 @@ export function composeUad(data, options = {}) {
     if (formType === 'URAR') formType = detectUadForm(data);
     if (!formByType(formType)) {
       throw new Error(
-        `uad.js: unsupported UAD 2.6 form "${formType}" (use 1004, 1073, 1025, 1004C or 1004MC).`
+        `uad.js: unsupported UAD 2.6 form "${formType}" (use 1004, 1073, 1025, 1004C, 1004MC or 1004D).`
       );
     }
     return composeUad26(data, { ...options, formType });

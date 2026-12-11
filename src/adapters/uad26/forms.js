@@ -44,12 +44,30 @@ export const FORMS = {
     reportContentName: 'Market Conditions Addendum to the Appraisal Report',
     addendumType: 'AdditionalFeatures',
     addendumCommentPath: 'PROPERTY/PROPERTY_ANALYSIS@_Comment'
+  },
+  '1004D': {
+    formType: '1004D',
+    formTypeCode: 'FNM1004D',
+    altFormTypeCodes: ['FNM442'],
+    reportContentName: 'Appraisal Update and/or Completion Report',
+    addendumType: 'AdditionalFeatures',
+    addendumCommentPath: 'PROPERTY/PROPERTY_ANALYSIS@_Comment',
+    isUpdateOrCompletion: true
   }
 };
 
+// The canonical model names the 1004D report by its purpose. Both names pick
+// the same 2.6 form.
+FORMS.AppraisalUpdate = { ...FORMS['1004D'], formType: '1004D' };
+FORMS.CompletionReport = { ...FORMS['1004D'], formType: '1004D' };
+
 /** Find a form by its 2.6 AppraisalFormType code (e.g. FNM1025). */
 export function formByCode(code) {
-  return Object.values(FORMS).find((form) => form.formTypeCode === code) || null;
+  return (
+    Object.values(FORMS).find(
+      (form) => form.formTypeCode === code || form.altFormTypeCodes?.includes(code)
+    ) || null
+  );
 }
 
 /** Find a form by its short type (e.g. 1025). */

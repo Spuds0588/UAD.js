@@ -3,6 +3,26 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-11 — UAD 2.6 Form 1004D update and completion reports
+
+Added UAD 2.6 Form 1004D (`FNM1004D` / `FNM442`) update and completion support.
+The parser reads `APPRAISAL_UPDATE` into `AppraisalUpdate` or `CompletionReport`
+and maps `VALUATION/_RECONCILIATION/REPAIRS/REPAIR_ITEM` entries to the same
+defects the 3.6 completion report uses. The composer writes the 1004D form, the
+update/completion block and the repair items, and skips the sales comparison
+grid and approach sections. A 3.6 update or completion report now composes to a
+2.6 1004D, and a 2.6 1004D converts to a 3.6 update or completion report with
+its narrative and defects.
+
+The new synthetic fixtures are `uad26-1004d-update.xml` and
+`uad26-1004d-completion.xml`. The public suite is 51/51, the synthetic suite is
+200/200, the local testbed is 36 pass / 4 unsupported / 0 fail, and the public
+corpus is 19 pass / 1 unsupported / 0 fail.
+
+The legacy a la mode `FORMINFO` recommendation did not change. The 1004D work
+covers MISMO 2.6 Errata 1, not the proprietary `FORMINFO` format. See
+`docs/legacy-forminfo.md`.
+
 ## 2026-12-11 — Real-file corpus from four public sources
 
 Added a reproducible real-file corpus with a committed fetch script and

@@ -55,7 +55,7 @@ function writeNumber(root, path, value) {
 }
 
 /** Collect everything 2.6 cannot represent, plus where it will go. */
-function collectSpillover(data, form) {
+function collectSpillover(data, form, skipPaths = new Set()) {
   const holdsUnitCount = form.formType === '1025';
   const holdsRentSchedule = form.formType === '1025';
   const holdsManufactured = form.formType === '1004C';
@@ -86,7 +86,7 @@ function collectSpillover(data, form) {
   }
 
   const defects = structures[0]?.defects || [];
-  if (defects.length) {
+  if (defects.length && form.formType !== '1004D') {
     groups.push({
       sourcePaths: defects.map((defect, index) => `improvements.structures[0].defects[${index}]`),
       note: `${defects.length} defect(s) have no UAD 2.6 data point and were appended to the addendum`,
@@ -170,7 +170,7 @@ function collectSpillover(data, form) {
   }
 
   const fromOtherFormats = (Array.isArray(data?.unmappedFields) ? data.unmappedFields : []).filter(
-    (field) => field?.format !== '2.6'
+    (field) => field?.format !== '2.6' && !skipPaths.has(field.path)
   );
   if (fromOtherFormats.length) {
     groups.push({
@@ -194,6 +194,8 @@ export function composeUad26(data, options = {}) {
   const logger = createLogger('compose', options);
   const report = options.report || createReport();
   const form = formByType(options.formType) || FORMS['1004'];
+  const is1004D = form.formType === '1004D';
+  const updateType = data?.metadata?.formType;
   report.sourceFormat = report.sourceFormat || data?.metadata?.sourceFormat || '3.6';
   report.targetFormat = '2.6';
   report.formType = form.formType;
@@ -312,7 +314,10 @@ export function composeUad26(data, options = {}) {
   writePath(structure, '@TotalBathroomCount', formatBathroomCount(primary?.bathrooms));
 
   // ---- comparison grid ----------------------------------------------------
-  const salesComparison = ensure(root, PATHS.salesComparison);
+  // A 1004D update or completion report has no sales comparison grid or
+  // approach sections. The 3.6 update/completion composer skips them too.
+  if (!is1004D) {
+    const salesComparison = ensure(root, PATHS.salesComparison);
   writeNumber(
     salesComparison,
     '@ValueIndicatedBySalesComparisonApproachAmount',
@@ -360,17 +365,73 @@ export function composeUad26(data, options = {}) {
     writePath(ensure(node, SHORT_DATE_EXTENSION), '@GSEShortDateDescription', toShortDate(comparable?.saleDate));
   });
 
-  writeNumber(ensure(root, PATHS.costAnalysis), '@ValueIndicatedByCostApproachAmount', data?.reconciliation?.costApproachValue);
-  writeNumber(
-    ensure(root, PATHS.incomeAnalysis),
-    '@ValueIndicatedByIncomeApproachAmount',
-    data?.reconciliation?.incomeApproachValue
-  );
+    writeNumber(ensure(root, PATHS.costAnalysis), '@ValueIndicatedByCostApproachAmount', data?.reconciliation?.costApproachValue);
+    writeNumber(
+      ensure(root, PATHS.incomeAnalysis),
+      '@ValueIndicatedByIncomeApproachAmount',
+      data?.reconciliation?.incomeApproachValue
+    );
+  }
 
   // ---- reconciliation -----------------------------------------------------
   writeNumber(ensure(root, PATHS.valuation), '@PropertyAppraisedValueAmount', data?.reconciliation?.indicatedValue);
   writePath(ensure(root, PATHS.valuation), '@AppraisalEffectiveDate', data?.metadata?.effectiveDate);
   writePath(ensure(root, PATHS.reconciliation), '@_SummaryComment', data?.reconciliation?.finalComments);
+
+  // ---- 1004D update/completion -------------------------------------------
+  const sourceUpdatePaths = new Set();
+  if (is1004D) {
+    const update = ensure(root, 'APPRAISAL_UPDATE');
+    const isCompletion = updateType === 'CompletionReport';
+    update.attrs.AppraisalUpdateIndicator = isCompletion ? 'N' : 'Y';
+    update.attrs.AppraisalCompletionCertificateIndicator = isCompletion ? 'Y' : 'N';
+
+    const findSourceField = (suffix) =>
+      (Array.isArray(data?.unmappedFields) ? data.unmappedFields : []).find(
+        (field) => field?.format === '3.6' && field.path?.endsWith(suffix)
+      );
+    const sourceComment = isCompletion
+      ? findSourceField(
+          'VALUATION_COMPLETION/VALUATION_COMPLETION_DETAIL/AppraisalCompletionCommentText'
+        )
+      : findSourceField('VALUATION_UPDATE/AppraisalUpdateCommentDescription');
+    const sourceDate = isCompletion
+      ? findSourceField(
+          'VALUATION_COMPLETION/VALUATION_COMPLETION_DETAIL/AppraisalCompletionReportEffectiveDate'
+        )
+      : findSourceField('VALUATION_UPDATE/AppraisalUpdateReportEffectiveDate');
+    if (sourceComment?.value) {
+      writePath(
+        update,
+        isCompletion ? '@AppraisalCompletionCertificateComment' : '@AppraisalUpdateComment',
+        sourceComment.value
+      );
+      sourceUpdatePaths.add(sourceComment.path);
+    }
+    if (sourceDate?.value && !data?.metadata?.effectiveDate) {
+      writePath(ensure(root, PATHS.valuation), '@AppraisalEffectiveDate', sourceDate.value);
+      sourceUpdatePaths.add(sourceDate.path);
+    }
+
+    const defects = data?.improvements?.structures?.[0]?.defects || [];
+    if (defects.length) {
+      const reconciliation = ensure(root, PATHS.reconciliation);
+      const conditionType = defects.some((defect) => defect?.severity === 'Structural')
+        ? 'SubjectToRepairs'
+        : 'SubjectToCompletion';
+      const condition = ensure(reconciliation, '_CONDITION_OF_APPRAISAL');
+      condition.attrs._Type = conditionType;
+      const repairs = ensure(reconciliation, 'REPAIRS');
+      const total = defects.reduce((sum, defect) => sum + (Number(defect?.costToRepair) || 0), 0);
+      if (total) repairs.attrs._TotalCostAmount = String(total);
+      defects.forEach((defect, index) => {
+        const item = ensure(reconciliation, `REPAIRS/REPAIR_ITEM[${index}]`);
+        item.attrs._SequenceIdentifier = String(index + 1);
+        writePath(item, '@_Description', defect?.description);
+        writeNumber(item, '@_CostAmount', defect?.costToRepair);
+      });
+    }
+  }
 
   // ---- spillover ----------------------------------------------------------
   // A 2.6 addendum block round-trips straight back into the Additional
@@ -378,7 +439,7 @@ export function composeUad26(data, options = {}) {
   const directAddendum = (Array.isArray(data?.addenda) ? data.addenda : []).find(
     (addendum) => addendum?.title === form.addendumType
   );
-  const spillGroups = collectSpillover(data, form);
+  const spillGroups = collectSpillover(data, form, sourceUpdatePaths);
   const spillText = spillGroups
     .map((group) => formatSpilloverText(group.entries))
     .filter(Boolean)

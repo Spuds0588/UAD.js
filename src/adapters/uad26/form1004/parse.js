@@ -11,6 +11,7 @@ import {
   collectUnmappedFields,
   findElements,
   getChild,
+  getChildren,
   parseXml,
   readPath,
   splitPath,
@@ -337,6 +338,39 @@ export function parseUad26(xml, options = {}) {
       data.neighborhood.marketTrend.supplyMonths = toNumber(attrOf(market, '_SupplyMonthsCount'));
       consumed.add(market);
     }
+  }
+
+  if (form.formType === '1004D') {
+    const updateNode = getChild(root, 'APPRAISAL_UPDATE');
+    const completionIndicator = updateNode
+      ? attrOf(updateNode, 'AppraisalCompletionCertificateIndicator')
+      : '';
+    data.metadata.formType = completionIndicator === 'Y' ? 'CompletionReport' : 'AppraisalUpdate';
+
+    // The 1004D completion report lists its repair and completion items in
+    // VALUATION/_RECONCILIATION/REPAIRS. They are the same defects the 3.6
+    // completion report carries in PROPERTY_DEFECT blocks.
+    const reconciliation = getChild(getChild(root, 'VALUATION'), '_RECONCILIATION');
+    const conditions = reconciliation ? getChildren(reconciliation, '_CONDITION_OF_APPRAISAL') : [];
+    const conditionType = conditions.map((node) => attrOf(node, '_Type')).find(Boolean) || '';
+    const repairs = reconciliation ? getChild(reconciliation, 'REPAIRS') : null;
+    if (repairs) {
+      for (const item of getChildren(repairs, 'REPAIR_ITEM')) {
+        const description = read(item, '@_Description', consumed, consumedAttributes);
+        const costToRepair = toNumber(read(item, '@_CostAmount', consumed, consumedAttributes));
+        if (!description && costToRepair === null) continue;
+        data.improvements.structures[0].defects.push({
+          component: conditionType || 'RepairItem',
+          severity: conditionType === 'SubjectToRepairs' ? 'Structural' : 'Cosmetic',
+          description,
+          costToRepair
+        });
+      }
+    }
+
+    report.notes.push(
+      'UAD 2.6 Form 1004D update/completion report: the APPRAISAL_UPDATE block is preserved and REPAIR_ITEM entries are mapped to defects.'
+    );
   }
 
   // ---- unmapped capture ---------------------------------------------------

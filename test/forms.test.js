@@ -152,7 +152,10 @@ test('a 3.6 update report keeps its document type', () => {
   assert.match(xml, /Synthetic update comment/);
   const again = parseUad(xml, QUIET);
   assert.equal(again.formType, 'AppraisalUpdate');
-  assert.throws(() => composeUad(parsed.data, { target: '2.6', ...QUIET }), /unsupported UAD 2\.6 form/);
+  const to26 = composeUad(parsed.data, { target: '2.6', ...QUIET });
+  assert.equal(to26.report.formType, '1004D');
+  assert.match(to26.xml, /AppraisalFormType="FNM1004D"/);
+  assert.match(to26.xml, /Synthetic update comment/);
 });
 
 test('a 3.6 completion report keeps its document type and defects', () => {
@@ -166,6 +169,80 @@ test('a 3.6 completion report keeps its document type and defects', () => {
   const again = parseUad(xml, QUIET);
   assert.equal(again.formType, 'CompletionReport');
   assert.equal(again.data.improvements.structures[0].defects.length, 2);
+  const to26 = composeUad(parsed.data, { target: '2.6', ...QUIET });
+  assert.equal(to26.report.formType, '1004D');
+  assert.match(to26.xml, /AppraisalCompletionCertificateIndicator="Y"/);
+  assert.match(to26.xml, /REPAIR_ITEM/);
+});
+
+test('a 2.6 1004D update report parses and composes', () => {
+  const parsed = parseUad(readFixture('uad26-1004d-update.xml'), QUIET);
+  assert.equal(parsed.formType, 'AppraisalUpdate');
+  assert.equal(parsed.data.metadata.formType, 'AppraisalUpdate');
+  assert.equal(parsed.data.reconciliation.indicatedValue, 491000);
+  assert.equal(parsed.data.improvements.structures[0].defects.length, 0);
+  assert.match(parsed.report.notes.join(' '), /1004D/);
+
+  const { xml, report } = composeUad(parsed.data, { target: '2.6', ...QUIET });
+  assert.equal(report.formType, '1004D');
+  assert.match(xml, /AppraisalFormType="FNM1004D"/);
+  assert.match(xml, /AppraisalUpdateIndicator="Y"/);
+  assert.match(xml, /AppraisalCompletionCertificateIndicator="N"/);
+  assert.match(xml, /Synthetic update narrative/);
+  assert.doesNotMatch(xml, /COMPARABLE_SALE/);
+  assert.doesNotMatch(xml, /COST_ANALYSIS/);
+
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.formType, 'AppraisalUpdate');
+  assert.equal(again.data.reconciliation.indicatedValue, 491000);
+  assert.equal(again.data.improvements.structures[0].defects.length, 0);
+  assert.match(again.data.unmappedFields.map((field) => field.value).join(' '), /Synthetic update narrative/);
+
+  const to36 = convertUad(xml, { target: '3.6', ...QUIET });
+  assert.equal(to36.data.metadata.formType, 'AppraisalUpdate');
+  assert.match(to36.xml, /ValuationUpdate/);
+  assert.match(to36.xml, /Synthetic update narrative/);
+});
+
+test('a 2.6 1004D completion report carries multiple defects', () => {
+  const parsed = parseUad(readFixture('uad26-1004d-completion.xml'), QUIET);
+  assert.equal(parsed.formType, 'CompletionReport');
+  assert.equal(parsed.data.metadata.formType, 'CompletionReport');
+  assert.equal(parsed.data.improvements.structures[0].defects.length, 2);
+  assert.deepEqual(
+    parsed.data.improvements.structures[0].defects.map((defect) => defect.description),
+    ['Install missing handrail at rear steps.', 'Repair water-damaged carpet in hall.']
+  );
+  assert.deepEqual(
+    parsed.data.improvements.structures[0].defects.map((defect) => defect.costToRepair),
+    [500, 3000]
+  );
+  assert.equal(parsed.data.improvements.structures[0].defects[0].severity, 'Cosmetic');
+
+  const { xml, report } = composeUad(parsed.data, { target: '2.6', ...QUIET });
+  assert.equal(report.formType, '1004D');
+  assert.match(xml, /AppraisalFormType="FNM1004D"/);
+  assert.match(xml, /AppraisalCompletionCertificateIndicator="Y"/);
+  assert.match(xml, /Synthetic completion narrative/);
+  assert.match(xml, /REPAIR_ITEM/);
+  assert.match(xml, /Install missing handrail/);
+  assert.match(xml, /Repair water-damaged carpet/);
+  assert.doesNotMatch(xml, /COMPARABLE_SALE/);
+
+  const again = parseUad(xml, QUIET);
+  assert.equal(again.formType, 'CompletionReport');
+  assert.equal(again.data.improvements.structures[0].defects.length, 2);
+  assert.deepEqual(
+    again.data.improvements.structures[0].defects.map((defect) => defect.costToRepair),
+    [500, 3000]
+  );
+
+  const to36 = convertUad(xml, { target: '3.6', ...QUIET });
+  assert.equal(to36.data.metadata.formType, 'CompletionReport');
+  assert.equal(to36.data.improvements.structures[0].defects.length, 2);
+  assert.match(to36.xml, /ValuationCompletion/);
+  assert.match(to36.xml, /Install missing handrail/);
+  assert.match(to36.xml, /Synthetic completion narrative/);
 });
 
 test('3.6 property type selects the 2.6 form', () => {
