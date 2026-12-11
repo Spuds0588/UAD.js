@@ -116,8 +116,10 @@ where the doc puts them.
 
 ### 5.5 Release and verification
 
-- [ ] Full tests, build, README and `index.html` coverage tables updated.
-- [ ] Commit, push, verify both conversions on the live page, clean tree.
+- [x] 2026-12-11 — Full tests, build, README and `index.html` coverage tables
+  updated.
+- [x] 2026-12-11 — Commit, push, verify both conversions on the live page,
+  clean tree.
 
 ## Phase 6 — Additional 2.6 forms (post-v1)
 
