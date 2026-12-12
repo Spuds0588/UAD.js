@@ -8,7 +8,7 @@
   <meta name="keywords" content="open UAD XML, UAD XML reader, MISMO XML viewer, UAD 3.6 XML, appraisal XML" />
   <meta name="author" content="Corey Burns (Spuds0588)" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
-  <meta name="theme-color" content="#4e5d6c" />
+  <meta name="theme-color" content="#8a3617" />
   <link rel="canonical" href="https://spuds0588.github.io/UAD.js/guides/open-uad-xml/" />
   <link rel="alternate" type="text/plain" href="../../llms.txt" title="UAD.js guide for LLM tools" />
 
@@ -96,10 +96,10 @@
   <div class="wrap">
     <a class="brand" href="../../">uad<span>.js</span></a>
     <nav class="top" aria-label="Main">
-      <a href="../../#install">Add to project</a>
-      <a href="../../#demo">Demo</a>
+      <a href="../../convert/">Converter</a>
       <a href="../" aria-current="page">Guides</a>
       <a href="../../docs/">Docs</a>
+      <a href="../../#install">Add to project</a>
       <a href="https://github.com/Spuds0588/UAD.js">GitHub</a>
     </nav>
   </div>
@@ -113,10 +113,10 @@
       <h1 id="guide-title">How to open a UAD XML file without appraisal software</h1>
       <p class="lede">
         A UAD XML file is text. You can open it in any text editor. To read the values as data,
-        use a parser. The free UAD.js demo does this in your browser and keeps the file on your
+        use a parser. The UAD.js converter does this in your browser and keeps the file on your
         computer.
       </p>
-      <p class="article-meta">Updated December 11, 2026 · 6 min read</p>
+      <p class="article-meta">Updated December 12, 2026</p>
     </div>
   </section>
 
@@ -126,7 +126,7 @@
       <div class="answer">
         <p>
           Open the file in a text editor to see the XML tags. Use the
-          <a href="../../#demo">UAD.js demo</a> to read the address, value, structures and
+          <a href="../../convert/">UAD.js demo</a> to read the address, value, structures and
           comparables. The demo runs in your browser and does not upload the file.
         </p>
       </div>
@@ -175,7 +175,7 @@
     <section class="doc-section" id="browser" aria-labelledby="browser-title">
       <h2 id="browser-title">Read it in your browser</h2>
       <p>
-        The <a href="../../#demo">demo</a> accepts UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal
+        The <a href="../../convert/">demo</a> accepts UAD 2.6, UAD 3.6 and MISMO 3.3–3.5 appraisal
         XML. It shows the detected format, the form, the structure and comparable counts, and
         the parse message. It can also download the other format.
       </p>
@@ -260,32 +260,14 @@
     </section>
 
     <section class="doc-section" id="related" aria-labelledby="related-title">
-      <h2 id="related-title">Related guides</h2>
-      <div class="related">
-        <a class="install card-link" href="../uad-xml-to-json/">
-          <div class="card-body">
-            <h3>Turn UAD XML into JSON</h3>
-            <p class="note">Get one clean object from 2.6, 3.6 or MISMO 3.3–3.5.</p>
-          </div>
-        </a>
-        <a class="install card-link" href="../convert-uad-2-6-to-3-6/">
-          <div class="card-body">
-            <h3>Convert UAD 2.6 to 3.6</h3>
-            <p class="note">See the field changes and the code that keeps the report.</p>
-          </div>
-        </a>
-      </div>
-      <p class="note" style="margin-top:18px">
-        Read the <a href="../../docs/">public functions, model and coverage</a>, or
-        <a href="../../#install">add UAD.js to your project</a>.
-      </p>
-    </section>
-
-    <section class="cta" aria-labelledby="cta-title">
-      <h2 id="cta-title">Open your file in the demo</h2>
-      <p class="lede">No upload, no account. Drop a UAD XML file and read the values.</p>
-      <a class="btn" href="../../#demo">Open the demo</a>
-      <a class="btn ghost" href="../../#install">Add to project</a>
+      <h2 id="related-title">Keep reading</h2>
+      <ul class="plain-links">
+        <li><a href="../uad-xml-to-json/">Turn UAD XML into JSON</a></li>
+        <li><a href="../convert-uad-2-6-to-3-6/">Convert UAD 2.6 to 3.6</a></li>
+        <li><a href="../../convert/">Open the UAD XML converter</a></li>
+        <li><a href="../../docs/">Documentation</a></li>
+        <li><a href="../../">Back to UAD.js</a></li>
+      </ul>
     </section>
   </div>
 </main>

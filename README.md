@@ -1,6 +1,7 @@
 # UAD.js
 
-> **Live demo:** <https://spuds0588.github.io/UAD.js/> — drop a UAD file and download the other format in your browser
+> **Converter:** <https://spuds0588.github.io/UAD.js/convert/> — drop a UAD file and download the other format in your browser
+> **Home:** <https://spuds0588.github.io/UAD.js/> — the library, guides and install steps
 > **Docs:** <https://spuds0588.github.io/UAD.js/docs/> — public functions, data model, coverage and questions
 > **Author:** [Corey Burns (Spuds0588)](https://github.com/Spuds0588) · [LinkedIn](https://www.linkedin.com/in/coreytburns) · [Linktree](https://linktr.ee/CoreyBurns) — open to consulting on MISMO / UAD / UCD integrations
 
@@ -25,6 +26,8 @@ Short answers to common questions, with working code:
 - [Convert UAD XML to JSON](https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/) in Node.js or the browser.
 - [Convert UAD 2.6 to UAD 3.6](https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/), including the field changes.
 
+The converter page runs the library on a dropped file: <https://spuds0588.github.io/UAD.js/convert/>.
+
 ## Features
 
 - **One canonical model.** Every parse produces a `Uad36Record`; every compose reads one. There is no direct 2.6 ↔ 3.6 converter to drift out of sync.
@@ -43,7 +46,7 @@ cd UAD.js
 npm install
 npm test        # Node native test runner, synthetic fixtures only
 npm run build   # dist/uad.js, dist/uad.umd.cjs, dist/uad.iife.js
-npm run dev     # local copy of the demo page
+npm run dev     # local copy of the site, including the converter
 ```
 
 `npm test` runs nine suites: round trip and conversion, spillover and telemetry, worker compatibility, the public API contract, stress tests (a 120-comparable 3.6 file with a 1.2 MB Base64 payload, and a 100-comparable 2.6 file), the anonymizer, the 2.6 forms, older MISMO 3.3–3.5 appraisal responses, and the real-world regression guards.

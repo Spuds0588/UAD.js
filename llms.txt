@@ -4,6 +4,10 @@
 
 Read the agent guide first: https://raw.githubusercontent.com/Spuds0588/UAD.js/main/docs/ai-agents.md
 
+## Tools
+
+- Browser converter, UAD 2.6 ↔ 3.6, no upload: https://spuds0588.github.io/UAD.js/convert/
+
 ## Guides
 
 - Open a UAD XML file: https://spuds0588.github.io/UAD.js/guides/open-uad-xml/

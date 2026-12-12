@@ -200,6 +200,10 @@ Phase 6.
   docs and install steps.
 - [x] 2026-12-11 — Sitemap, README, `llms.txt`, the agent guide and npm
   keywords updated for the guides.
+- [x] 2026-12-12 — Simpler theme with a rust accent. The file converter moved
+  to its own page at `convert/` for search and answer engines. The install code
+  uses tabs (npm, script tag, ES module, Web Worker). The guides and guide hub
+  lost the sales copy and the call-to-action blocks.
 
 ## Pending items (not done)
 

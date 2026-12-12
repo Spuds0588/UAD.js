@@ -3,6 +3,26 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-12 — Simpler theme, converter page, tabbed code
+
+The site was too plain and the guide pages were selling too hard. The theme now
+has a rust accent (`#b04a24`) on the warm paper background, flatter panels and
+fewer borders. The homepage is shorter: a hero, a plain list of starting points,
+the install code, the agent prompt and the FAQ.
+
+- `convert/` is a new page for the file converter. It has its own title,
+description, `WebApplication` and `FAQPage` data, so it can rank for converter
+search terms. The homepage links to it and no longer loads the bundle.
+- The install code on the homepage is one panel with tabs: npm, script tag, ES
+module and Web Worker. A copy button copies the visible snippet.
+- The guide hub is a plain list of three guides. The guide pages lost their
+call-to-action blocks and guide cards, and now close with a short list of
+links back to the homepage, the converter and the docs.
+- `sitemap.xml`, `llms.txt`, `README.md` and `TODO.md` list the new page.
+
+Verified locally: every page and JSON-LD block renders, the tabs switch panels,
+and both samples still convert in the browser.
+
 ## 2026-12-11 — Guides and search content
 
 Added a guide hub and three problem-and-solution articles. The research found
