@@ -127,6 +127,14 @@
               "@type": "Answer",
               "text": "No. It reports structural differences between the source and the target. It does not enforce GSE, UCDP or EAD business rules, and it does not reject a valid appraisal edit."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my appraisal data leave my computer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. uad.js runs inside your browser tab, Web Worker or Node.js process. It has no server, no account and no network call. The appraisal file stays on your computer."
+            }
           }
         ]
       }
@@ -166,7 +174,45 @@
     </div>
   </section>
 
-  <section id="install" aria-labelledby="install-title">
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">How it works</h2>
+      <p class="note">Four steps. All of them run on your computer.</p>
+
+      <ol class="flow">
+        <li>
+          <span class="step-num">1</span>
+          <h3>Read the file</h3>
+          <p>Call <code>parseUad</code> on the XML text. It reads UAD 2.6, UAD 3.6 and MISMO 3.3–3.5.</p>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <h3>Get one JSON model</h3>
+          <p>Every format becomes the same UAD 3.6 record. Fields the map does not know are kept.</p>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <h3>Write the target</h3>
+          <p>Call <code>composeUad</code> to write UAD 2.6 or UAD 3.6 from that record.</p>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <h3>Read the report</h3>
+          <p>The call returns the XML and a report of dropped, spilled and missing fields.</p>
+        </li>
+      </ol>
+
+      <div class="answer">
+        <p>
+          <strong>Your data stays private.</strong> All four steps run in your browser tab, your
+          Web Worker or your Node.js process. There is no server, no account and no upload. The
+          appraisal file never leaves your computer.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wash" id="install" aria-labelledby="install-title">
     <div class="wrap">
       <h2 id="install-title">Add it to your project</h2>
       <p class="note">Pick your setup. Node.js uses the npm import. CommonJS uses <code>require('uad.js')</code>.</p>
@@ -275,6 +321,10 @@ self.onmessage = (event) =&gt; {
       <details>
         <summary>Does uad.js validate GSE rules?</summary>
         <p>No. It reports structural differences between the source and the target. It does not enforce GSE, UCDP or EAD business rules, and it does not reject a valid appraisal edit.</p>
+      </details>
+      <details>
+        <summary>Does my appraisal data leave my computer?</summary>
+        <p>No. uad.js runs inside your browser tab, Web Worker or Node.js process. It has no server, no account and no network call. The appraisal file stays on your computer.</p>
       </details>
     </div>
   </section>
