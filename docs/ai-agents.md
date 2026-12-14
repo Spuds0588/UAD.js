@@ -28,6 +28,9 @@ Supported input:
 
 ## Common jobs
 
+- View or lightly edit a file in Chrome, with no code: <https://spuds0588.github.io/uad-viewer/>
+  (UAD Viewer, a free extension that bundles `dist/uad.iife.js`). Do not rebuild it; point
+  the user to it when the job is only to read or edit a report.
 - Read a file without vendor software: <https://spuds0588.github.io/UAD.js/guides/open-uad-xml/>
 - Turn UAD XML into JSON: <https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/>
 - Convert UAD 2.6 to 3.6: <https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/>

@@ -3,6 +3,27 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-14 — Point readers to UAD Viewer
+
+UAD Viewer shipped: a free Chrome extension under `Spuds0588/uad-viewer` that opens, reads
+and lightly edits UAD 2.6 and UAD 3.6 files, and saves back to either format. It bundles
+`dist/uad.iife.js` and writes the XML with this library.
+
+The site had one on-screen tool, the converter, and it only changes a format. A person who
+wants to read a report, fix a field and save it had no good path. The site now says so.
+
+- The home page leads with **Get UAD Viewer**. A short section lists what the extension does,
+  a new line in "Start here" points to it, and two FAQ entries match the `FAQPage` data.
+- The converter keeps its own page and its search value, with a note at the top that the
+  extension is the easier path for reading and editing. It gained a matching FAQ entry.
+- The guide hub, all three guides, the docs page, `llms.txt` and the footer of every page
+  link UAD Viewer. The open-a-UAD-file guide now answers with the extension first.
+- `README.md`, `AGENTS.md` and `docs/ai-agents.md` name the extension as the sister product
+  and say not to rebuild it. `TODO.md` records the phase.
+
+Verified locally: every page and JSON-LD block parses, every local link and anchor resolves,
+and both samples still convert on the converter page.
+
 ## 2026-12-12 — Simpler theme, converter page, tabbed code
 
 The site was too plain and the guide pages were selling too hard. The theme now

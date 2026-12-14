@@ -1,5 +1,6 @@
 # UAD.js
 
+> **Viewer:** <https://spuds0588.github.io/uad-viewer/> — UAD Viewer, a free Chrome extension built on this library, to open, read and lightly edit a UAD file
 > **Converter:** <https://spuds0588.github.io/UAD.js/convert/> — drop a UAD file and download the other format in your browser
 > **Home:** <https://spuds0588.github.io/UAD.js/> — the library, guides and install steps
 > **Docs:** <https://spuds0588.github.io/UAD.js/docs/> — public functions, data model, coverage and questions
@@ -27,6 +28,17 @@ Short answers to common questions, with working code:
 - [Convert UAD 2.6 to UAD 3.6](https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/), including the field changes.
 
 The converter page runs the library on a dropped file: <https://spuds0588.github.io/UAD.js/convert/>.
+
+## UAD Viewer
+
+[UAD Viewer](https://spuds0588.github.io/uad-viewer/) is the sister product: a free Chrome
+extension that bundles `dist/uad.iife.js` and puts a report on screen. It opens a UAD 2.6 or
+3.6 file with a double-click, shows the mapped fields in report order, edits a field, views
+the embedded photos and documents, compares two files, exports a PDF, and saves back to
+either format. The XML is written by this library, so the viewer builds no XML by hand.
+
+Send a reader there when they only need to look at or lightly edit a file. Send a developer
+to the install steps above. Files stay on the computer in both cases.
 
 ## Features
 
@@ -358,6 +370,7 @@ parses and converts, so it is safe to use for local checks. Do not commit it.
   the issue-reporting and PII rules.
 - `docs/index.html` — the public documentation page served on the site.
 - `guides/` — the guide hub and the problem-and-solution articles.
+- `convert/` — the browser converter page, which runs the built bundle.
 - `site.css` — shared styles for the home page and the docs page.
 - `llms.txt` — short pointer file for LLM tools.
 - `TODO.md` — the live plan and known gaps.

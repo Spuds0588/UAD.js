@@ -61,6 +61,14 @@
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "Is there an easier way to read or edit a UAD file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. UAD Viewer is a free Chrome extension built on the same library. It opens a report with a double-click, shows the report in sections, and saves a small edit back to UAD 2.6 or 3.6. Use the converter page for a quick format change."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Is my appraisal file uploaded?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -128,6 +136,15 @@
   </section>
 
   <div class="wrap">
+    <div class="answer">
+      <p>
+        <strong>Need to read or edit the report?</strong> Use
+        <a href="https://spuds0588.github.io/uad-viewer/">UAD Viewer</a>, the free Chrome
+        extension built on this library. It opens a UAD file with a double-click and saves back
+        to either format. This page is for a quick format change.
+      </p>
+    </div>
+
     <section id="tool" aria-labelledby="tool-title">
       <h2 id="tool-title" class="visually-hidden" style="position:absolute;left:-9999px">Convert a file</h2>
 
@@ -231,6 +248,10 @@ console.log(report.message);</code></pre>
     <section class="doc-section" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions</h2>
       <details open>
+        <summary>Is there an easier way to read or edit a UAD file?</summary>
+        <p>Yes. <a href="https://spuds0588.github.io/uad-viewer/">UAD Viewer</a> is a free Chrome extension built on the same library. It opens a report with a double-click, shows the report in sections, and saves a small edit back to UAD 2.6 or 3.6. Use the converter page for a quick format change.</p>
+      </details>
+      <details>
         <summary>Is my appraisal file uploaded?</summary>
         <p>No. The converter reads the file in your browser tab. The file never leaves your computer. There is no account and no server.</p>
       </details>
@@ -270,6 +291,7 @@ console.log(report.message);</code></pre>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/README.md">README</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/HISTORY.md">Build log</a>
       <a href="https://github.com/Spuds0588/UAD.js/blob/main/docs/ai-agents.md">Agent guide</a>
+      <a href="https://spuds0588.github.io/uad-viewer/">UAD Viewer</a>
     </div>
     <div class="foot-links" style="margin-top:12px">
       <span>No MISMO schemas, GSE appendices, or real appraisal data are distributed here.</span>

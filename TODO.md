@@ -205,6 +205,15 @@ Phase 6.
   uses tabs (npm, script tag, ES module, Web Worker). The guides and guide hub
   lost the sales copy and the call-to-action blocks.
 
+## Phase 15 — Point readers to UAD Viewer
+
+- [x] 2026-12-14 — Home page: the primary button is "Get UAD Viewer", a plain list item
+  and a short section explain the extension, and two FAQ entries match the schema.
+- [x] 2026-12-14 — Converter page, guide hub, all three guides, the docs page, `llms.txt`
+  and `README.md` link UAD Viewer where a reader may only want to read a file.
+- [x] 2026-12-14 — `README.md`, `AGENTS.md` and `docs/ai-agents.md` record the extension
+  as the sister product that bundles `dist/uad.iife.js`.
+
 ## Pending items (not done)
 
 These are known and tracked. They do not block v1.0.0.

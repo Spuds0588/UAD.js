@@ -7,6 +7,7 @@ Read the agent guide first: https://raw.githubusercontent.com/Spuds0588/UAD.js/m
 ## Tools
 
 - Browser converter, UAD 2.6 ↔ 3.6, no upload: https://spuds0588.github.io/UAD.js/convert/
+- UAD Viewer, free Chrome extension built on this library, to open, read and lightly edit a UAD file (no code): https://spuds0588.github.io/uad-viewer/
 
 ## Guides
 

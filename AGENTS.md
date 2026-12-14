@@ -10,6 +10,12 @@ browsers, Web Workers, and Node.js, through a single canonical **UAD 3.6 JSON**
 model, with explicit telemetry for dropped, combined, and missing fields, and
 automatic addendum spillover so no material property data is silently lost.
 
+The published sister product is [UAD Viewer](https://spuds0588.github.io/uad-viewer/), a free
+Chrome extension under `Spuds0588/uad-viewer`. It bundles `dist/uad.iife.js` and is the
+recommended way for a person to open, read and lightly edit a UAD file. When you change a
+public function or the bundle, check that the viewer still loads the file. Do not add viewer
+code to this repository.
+
 `uad.js` is a sister project to [mismo.js](https://github.com/Spuds0588/MISMO.js).
 Match its conventions: a GitHub Pages site with a live demo and a docs page,
 ESM source with a bundled `dist/`, `CHANGELOG`-style history, and a README
