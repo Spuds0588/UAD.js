@@ -3,6 +3,28 @@
 Newest first. Every entry records what changed, what was learned, and what was
 verified. Dates are ISO.
 
+## 2026-12-14 — Share card, icons and an author credit
+
+A search and answer footprint check found the pages were technically sound but had no image,
+no favicon, a stale sitemap date and no creator entity. This pass fixes those and makes Corey
+Burns, the author, easy to find and follow.
+
+- Every page has `favicon.svg`, `apple-touch-icon.png`, a 1200×630 share card `og-card.png`,
+  `og:image` with its size and alt text, and `twitter:card=summary_large_image`. A pasted
+  link now shows a card, not a bare box.
+- `sitemap.xml` `lastmod` moved to 2026-12-14. The docs description is now about 145
+  characters so it does not cut in results.
+- The home page has a `HowTo` block that matches the three flow steps, and a `Person` node
+  with `sameAs` for LinkedIn, GitHub and Linktree. The author object on every other page
+  carries the same list.
+- A "Who builds this" section on the home page names Corey Burns and links to LinkedIn,
+  GitHub and the issue tracker. The guides carry a byline above the fold. The home footer no
+  longer repeats the credit, because the section sits right above it.
+- The footer links to the guides from the home, converter and docs pages. The guides stay
+  out of the navigation, but each one now has an internal link.
+- Verified: the link checker passes, every JSON-LD block parses, and the icons and share card
+  render at their exact sizes.
+
 ## 2026-12-14 — Point readers to UAD Viewer
 
 UAD Viewer shipped: a free Chrome extension under `Spuds0588/uad-viewer` that opens, reads

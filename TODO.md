@@ -214,6 +214,10 @@ Phase 6.
 - [x] 2026-12-14 — Home page: a "How it works" section shows three steps as boxes with
   icons and arrows, with a note that every step runs on the reader's computer. The FAQ and
   its data match.
+- [x] 2026-12-14 — Search and answer footprint: favicon, Apple touch icon, 1200×630 share
+  card with `og:image` and `twitter:image`, `HowTo` data for the flow, a `Person` node with
+  `sameAs`, a "Who builds this" section on the home page, guide bylines, a refreshed sitemap
+  date and footer links to the guides.
 - [x] 2026-12-14 — Converter page, guide hub, all three guides and the docs page mention
   UAD Viewer where a reader may only want to read or edit a file.
 - [x] 2026-12-14 — `README.md`, `AGENTS.md` and `docs/ai-agents.md` record the extension

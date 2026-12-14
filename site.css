@@ -171,6 +171,15 @@ footer.site { border-top: 1px solid var(--line); padding: 28px 0 44px; color: va
 footer.site a { color: var(--slate); }
 footer.site a:hover { color: var(--accent-deep); }
 .foot-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+/* Author card */
+.author-card { display: flex; gap: 18px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.author-badge { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-deep); font-family: var(--mono); font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; }
+.author-name { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; margin: 0 0 4px; }
+.author-card p { color: var(--slate); font-size: 0.93rem; margin: 0 0 10px; }
+.author-card p.author-name { color: var(--ink); }
+.author-links { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 !important; }
+.author-links .btn { padding: 7px 13px; font-size: 0.85rem; }
+
 .foot-author { border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 16px; }
 .foot-author strong { color: var(--ink); }
 
@@ -212,6 +221,7 @@ footer.site a:hover { color: var(--accent-deep); }
   .demo, .install-grid, .guide-grid, .article-body .related { grid-template-columns: 1fr; }
   .flow { grid-template-columns: 1fr; gap: 8px; }
   .flow-arrow svg { transform: rotate(90deg); }
+  .author-card { flex-direction: column; gap: 12px; }
   nav.top { display: none; }
   section { padding: 40px 0; }
   .article-body table { display: block; overflow-x: auto; }
