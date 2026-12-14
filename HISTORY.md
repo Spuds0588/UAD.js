@@ -9,15 +9,15 @@ UAD Viewer shipped: a free Chrome extension under `Spuds0588/uad-viewer` that op
 and lightly edits UAD 2.6 and UAD 3.6 files, and saves back to either format. It bundles
 `dist/uad.iife.js` and writes the XML with this library.
 
-The site had one on-screen tool, the converter, and it only changes a format. A person who
-wants to read a report, fix a field and save it had no good path. The site now says so.
+The site stays about the library. The extension is mentioned where a reader may want it,
+and it never takes the main call to action.
 
-- The home page leads with **Get UAD Viewer**. A short section lists what the extension does,
-  a new line in "Start here" points to it, and two FAQ entries match the `FAQPage` data.
-- The converter keeps its own page and its search value, with a note at the top that the
-  extension is the easier path for reading and editing. It gained a matching FAQ entry.
+- The home page keeps "Add to your project" as the main button. One line in "Start here"
+  and the "How do I open a UAD XML file?" answer mention the extension.
+- The converter keeps its own page and its search value, with one line at the top that the
+  extension is the way to read or edit the report.
 - The guide hub, all three guides, the docs page, `llms.txt` and the footer of every page
-  link UAD Viewer. The open-a-UAD-file guide now answers with the extension first.
+  link UAD Viewer. The open-a-UAD-file guide names it as the way to read a report.
 - `README.md`, `AGENTS.md` and `docs/ai-agents.md` name the extension as the sister product
   and say not to rebuild it. `TODO.md` records the phase.
 

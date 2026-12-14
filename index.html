@@ -101,15 +101,7 @@
             "name": "How do I open a UAD XML file?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Use UAD Viewer, the free Chrome extension built on this library. Make Chrome the default app for .xml files, then double-click the appraisal. You can also open the file in a text editor to see the tags, or parse it to read the values as data."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need to write code to read a UAD file?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. UAD Viewer opens, reads and lightly edits UAD 2.6 and UAD 3.6 files in Chrome, and saves back to either format. The file stays on your computer. The library is for code that reads or writes UAD XML."
+              "text": "A UAD XML file is text. Open it in a text editor to see the tags, or use UAD Viewer, a free Chrome extension built on this library. To read the values as data, parse the file. The open a UAD XML file guide shows how."
             }
           },
           {
@@ -169,14 +161,9 @@
         call returns a report of lost, spilled and missing fields.
       </p>
       <div class="hero-cta">
-        <a class="btn" href="https://spuds0588.github.io/uad-viewer/">Get UAD Viewer</a>
-        <a class="btn ghost" href="#install">Add to your project</a>
+        <a class="btn" href="#install">Add to your project</a>
+        <a class="btn ghost" href="./convert/">Convert a file</a>
       </div>
-      <p class="note" style="margin-top:14px">
-        Need to open or lightly edit one appraisal? Use <strong>UAD Viewer</strong>, the free
-        Chrome extension built on this library. To change the format of a file, use the
-        <a href="./convert/">browser converter</a>.
-      </p>
     </div>
   </section>
 
@@ -184,35 +171,13 @@
     <div class="wrap">
       <h2 id="start-title">Start here</h2>
       <ul class="plain-links">
-        <li><a href="https://spuds0588.github.io/uad-viewer/">View a UAD file in Chrome</a> — UAD Viewer, a free Chrome extension built on this library.</li>
         <li><a href="./convert/">Convert a UAD file</a> — UAD 2.6 to 3.6 and back, in your browser, no upload.</li>
         <li><a href="./guides/open-uad-xml/">Open a UAD XML file</a> — read the values without vendor software.</li>
         <li><a href="./guides/uad-xml-to-json/">Turn UAD XML into JSON</a> — one model for every supported format.</li>
         <li><a href="./guides/">All guides</a> — short answers to common questions.</li>
         <li><a href="./docs/">Documentation</a> — public functions, data model and mapping coverage.</li>
+        <li><a href="https://spuds0588.github.io/uad-viewer/">Open a UAD file in Chrome</a> — with UAD Viewer, a free extension built on this library.</li>
       </ul>
-    </div>
-  </section>
-
-  <section id="viewer" aria-labelledby="viewer-title">
-    <div class="wrap">
-      <h2 id="viewer-title">Not a developer? Use UAD Viewer</h2>
-      <p>
-        UAD Viewer is a free Chrome extension built on this library. It is the easiest way to
-        read an appraisal XML file outside your appraisal suite, and to make a small edit.
-      </p>
-      <ul class="plain-links">
-        <li>Open a report with a double-click. Set Chrome as the default app for <code>.xml</code> once.</li>
-        <li>Read the report in sections, with a field search.</li>
-        <li>Edit a mapped field and save back to UAD 2.6 or 3.6.</li>
-        <li>See the embedded photos and documents, and export the report as a PDF.</li>
-        <li>Compare two versions of a file and list every field that differs.</li>
-        <li>The file stays on your computer. The extension has no network code.</li>
-      </ul>
-      <p class="note" style="margin-top:16px">
-        <a href="https://spuds0588.github.io/uad-viewer/">Get UAD Viewer</a> ·
-        <a href="https://github.com/Spuds0588/uad-viewer">Source on GitHub</a>
-      </p>
     </div>
   </section>
 
@@ -312,11 +277,7 @@ self.onmessage = (event) =&gt; {
       <h2 id="faq-title">Common questions</h2>
       <details open>
         <summary>How do I open a UAD XML file?</summary>
-        <p>Use <a href="https://spuds0588.github.io/uad-viewer/">UAD Viewer</a>, the free Chrome extension built on this library. Make Chrome the default app for <code>.xml</code> files, then double-click the appraisal. You can also open the file in a text editor to see the tags, or parse it to read the values as data.</p>
-      </details>
-      <details>
-        <summary>Do I need to write code to read a UAD file?</summary>
-        <p>No. UAD Viewer opens, reads and lightly edits UAD 2.6 and UAD 3.6 files in Chrome, and saves back to either format. The file stays on your computer. The library is for code that reads or writes UAD XML.</p>
+        <p>A UAD XML file is text. Open it in a text editor to see the tags, or use <a href="https://spuds0588.github.io/uad-viewer/">UAD Viewer</a>, a free Chrome extension built on this library. To read the values as data, parse the file. The <a href="./guides/open-uad-xml/">open a UAD XML file guide</a> shows how.</p>
       </details>
       <details>
         <summary>Can I convert UAD 2.6 to 3.6 in JavaScript?</summary>
