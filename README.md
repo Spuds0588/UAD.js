@@ -27,6 +27,10 @@ Short answers to common questions, with working code:
 - [Convert UAD XML to JSON](https://spuds0588.github.io/UAD.js/guides/uad-xml-to-json/) in Node.js or the browser.
 - [Convert UAD 2.6 to UAD 3.6](https://spuds0588.github.io/UAD.js/guides/convert-uad-2-6-to-3-6/), including the field changes.
 
+The guide pages exist for search and answer engines. They are live and listed in
+`sitemap.xml` and `llms.txt`, but the site navigation does not link them, so a reader stays
+on the home page, the converter or the docs.
+
 The converter page runs the library on a dropped file: <https://spuds0588.github.io/UAD.js/convert/>.
 
 ## UAD Viewer

@@ -12,12 +12,15 @@ and lightly edits UAD 2.6 and UAD 3.6 files, and saves back to either format. It
 The site stays about the library. The extension is mentioned where a reader may want it,
 and it never takes the main call to action.
 
-- The home page keeps "Add to your project" as the main button. One line in "Start here"
-  and the "How do I open a UAD XML file?" answer mention the extension.
+- The home page keeps "Add to your project" as the main button. The "Start here" list is
+  gone, so the page goes hero, install, agent prompt, FAQ. The "How do I open a UAD XML
+  file?" answer is the one place that names the extension.
 - The converter keeps its own page and its search value, with one line at the top that the
   extension is the way to read or edit the report.
-- The guide hub, all three guides, the docs page, `llms.txt` and the footer of every page
-  link UAD Viewer. The open-a-UAD-file guide names it as the way to read a report.
+- The guides are for search and answer engines only. They stay live, in `sitemap.xml` and
+  in `llms.txt`, but no site navigation links them. The README lists them for maintainers.
+- The open-a-UAD-file guide names UAD Viewer as the way to read a report. The guide hub and
+  the other two guides mention it once.
 - `README.md`, `AGENTS.md` and `docs/ai-agents.md` name the extension as the sister product
   and say not to rebuild it. `TODO.md` records the phase.
 
