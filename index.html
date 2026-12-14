@@ -177,34 +177,63 @@
   <section id="how" aria-labelledby="how-title">
     <div class="wrap">
       <h2 id="how-title">How it works</h2>
-      <p class="note">Four steps. All of them run on your computer.</p>
+      <p class="note">Three steps. All of them run on your computer.</p>
 
-      <ol class="flow">
-        <li>
-          <span class="step-num">1</span>
-          <h3>Read the file</h3>
-          <p>Call <code>parseUad</code> on the XML text. It reads UAD 2.6, UAD 3.6 and MISMO 3.3–3.5.</p>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <h3>Get one JSON model</h3>
-          <p>Every format becomes the same UAD 3.6 record. Fields the map does not know are kept.</p>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <h3>Write the target</h3>
-          <p>Call <code>composeUad</code> to write UAD 2.6 or UAD 3.6 from that record.</p>
-        </li>
-        <li>
-          <span class="step-num">4</span>
-          <h3>Read the report</h3>
-          <p>The call returns the XML and a report of dropped, spilled and missing fields.</p>
-        </li>
-      </ol>
+      <div class="flow">
+        <div class="flow-card">
+          <span class="flow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+              <path d="M14 3v5h5" />
+              <path d="M9.5 13.5 8 15l1.5 1.5M14.5 13.5 16 15l-1.5 1.5" />
+            </svg>
+          </span>
+          <p class="flow-step">Step 1</p>
+          <h3>Parse the report XML</h3>
+          <p>Drop a UAD 2.6 or 3.6 appraisal file. <code>parseUad</code> reads every field it names.</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h15" /><path d="m14 7 5 5-5 5" />
+          </svg>
+        </div>
+
+        <div class="flow-card">
+          <span class="flow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 4c-2 0-3 1-3 3v2c0 1-.5 2-2 2 1.5 0 2 1 2 2v2c0 2 1 3 3 3" />
+              <path d="M15 4c2 0 3 1 3 3v2c0 1 .5 2 2 2-1.5 0-2 1-2 2v2c0 2-1 3-3 3" />
+            </svg>
+          </span>
+          <p class="flow-step">Step 2</p>
+          <h3>Convert to UAD 3.6 JSON</h3>
+          <p>Every format becomes one clean record. Fields the map does not name are kept.</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h15" /><path d="m14 7 5 5-5 5" />
+          </svg>
+        </div>
+
+        <div class="flow-card">
+          <span class="flow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M3 9h18" />
+              <path d="M7 13h6M7 17h10" />
+            </svg>
+          </span>
+          <p class="flow-step">Step 3</p>
+          <h3>Read it as a web form</h3>
+          <p>The record fills a form you can step through and edit, in your browser tab.</p>
+        </div>
+      </div>
 
       <div class="answer">
         <p>
-          <strong>Your data stays private.</strong> All four steps run in your browser tab, your
+          <strong>Your data stays private.</strong> All three steps run in your browser tab, your
           Web Worker or your Node.js process. There is no server, no account and no upload. The
           appraisal file never leaves your computer.
         </p>

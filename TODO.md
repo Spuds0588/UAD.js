@@ -211,8 +211,9 @@ Phase 6.
   list is removed, and the open-a-file FAQ is the one place that names the extension.
 - [x] 2026-12-14 — The guides are unlisted: they stay live, in `sitemap.xml` and `llms.txt`,
   but the site navigation and footers do not link them. `README.md` lists them.
-- [x] 2026-12-14 — Home page: a "How it works" section shows four steps in a flow, with a
-  note that every step runs on the reader's computer. The FAQ and its data match.
+- [x] 2026-12-14 — Home page: a "How it works" section shows three steps as boxes with
+  icons and arrows, with a note that every step runs on the reader's computer. The FAQ and
+  its data match.
 - [x] 2026-12-14 — Converter page, guide hub, all three guides and the docs page mention
   UAD Viewer where a reader may only want to read or edit a file.
 - [x] 2026-12-14 — `README.md`, `AGENTS.md` and `docs/ai-agents.md` record the extension

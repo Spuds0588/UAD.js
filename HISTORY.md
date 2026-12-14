@@ -15,11 +15,11 @@ and it never takes the main call to action.
 - The home page keeps "Add to your project" as the main button. The "Start here" list is
   gone, so the page goes hero, how it works, install, agent prompt, FAQ. The "How do I open a
   UAD XML file?" answer is the one place that names the extension.
-- A "How it works" section shows four steps in a row: read the file, get one JSON model,
-  write the target, read the report. Arrows join the steps on a wide screen and turn into
-  down arrows on a narrow one. A note under the steps says that every step runs on the
-  reader's computer, with no server, account or upload. The FAQ and its data gained a
-  matching question about where the data goes.
+- A "How it works" section shows three steps in a row: parse the report XML, convert to UAD
+  3.6 JSON, read it as a web form. Each step has an icon and a numbered label, and an arrow
+  joins one box to the next. The arrows turn to point down on a narrow screen. A note under
+  the boxes says that every step runs on the reader's computer, with no server, account or
+  upload. The FAQ and its data gained a matching question about where the data goes.
 - The converter keeps its own page and its search value, with one line at the top that the
   extension is the way to read or edit the report.
 - The guides are for search and answer engines only. They stay live, in `sitemap.xml` and
